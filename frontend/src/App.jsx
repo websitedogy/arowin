@@ -134,6 +134,9 @@ function App() {
                 employees={workspace.employees}
                 isLoading={workspace.isLoading}
                 onNavigate={navigate}
+                onEmployeeDeleted={(deletedId) => workspace.setEmployees((current) =>
+                  current.filter((employee) => employee.id !== deletedId),
+                )}
               />
             )
           }

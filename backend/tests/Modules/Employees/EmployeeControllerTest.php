@@ -176,4 +176,40 @@ final class EmployeeControllerTest extends TestCase
             'confirmPassword' => 'DifferentPass123',
         ], 1);
     }
+
+    public function testSubEditorCanDeleteManagedEmployeeFromDatabase(): void
+    {
+        $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (2, '100002', 'Sub Editor', 'editor@example.com', 'hash', 'sub_editor', '9000000002', '1990-01-01', 'Chennai', NULL, 1)");
+        $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (3, '100003', 'Telecaller', 'caller@example.com', 'hash', 'telecaller', '9000000003', '1992-01-01', 'Hyderabad', NULL, 1)");
+
+        (new EmployeeController($this->database))->deleteEmployee(3, 2);
+
+        $count = (int) $this->database->query('SELECT COUNT(*) FROM users WHERE id = 3')->fetchColumn();
+        $this->assertSame(0, $count);
+
+        $activity = $this->database->query(
+            "SELECT user_id, action, metadata FROM activity_logs ORDER BY id DESC LIMIT 1"
+        )->fetch(PDO::FETCH_ASSOC);
+        $this->assertSame(2, (int) $activity['user_id']);
+        $this->assertSame('employee.deleted', $activity['action']);
+        $this->assertStringContainsString('100003', $activity['metadata']);
+    }
+
+    public function testDeleteEmployeeRejectsSubEditorAccounts(): void
+    {
+        $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (2, '100002', 'Sub Editor', 'editor@example.com', 'hash', 'sub_editor', '9000000002', '1990-01-01', 'Chennai', NULL, 1)");
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Only Team Leader and Telecaller accounts can be deleted.');
+
+        (new EmployeeController($this->database))->deleteEmployee(2, 2);
+    }
+
+    public function testDeleteEmployeeThrowsWhenEmployeeDoesNotExist(): void
+    {
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Employee account not found.');
+
+        (new EmployeeController($this->database))->deleteEmployee(999, 1);
+    }
 }

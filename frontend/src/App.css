@@ -3256,6 +3256,12 @@
   color: #078252;
 }
 
+.employee-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .employee-password-reset-button {
   display: inline-flex;
   min-height: 32px;
@@ -3276,6 +3282,70 @@
 .employee-password-reset-button:hover {
   border-color: #b6d2f3;
   background: #e8f2ff;
+}
+
+.employee-delete-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #f1c7c7;
+  border-radius: 8px;
+  background: #fff1f2;
+  color: #b42318;
+  cursor: pointer;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 750;
+}
+
+.employee-delete-button:hover {
+  border-color: #e69d9d;
+  background: #ffe4e6;
+}
+
+.employee-delete-copy {
+  margin: 0 0 18px;
+  color: #475569;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.employee-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.employee-delete-cancel,
+.employee-delete-confirm {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.employee-delete-cancel {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+.employee-delete-confirm {
+  border: 1px solid #f1c7c7;
+  background: #b42318;
+  color: #fff;
+}
+
+.employee-delete-cancel:disabled,
+.employee-delete-confirm:disabled {
+  cursor: not-allowed;
+  opacity: .65;
 }
 
 .employee-password-reset-target {

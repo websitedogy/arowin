@@ -29,13 +29,16 @@ const filters = {
   },
 }
 
-export default function EmployeeDirectoryPage({ filter, employees, isLoading, onNavigate }) {
+export default function EmployeeDirectoryPage({ filter, employees, isLoading, onNavigate, onEmployeeDeleted }) {
   const selectedFilter = filters[filter] || filters.all
   const [selectedEmployee, setSelectedEmployee] = useState(null)
   const [passwordForm, setPasswordForm] = useState(EMPTY_PASSWORD_FORM)
   const [passwordError, setPasswordError] = useState('')
   const [passwordReset, setPasswordReset] = useState(false)
   const [isResettingPassword, setIsResettingPassword] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deleteError, setDeleteError] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const filteredEmployees = useMemo(
     () => employees.filter(selectedFilter.matches),
@@ -55,6 +58,34 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
     setPasswordForm(EMPTY_PASSWORD_FORM)
     setPasswordError('')
     setPasswordReset(false)
+  }
+
+  const openDeleteEmployee = (employee) => {
+    setDeleteTarget(employee)
+    setDeleteError('')
+  }
+
+  const closeDeleteEmployee = () => {
+    if (isDeleting) return
+    setDeleteTarget(null)
+    setDeleteError('')
+  }
+
+  const handleDeleteEmployee = async () => {
+    if (!deleteTarget) return
+    setDeleteError('')
+    setIsDeleting(true)
+    try {
+      await apiRequest(`/employees/${deleteTarget.id}`, {
+        method: 'DELETE',
+      })
+      onEmployeeDeleted?.(deleteTarget.id)
+      setDeleteTarget(null)
+    } catch (requestError) {
+      setDeleteError(requestError.message)
+    } finally {
+      setIsDeleting(false)
+    }
   }
 
   const handlePasswordReset = async (event) => {
@@ -105,11 +136,69 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
             <EmployeeList
               employees={filteredEmployees}
               onResetPassword={['team-leaders', 'telecallers'].includes(filter) ? openPasswordReset : undefined}
+              onDeleteEmployee={filter === 'all' ? openDeleteEmployee : undefined}
               emptyMessage={`There are no ${selectedFilter.title.toLowerCase()} to display.`}
             />
           </div>
         )}
         </section>
+        {deleteTarget && (
+          <div
+            className="password-change-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closeDeleteEmployee()
+            }}
+          >
+            <section
+              className="password-change-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="employee-delete-title"
+            >
+              <header className="password-change-heading">
+                <div>
+                  <span>Sub Editor action</span>
+                  <h2 id="employee-delete-title">Delete {deleteTarget.role}?</h2>
+                </div>
+                <button
+                  type="button"
+                  className="password-change-close"
+                  onClick={closeDeleteEmployee}
+                  disabled={isDeleting}
+                  aria-label="Close delete employee dialog"
+                >
+                  <Icon name="close" size={17} />
+                </button>
+              </header>
+              <p className="employee-password-reset-target">
+                {deleteTarget.fullName} · #{deleteTarget.employeeId}
+              </p>
+              <p className="employee-delete-copy">
+                This will permanently remove this employee account and its records from the database.
+              </p>
+              {deleteError && <p className="password-change-error" role="alert">{deleteError}</p>}
+              <div className="employee-delete-actions">
+                <button
+                  type="button"
+                  className="employee-delete-cancel"
+                  onClick={closeDeleteEmployee}
+                  disabled={isDeleting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="employee-delete-confirm"
+                  onClick={handleDeleteEmployee}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? 'Deleting…' : 'Delete Employee'}
+                </button>
+              </div>
+            </section>
+          </div>
+        )}
         {selectedEmployee && (
           <div
             className="password-change-backdrop"

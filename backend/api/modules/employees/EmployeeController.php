@@ -253,6 +253,59 @@ final class EmployeeController
         }
     }
 
+    public function deleteEmployee(int $employeeId, int $deletedBy): void
+    {
+        if ($employeeId < 1 || $deletedBy < 1) {
+            throw new \InvalidArgumentException('Choose a valid employee account.');
+        }
+
+        $this->database->beginTransaction();
+        try {
+            $target = $this->database->prepare(
+                'SELECT employee_id, name, role FROM users WHERE id = :id LIMIT 1'
+            );
+            $target->execute(['id' => $employeeId]);
+            $employee = $target->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($employee)) {
+                throw new \DomainException('Employee account not found.');
+            }
+            if (!in_array((string) $employee['role'], ['team_leader', 'telecaller'], true)) {
+                throw new \InvalidArgumentException('Only Team Leader and Telecaller accounts can be deleted.');
+            }
+
+            $delete = $this->database->prepare(
+                "DELETE FROM users
+                 WHERE id = :id AND role IN ('team_leader', 'telecaller')"
+            );
+            $delete->execute(['id' => $employeeId]);
+            if ($delete->rowCount() !== 1) {
+                throw new \RuntimeException('The employee account could not be deleted. Please try again.');
+            }
+
+            $activity = $this->database->prepare(
+                "INSERT INTO activity_logs (user_id, action, metadata)
+                 VALUES (:user_id, 'employee.deleted', :metadata)"
+            );
+            $activity->execute([
+                'user_id' => $deletedBy,
+                'metadata' => json_encode([
+                    'employee_user_id' => $employeeId,
+                    'employee_code' => (string) $employee['employee_id'],
+                    'employee_name' => (string) $employee['name'],
+                    'employee_role' => (string) $employee['role'],
+                ], JSON_THROW_ON_ERROR),
+            ]);
+
+            $this->database->commit();
+        } catch (\Throwable $error) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $error;
+        }
+    }
+
     private function sendCredentials(
         CredentialDeliveryService $delivery,
         string $email,

@@ -4,8 +4,11 @@ export default function EmployeeList({
   employees,
   onAddEmployee,
   onResetPassword,
+  onDeleteEmployee,
   emptyMessage = 'Create an employee ID to see it in this list.',
 }) {
+  const showActions = Boolean(onResetPassword || onDeleteEmployee)
+
   return (
     <article className="dashboard-panel employee-list-panel">
       <div className="panel-title employee-list-title">
@@ -22,7 +25,7 @@ export default function EmployeeList({
             <thead>
               <tr>
                 <th>Employee ID</th><th>Employee</th><th>Role</th><th>Email</th><th>Status</th>
-                {onResetPassword && <th>Actions</th>}
+                {showActions && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -38,17 +41,31 @@ export default function EmployeeList({
                   <td>{employee.role}</td>
                   <td>{employee.email}</td>
                   <td><span className={`employee-status${employee.status === 'Active' ? ' is-active' : ''}`}>{employee.status}</span></td>
-                  {onResetPassword && (
+                  {showActions && (
                     <td>
                       {['team_leader', 'telecaller'].includes(employee.roleKey) && (
-                        <button
-                          type="button"
-                          className="employee-password-reset-button"
-                          onClick={() => onResetPassword(employee)}
-                        >
-                          <Icon name="lock" size={14} />
-                          Reset Password
-                        </button>
+                        <div className="employee-row-actions">
+                          {onResetPassword && (
+                            <button
+                              type="button"
+                              className="employee-password-reset-button"
+                              onClick={() => onResetPassword(employee)}
+                            >
+                              <Icon name="lock" size={14} />
+                              Reset Password
+                            </button>
+                          )}
+                          {onDeleteEmployee && (
+                            <button
+                              type="button"
+                              className="employee-delete-button"
+                              onClick={() => onDeleteEmployee(employee)}
+                            >
+                              <Icon name="trash" size={14} />
+                              Delete
+                            </button>
+                          )}
+                        </div>
                       )}
                     </td>
                   )}

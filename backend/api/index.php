@@ -254,6 +254,19 @@ try {
         jsonResponse(['success' => true, 'message' => 'The employee password has been reset.']);
     }
 
+    if (
+        is_string($path)
+        && preg_match('#^/api/employees/([1-9][0-9]*)$#', $path, $matches)
+        && $method === 'DELETE'
+    ) {
+        requireSubEditor();
+        (new EmployeeController(Database::connect()))->deleteEmployee(
+            (int) $matches[1],
+            (int) $_SESSION['user']['id']
+        );
+        jsonResponse(['success' => true, 'message' => 'The employee account has been deleted.']);
+    }
+
     if ($path === '/api/budget' && $method === 'GET') {
         requireSubEditor();
         jsonResponse(['success' => true, 'budget' => (new BudgetController(Database::connect()))->summary()]);

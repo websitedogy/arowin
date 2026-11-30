@@ -20673,3 +20673,116 @@ button.budget-card:focus-visible {
     height: min(52dvh, 340px);
   }
 }
+
+.office-location-form {
+  display: grid;
+  gap: 14px;
+}
+
+.office-location-form label {
+  display: grid;
+  gap: 7px;
+  color: #34445c;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.office-location-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  background: #fff;
+  color: #152238;
+  font: inherit;
+}
+
+.office-location-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.office-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.office-location-actions .primary-btn {
+  margin-left: auto;
+}
+
+.office-location-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #d4e3f6;
+  border-radius: 9px;
+  background: #f4f8ff;
+  color: #1762b8;
+  font-size: .78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.office-location-map-link:hover {
+  background: #e9f2fe;
+}
+
+.office-location-accuracy {
+  color: #5b6d85;
+  font-size: .76rem;
+}
+
+.office-location-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  padding: 12px 14px;
+  border: 1px solid #e3ebf5;
+  border-radius: 10px;
+  background: #f8fafd;
+}
+
+.office-location-summary > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.office-location-summary span {
+  color: #64748b;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.office-location-summary strong {
+  color: #16243d;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .office-location-grid,
+  .office-location-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .office-location-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .office-location-actions .primary-btn {
+    margin-left: 0;
+  }
+
+  .office-location-map-link {
+    justify-content: center;
+  }
+}

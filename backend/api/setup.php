@@ -229,6 +229,14 @@ try {
         );
     }
 
+    $columnCheck->execute(['table_name' => 'office_locations', 'column_name' => 'radius_meters']);
+    if ((int) $columnCheck->fetchColumn() === 0) {
+        $connection->exec(
+            'ALTER TABLE office_locations
+             ADD COLUMN radius_meters INT UNSIGNED NOT NULL DEFAULT 200 AFTER longitude'
+        );
+    }
+
     $columnCheck->execute(['table_name' => 'daily_activities', 'column_name' => 'bonus_amount']);
     if ((int) $columnCheck->fetchColumn() === 0) {
         $connection->exec(

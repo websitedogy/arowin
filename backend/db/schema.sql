@@ -168,6 +168,7 @@ CREATE TABLE IF NOT EXISTS office_locations (
     address VARCHAR(255) NOT NULL,
     latitude DECIMAL(10, 7) NOT NULL,
     longitude DECIMAL(10, 7) NOT NULL,
+    radius_meters INT UNSIGNED NOT NULL DEFAULT 200,
     configured_by BIGINT UNSIGNED,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT fk_office_location_configurer FOREIGN KEY (configured_by) REFERENCES users(id) ON DELETE SET NULL
@@ -207,12 +208,8 @@ CREATE TABLE IF NOT EXISTS employee_joining_letters (
     CONSTRAINT fk_employee_joining_letter_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
-INSERT INTO office_locations (id, address, latitude, longitude)
-VALUES (1, '745Q+HPG Auto Stand, Mamillagudem Road, Mamillagudaem, Khammam, Telangana 507001, India', 17.2589440, 80.1392630)
-ON DUPLICATE KEY UPDATE
-    address = VALUES(address),
-    latitude = VALUES(latitude),
-    longitude = VALUES(longitude);
+INSERT IGNORE INTO office_locations (id, address, latitude, longitude)
+VALUES (1, '745Q+HPG Auto Stand, Mamillagudem Road, Mamillagudaem, Khammam, Telangana 507001, India', 17.2589440, 80.1392630);
 
 CREATE TABLE IF NOT EXISTS attendance_records (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

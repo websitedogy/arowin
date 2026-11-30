@@ -34,6 +34,8 @@ final class AttendanceControllerTest extends TestCase
             address TEXT,
             latitude REAL,
             longitude REAL,
+            radius_meters INTEGER NOT NULL DEFAULT 200,
+            configured_by INTEGER,
             updated_at TEXT
         )');
         $this->database->exec('CREATE TABLE attendance_holidays (
@@ -238,6 +240,51 @@ final class AttendanceControllerTest extends TestCase
         $controller->verifyLocation([
             'latitude' => 17.3700000,
             'longitude' => 80.2600000,
+        ]);
+    }
+
+    public function testSaveOfficeLocationUpdatesCoordinatesAndCustomAttendanceRadius(): void
+    {
+        $controller = new AttendanceController($this->database, $this->workdayMorning());
+
+        $saved = $controller->saveOfficeLocation([
+            'address' => 'Arowin HQ, Hyderabad',
+            'latitude' => 17.4400000,
+            'longitude' => 78.3489000,
+            'radiusMeters' => 500,
+        ], 99);
+
+        self::assertSame('Arowin HQ, Hyderabad', $saved['address']);
+        self::assertSame(17.44, $saved['latitude']);
+        self::assertSame(78.3489, $saved['longitude']);
+        self::assertSame(500, $saved['radiusMeters']);
+
+        $current = $controller->currentAttendance($this->userId);
+        self::assertSame(500, $current['officeRadiusMeters']);
+        self::assertSame('Arowin HQ, Hyderabad', $current['officeAddress']);
+
+        // ~333 m north of 17.4400000 (0.003 deg latitude is ~333.6 m): valid within 500 m
+        $check = $controller->verifyLocation([
+            'latitude' => 17.4430000,
+            'longitude' => 78.3489000,
+        ]);
+        self::assertTrue($check['withinOfficeRadius']);
+        self::assertSame(500, $check['radiusMeters']);
+
+        // Tightening radius to 100 m should now reject that same ~333 m point
+        $controller->saveOfficeLocation([
+            'address' => 'Arowin HQ, Hyderabad',
+            'latitude' => 17.4400000,
+            'longitude' => 78.3489000,
+            'radiusMeters' => 100,
+        ], 99);
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('within 100 m.');
+
+        $controller->verifyLocation([
+            'latitude' => 17.4430000,
+            'longitude' => 78.3489000,
         ]);
     }
 

@@ -88,11 +88,13 @@ export default function AttendancePanel({ compact = false, heading = 'Attendance
     setIsLocating(true)
     let livePosition = null
     try {
+      const radiusMeters = attendance?.officeRadiusMeters ?? MAX_LOCATION_ACCURACY_METERS
+      const maxAccuracyMeters = Math.max(MAX_LOCATION_ACCURACY_METERS, radiusMeters)
       livePosition = await getCurrentPosition()
       setLocationDiagnostics(livePosition)
-      if (livePosition.accuracy > MAX_LOCATION_ACCURACY_METERS) {
+      if (livePosition.accuracy > maxAccuracyMeters) {
         throw new Error(
-          `GPS accuracy is too low (±${Math.round(livePosition.accuracy)} m) to verify the 200 m office boundary. Turn on Precise location and try again near a window or outdoors.`,
+          `GPS accuracy is too low (±${Math.round(livePosition.accuracy)} m) to verify the ${radiusMeters} m office boundary. Turn on Precise location and try again near a window or outdoors.`,
         )
       }
       await apiRequest('/attendance/location-check', {

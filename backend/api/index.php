@@ -555,6 +555,15 @@ try {
         ]);
     }
 
+    if ($path === '/api/attendance/office-location' && $method === 'POST') {
+        requireSubEditor();
+        $officeLocation = (new AttendanceController(Database::connect()))->saveOfficeLocation(
+            parseJsonBody(),
+            (int) $_SESSION['user']['id']
+        );
+        jsonResponse(['success' => true, 'officeLocation' => $officeLocation]);
+    }
+
     if ($path === '/api/attendance/holidays' && $method === 'GET') {
         requireSubEditor();
         jsonResponse([

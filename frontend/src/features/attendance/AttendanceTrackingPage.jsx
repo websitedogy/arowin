@@ -24,6 +24,7 @@ function displayTime(value) {
 
 const attendanceTabs = [
   { id: 'attendance', label: 'Attendance Tracking' },
+  { id: 'location', label: 'Office Location & Radius' },
   { id: 'holidays', label: 'Paid Festivals' },
 ]
 
@@ -124,6 +125,7 @@ export default function AttendanceTrackingPage() {
         </section>
       )}
 
+      {activeTab === 'location' && <OfficeLocationSetup section="location" />}
       {activeTab === 'holidays' && <OfficeLocationSetup section="holidays" />}
     </div>
   )

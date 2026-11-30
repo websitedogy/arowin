@@ -14,7 +14,9 @@ use RuntimeException;
 
 final class AttendanceController
 {
-    private const OFFICE_RADIUS_METERS = 200;
+    private const DEFAULT_OFFICE_RADIUS_METERS = 200;
+    private const MIN_OFFICE_RADIUS_METERS = 10;
+    private const MAX_OFFICE_RADIUS_METERS = 50000;
     private const CHECKIN_FROM = '00:00:00';
     private const CHECKIN_UNTIL = '10:30:00';
     private const LATE_AFTER = '09:45:59';
@@ -31,20 +33,92 @@ final class AttendanceController
     public function officeLocation(): ?array
     {
         $row = $this->database->query(
-            'SELECT address, latitude, longitude, updated_at
-             FROM office_locations WHERE id = 1'
-        )->fetch();
+            'SELECT * FROM office_locations WHERE id = 1'
+        )->fetch(PDO::FETCH_ASSOC);
 
         if (!is_array($row)) {
             return null;
         }
+
+        $radiusMeters = isset($row['radius_meters']) && (int) $row['radius_meters'] > 0
+            ? (int) $row['radius_meters']
+            : self::DEFAULT_OFFICE_RADIUS_METERS;
 
         return [
             'address' => (string) $row['address'],
             'latitude' => (float) $row['latitude'],
             'longitude' => (float) $row['longitude'],
             'updatedAt' => $row['updated_at'],
-            'radiusMeters' => self::OFFICE_RADIUS_METERS,
+            'radiusMeters' => $radiusMeters,
+        ];
+    }
+
+    public function saveOfficeLocation(array $payload, int $configuredBy): array
+    {
+        $address = trim((string) ($payload['address'] ?? ''));
+        if ($address === '' || preg_match('/^.{1,255}$/us', $address) !== 1) {
+            throw new InvalidArgumentException('Enter an office address or location label up to 255 characters.');
+        }
+
+        $rawLatitude = $payload['latitude'] ?? null;
+        $rawLongitude = $payload['longitude'] ?? null;
+        if (!is_numeric($rawLatitude) || !is_finite((float) $rawLatitude)
+            || !is_numeric($rawLongitude) || !is_finite((float) $rawLongitude)
+            || (float) $rawLatitude < -90 || (float) $rawLatitude > 90
+            || (float) $rawLongitude < -180 || (float) $rawLongitude > 180) {
+            throw new InvalidArgumentException('Enter valid office latitude (-90 to 90) and longitude (-180 to 180).');
+        }
+
+        $rawRadius = $payload['radiusMeters'] ?? null;
+        if (!is_numeric($rawRadius) || !is_finite((float) $rawRadius)) {
+            throw new InvalidArgumentException('Enter a valid attendance radius in meters.');
+        }
+
+        $radiusMeters = (int) round((float) $rawRadius);
+        if ($radiusMeters < self::MIN_OFFICE_RADIUS_METERS || $radiusMeters > self::MAX_OFFICE_RADIUS_METERS) {
+            throw new InvalidArgumentException(sprintf(
+                'Office attendance radius must be between %d and %d meters.',
+                self::MIN_OFFICE_RADIUS_METERS,
+                self::MAX_OFFICE_RADIUS_METERS
+            ));
+        }
+
+        $latitude = round((float) $rawLatitude, 7);
+        $longitude = round((float) $rawLongitude, 7);
+
+        $existing = $this->database->query('SELECT id FROM office_locations WHERE id = 1')->fetchColumn();
+        if ($existing !== false) {
+            $statement = $this->database->prepare(
+                'UPDATE office_locations
+                 SET address = :address,
+                     latitude = :latitude,
+                     longitude = :longitude,
+                     radius_meters = :radius_meters,
+                     configured_by = :configured_by,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = 1'
+            );
+        } else {
+            $statement = $this->database->prepare(
+                'INSERT INTO office_locations (id, address, latitude, longitude, radius_meters, configured_by)
+                 VALUES (1, :address, :latitude, :longitude, :radius_meters, :configured_by)'
+            );
+        }
+
+        $statement->execute([
+            'address' => $address,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'radius_meters' => $radiusMeters,
+            'configured_by' => $configuredBy,
+        ]);
+
+        return $this->officeLocation() ?? [
+            'address' => $address,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'updatedAt' => $this->now()->format('Y-m-d H:i:s'),
+            'radiusMeters' => $radiusMeters,
         ];
     }
 
@@ -142,7 +216,7 @@ final class AttendanceController
             'todayIsSunday' => $todayDetails['isSunday'],
             'officeConfigured' => $location !== null,
             'officeAddress' => $location['address'] ?? null,
-            'officeRadiusMeters' => self::OFFICE_RADIUS_METERS,
+            'officeRadiusMeters' => $location['radiusMeters'] ?? self::DEFAULT_OFFICE_RADIUS_METERS,
             'checkInFrom' => self::CHECKIN_FROM,
             'checkInUntil' => self::CHECKIN_UNTIL,
             'lateAfter' => self::LATE_AFTER,
@@ -309,7 +383,7 @@ final class AttendanceController
         return [
             'withinOfficeRadius' => true,
             'distanceMeters' => $location['distance'],
-            'radiusMeters' => self::OFFICE_RADIUS_METERS,
+            'radiusMeters' => $location['radiusMeters'],
         ];
     }
 
@@ -635,21 +709,22 @@ final class AttendanceController
             throw new DomainException('Office location has not been configured by the Sub Editor.');
         }
 
+        $radiusMeters = (int) ($office['radiusMeters'] ?? self::DEFAULT_OFFICE_RADIUS_METERS);
         $distance = $this->distanceMeters(
             (float) $latitude,
             (float) $longitude,
             $office['latitude'],
             $office['longitude']
         );
-        if ($distance > self::OFFICE_RADIUS_METERS) {
+        if ($distance > $radiusMeters) {
             throw new DomainException(sprintf(
                 'You are %.0f m from the office. Attendance is available only within %d m.',
                 $distance,
-                self::OFFICE_RADIUS_METERS
+                $radiusMeters
             ));
         }
 
-        return ['distance' => round($distance, 2)];
+        return ['distance' => round($distance, 2), 'radiusMeters' => $radiusMeters];
     }
 
     private function assertEmployeeHasSalary(int $userId, string $date): void

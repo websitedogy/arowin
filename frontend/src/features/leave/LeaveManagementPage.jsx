@@ -167,9 +167,6 @@ export default function LeaveManagementPage({ user }) {
       <header className="leave-page-heading">
         <span className="mini-label">{isSubEditor ? 'Sub Editor Workspace' : `${user.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace`}</span>
         <h1>{isSubEditor ? 'Leave Requests' : 'Apply for Leave'}</h1>
-        <p>{isSubEditor
-          ? 'Review and approve or reject employee leave requests.'
-          : 'Submit your requested dates and check the approval status here.'}</p>
       </header>
 
       {error && <p className="leave-feedback is-error" role="alert">{error}</p>}

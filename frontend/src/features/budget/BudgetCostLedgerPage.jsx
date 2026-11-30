@@ -299,7 +299,6 @@ export default function BudgetCostLedgerPage({ categoryKey }) {
         <div className="page-heading-copy">
           <span className="mini-label">Budget / {category.label}</span>
           <h1>{category.label}</h1>
-          <p>Record and review {category.label.toLowerCase()} with proof images and notes.</p>
         </div>
         <div className="page-heading-actions">
           <button type="button" className="budget-primary-button accounting-add-button" onClick={() => {

@@ -198,7 +198,6 @@ export default function SettingsPage() {
         <div className="page-heading-copy">
           <span className="mini-label">Workspace</span>
           <h1>Settings</h1>
-          <p>Manage attendance rewards, activity bonuses, and sales incentives.</p>
         </div>
       </header>
 

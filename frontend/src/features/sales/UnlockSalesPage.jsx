@@ -65,7 +65,6 @@ export default function UnlockSalesPage({ user }) {
         <div>
           <span className="mini-label">{employeeRole} · Sales</span>
           <h1>My Unlock Sales</h1>
-          <p>Look up a customer purchase in Arowin Global and track its review status.</p>
         </div>
         <button type="button" className="unlock-generate-button" onClick={openGenerateModal}>
           <Icon name="plus" size={18} />

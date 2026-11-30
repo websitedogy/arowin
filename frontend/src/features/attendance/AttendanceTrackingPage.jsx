@@ -71,7 +71,6 @@ export default function AttendanceTrackingPage() {
       {activeTab === 'attendance' && (
         <section className="attendance-report-page">
           <h1>Employee Attendance</h1>
-          <p className="sub-editor-feature-description">Review employee check-in, check-out, and attendance adjustments by month.</p>
 
           <label className="sales-month-filter attendance-month-filter">
             Report month

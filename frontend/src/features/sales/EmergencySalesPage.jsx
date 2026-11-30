@@ -106,7 +106,6 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
         <div>
           <span className="mini-label">{user?.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace</span>
           <h1>Emergency Sales</h1>
-          <p className="sub-editor-feature-description">Review your annual scale, emergency sales assignment, and pending or approved sales.</p>
         </div>
         {overview?.canSubmitEmergencySale && (
           <button

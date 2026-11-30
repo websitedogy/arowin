@@ -190,7 +190,6 @@ export default function BudgetDashboard({ onNavigate }) {
         <div className="page-heading-copy">
           <span className="mini-label">Finance</span>
           <h1>Budget</h1>
-          <p>Add the company budget, then assign it across all six categories.</p>
         </div>
       </header>
 

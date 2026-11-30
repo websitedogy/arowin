@@ -184,7 +184,6 @@ function SalesTargetSetup({ onBack }) {
         <div>
           <span className="mini-label">Monthly target planning</span>
           <h1>Sales Target Setup</h1>
-          <p>Assign monthly USDT sales targets to Team Leaders and review previous months.</p>
         </div>
         <span className="sales-target-active-month"><Icon name="calendar" size={17} /> Active month · {formatMonth(selectedMonth)}</span>
       </header>
@@ -552,7 +551,6 @@ export default function TargetSetupPage({ currentPath, onNavigate }) {
         <header className="target-setup-heading">
           <span className="mini-label">Sub Editor Workspace</span>
           <h1>Target Setup</h1>
-          <p>Choose a setup task to manage team assignments or sales targets.</p>
         </header>
         <div className="target-setup-options">
           {setupOptions.map((option) => (

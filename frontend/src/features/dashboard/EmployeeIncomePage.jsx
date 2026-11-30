@@ -97,7 +97,6 @@ export default function EmployeeIncomePage({ user }) {
             <Icon name="sparkles" size={14} /> {roleTitle} · Income
           </span>
           <h1>My Income</h1>
-          <p>Daily salary, attendance bonuses, activities, incentives, and rewards.</p>
         </div>
         <div className="income-header-actions">
           <div className="income-month-selector">

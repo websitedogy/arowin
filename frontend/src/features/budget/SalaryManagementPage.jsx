@@ -55,7 +55,6 @@ export default function SalaryManagementPage({ isLoadingEmployees }) {
         <div className="page-heading-copy">
           <span className="mini-label">Budget / Salaries</span>
           <h1>Employee Salaries</h1>
-          <p>View employee details and set or update salary information.</p>
         </div>
       </header>
 

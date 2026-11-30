@@ -38,7 +38,6 @@ export default function EarnedIncentivesPage() {
     <section className="sub-editor-feature-page earned-incentives-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>Incentive Earned</h1>
-      <p className="sub-editor-feature-description">Incentives are earned when package sale requests are approved.</p>
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <div className="sales-summary-stats">

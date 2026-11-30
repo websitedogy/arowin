@@ -104,11 +104,6 @@ export default function SalesReviewPage({ saleType = 'regular', employees = [], 
     <section className="sub-editor-feature-page sales-review-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>{isEmergency ? 'Emergency Sales' : 'Unlock Sales Review'}</h1>
-      <p className="sub-editor-feature-description">
-        {isEmergency
-          ? 'Assign emergency sales amounts to Team Leaders and Telecallers, set an expiry date, and review emergency sale submissions.'
-          : 'Review regular unlock sales submitted by Team Leaders and Telecallers.'}
-      </p>
 
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 

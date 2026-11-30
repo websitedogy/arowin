@@ -220,7 +220,6 @@ export default function AdvancesPage() {
         <div className="page-heading-copy">
           <span className="mini-label">Budget / Advances</span>
           <h1>Advances</h1>
-          <p>Track advances, payment methods, and return dates.</p>
         </div>
         <div className="page-heading-actions">
           <button type="button" className="budget-primary-button accounting-add-button" onClick={() => {

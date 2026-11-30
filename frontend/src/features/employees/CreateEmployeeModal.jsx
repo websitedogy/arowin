@@ -36,10 +36,24 @@ export default function CreateEmployeeModal({ isOpen, initialRole = 'Team Leader
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="employee-modal" onClick={(event) => event.stopPropagation()}>
+      <div
+        className="employee-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-employee-modal-title"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="modal-header">
-          <h3>Create Employee ID</h3>
-          <button type="button" className="close-btn" onClick={onClose}>×</button>
+          <h3 id="create-employee-modal-title">Create Employee ID</h3>
+          <button
+            type="button"
+            className="close-btn"
+            onClick={onClose}
+            aria-label="Close create employee dialog"
+            disabled={isSubmitting}
+          >
+            ×
+          </button>
         </div>
 
         <form className="employee-form" onSubmit={handleSubmit}>

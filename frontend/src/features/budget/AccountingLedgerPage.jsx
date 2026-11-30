@@ -43,6 +43,138 @@ function PrivateProof({ proof, categoryKey, className = 'accounting-proof-thumb'
   )
 }
 
+function ProofSlidesModal({ title, proofs, categoryKey, onClose }) {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [slides, setSlides] = useState({})
+
+  useEffect(() => {
+    let active = true
+    const createdUrls = []
+
+    proofs.forEach((proof) => {
+      apiRequest(`/budget/accounting/proofs/${proof.id}?category=${categoryKey}`, { responseType: 'blob' })
+        .then((image) => {
+          const url = URL.createObjectURL(image)
+          createdUrls.push(url)
+          if (!active) return
+          setSlides((current) => ({ ...current, [proof.id]: { url, error: '' } }))
+        })
+        .catch((requestError) => {
+          if (!active) return
+          setSlides((current) => ({ ...current, [proof.id]: { url: '', error: requestError.message } }))
+        })
+    })
+
+    return () => {
+      active = false
+      createdUrls.forEach((url) => URL.revokeObjectURL(url))
+    }
+  }, [categoryKey, proofs])
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose()
+      } else if (event.key === 'ArrowLeft' && proofs.length > 1) {
+        setActiveIndex((current) => (current - 1 + proofs.length) % proofs.length)
+      } else if (event.key === 'ArrowRight' && proofs.length > 1) {
+        setActiveIndex((current) => (current + 1) % proofs.length)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose, proofs.length])
+
+  const safeIndex = Math.min(activeIndex, Math.max(proofs.length - 1, 0))
+  const currentProof = proofs[safeIndex]
+  const currentSlide = currentProof ? slides[currentProof.id] : null
+  const goPrev = () => setActiveIndex((current) => (current - 1 + proofs.length) % proofs.length)
+  const goNext = () => setActiveIndex((current) => (current + 1) % proofs.length)
+
+  return (
+    <div
+      className="budget-modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose()
+      }}
+    >
+      <section
+        className="budget-modal accounting-proof-slides-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="accounting-proof-slides-title"
+      >
+        <header className="budget-modal-heading accounting-proof-slides-heading">
+          <div>
+            <span className="mini-label">Proof Slides · {safeIndex + 1} / {proofs.length}</span>
+            <h2 id="accounting-proof-slides-title">{title}</h2>
+          </div>
+          <button
+            type="button"
+            className="budget-modal-close"
+            onClick={onClose}
+            aria-label="Close proof slides"
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="accounting-proof-stage">
+          {proofs.length > 1 && (
+            <button
+              type="button"
+              className="accounting-proof-nav is-prev"
+              onClick={goPrev}
+              aria-label="Previous proof"
+            >
+              ‹
+            </button>
+          )}
+          <div className="accounting-proof-viewport">
+            {currentSlide?.error ? (
+              <p className="accounting-proof-slide-status is-error" role="alert">{currentSlide.error}</p>
+            ) : currentSlide?.url ? (
+              <img src={currentSlide.url} alt={currentProof.name} />
+            ) : (
+              <p className="accounting-proof-slide-status" role="status">Loading slide…</p>
+            )}
+          </div>
+          {proofs.length > 1 && (
+            <button
+              type="button"
+              className="accounting-proof-nav is-next"
+              onClick={goNext}
+              aria-label="Next proof"
+            >
+              ›
+            </button>
+          )}
+        </div>
+
+        <div className="accounting-proof-slide-meta">
+          <span title={currentProof?.name}>{currentProof?.name}</span>
+          {proofs.length > 1 && (
+            <div className="accounting-proof-dots" role="tablist" aria-label="Select proof slide">
+              {proofs.map((proof, index) => (
+                <button
+                  type="button"
+                  key={proof.id}
+                  role="tab"
+                  aria-selected={index === safeIndex}
+                  aria-label={`Slide ${index + 1}`}
+                  className={`accounting-proof-dot${index === safeIndex ? ' is-active' : ''}`}
+                  onClick={() => setActiveIndex(index)}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function AccountingModal({ category, categoryKey, entry, onClose, onSubmit, isSaving, error }) {
   const [itemName, setItemName] = useState(entry?.itemName || '')
   const [quantity, setQuantity] = useState(entry?.quantity || '1')
@@ -238,6 +370,7 @@ export default function AccountingLedgerPage({ categoryKey }) {
   const [showModal, setShowModal] = useState(false)
   const [editingEntry, setEditingEntry] = useState(null)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [proofViewer, setProofViewer] = useState(null)
   const [deleteError, setDeleteError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -314,7 +447,6 @@ export default function AccountingLedgerPage({ categoryKey }) {
         <div className="page-heading-copy">
           <span className="mini-label">Budget / {category.label}</span>
           <h1>{category.label} Accounting</h1>
-          <p>{category.description}</p>
         </div>
         <div className="page-heading-actions">
           <button type="button" className="budget-primary-button accounting-add-button" onClick={() => {
@@ -361,9 +493,17 @@ export default function AccountingLedgerPage({ categoryKey }) {
                     <td data-label="Price / item">{currency(entry.pricePerItem)}</td>
                     <td data-label="Total price"><strong>{currency(entry.totalPrice)}</strong></td>
                     <td data-label="Proof">
-                      {entry.proofs.length
-                        ? <div className="accounting-proof-list">{entry.proofs.map((proof) => <PrivateProof key={`${categoryKey}-${proof.id}`} proof={proof} categoryKey={categoryKey} />)}</div>
-                        : <span className="accounting-no-proof">—</span>}
+                      {entry.proofs.length ? (
+                        <button
+                          type="button"
+                          className="accounting-proof-view-button"
+                          onClick={() => setProofViewer({ title: entry.itemName, proofs: entry.proofs })}
+                        >
+                          View <span>{entry.proofs.length}</span>
+                        </button>
+                      ) : (
+                        <span className="accounting-no-proof">—</span>
+                      )}
                     </td>
                     <td data-label="Created date & time">
                       <time dateTime={entry.createdAt}>{formatDateTime(entry.createdAt)}</time>
@@ -417,6 +557,14 @@ export default function AccountingLedgerPage({ categoryKey }) {
             if (!isSaving) setShowModal(false)
           }}
           onSubmit={saveEntry}
+        />
+      )}
+      {proofViewer && (
+        <ProofSlidesModal
+          title={proofViewer.title}
+          proofs={proofViewer.proofs}
+          categoryKey={categoryKey}
+          onClose={() => setProofViewer(null)}
         />
       )}
       {deleteTarget && (

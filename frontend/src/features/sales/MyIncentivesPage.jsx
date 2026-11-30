@@ -41,7 +41,6 @@ export default function MyIncentivesPage({ user }) {
         <div>
           <span className="mini-label">{employeeRole} · Incentives</span>
           <h1>My Incentives</h1>
-          <p>Your package-sale incentives are added here after Sub Editor approval.</p>
         </div>
       </header>
 

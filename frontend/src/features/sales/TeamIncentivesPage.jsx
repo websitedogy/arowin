@@ -39,9 +39,6 @@ export default function TeamIncentivesPage() {
     <section className="sub-editor-feature-page earned-incentives-page">
       <span className="mini-label">Team Leader Workspace</span>
       <h1>Team Incentives</h1>
-      <p className="sub-editor-feature-description">
-        Approved package-sale incentives earned by the Telecallers assigned to your team.
-      </p>
 
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 

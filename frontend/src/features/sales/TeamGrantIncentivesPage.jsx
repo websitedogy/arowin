@@ -70,7 +70,6 @@ export default function TeamGrantIncentivesPage() {
         <div>
           <span className="mini-label">Team Leader Workspace</span>
           <h1>Team Grant Incentives</h1>
-          <p>Every assigned Telecaller must reach their equal share of the monthly target before your incentive share is granted.</p>
         </div>
         <label className="sales-month-filter">
           <span>Target month</span>

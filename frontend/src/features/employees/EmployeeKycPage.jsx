@@ -165,7 +165,6 @@ export default function EmployeeKycPage({ user }) {
         <div>
           <span className="mini-label">Employee Services</span>
           <h1>Employee KYC</h1>
-          <p>Complete your profile, payment, and identity details securely.</p>
         </div>
         {status === 'submitted' && (
           <span className="employee-kyc-status"><i /> Submitted</span>

@@ -189,7 +189,6 @@ export default function EmergencySalesAssignPage({ employees = [], isLoadingEmpl
         <div>
           <span className="mini-label">Sub Editor Workspace</span>
           <h1>Emergency Sales Assign</h1>
-          <p className="sub-editor-feature-description">Select a Team Leader or Telecaller, then enter an amount, expiry date, and optional note.</p>
         </div>
         <button type="button" className="budget-secondary-button" onClick={() => onNavigate('/sales/emergency')}>
           Back to Emergency Sales

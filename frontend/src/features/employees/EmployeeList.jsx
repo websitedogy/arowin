@@ -10,6 +10,7 @@ export default function EmployeeList({
   onPermanentDeleteEmployee,
   restoringEmployeeId = null,
   emptyMessage = 'Create an employee ID to see it in this list.',
+  footer = null,
 }) {
   const showActions = Boolean(
     onResetPassword || onDeleteEmployee || onRestoreEmployee || onPermanentDeleteEmployee,
@@ -117,6 +118,7 @@ export default function EmployeeList({
           <span>{emptyMessage}</span>
         </div>
       )}
+      {employees.length > 0 && footer}
     </article>
   )
 }

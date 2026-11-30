@@ -68,11 +68,6 @@ export default function TeamRewardsPage({ grantsOnly = false }) {
         <div>
           <span className="mini-label">Team Leader Workspace</span>
           <h1>{grantsOnly ? 'Grant Team Rewards' : 'Team Rewards'}</h1>
-          <p>
-            {grantsOnly
-              ? 'Monthly reward grants automatically recorded when your assigned team meets its full sales target.'
-              : 'Track each assigned Telecaller’s contribution to the shared monthly sales target.'}
-          </p>
         </div>
         <label className="sales-month-filter">
           <span>Target month</span>

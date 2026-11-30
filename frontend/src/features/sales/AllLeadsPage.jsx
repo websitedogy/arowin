@@ -41,7 +41,6 @@ export default function AllLeadsPage() {
     <section className="sub-editor-feature-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>All Leads</h1>
-      <p className="sub-editor-feature-description">Review customer leads submitted by Telecallers.</p>
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <article className="dashboard-panel sub-editor-feature-table-panel">

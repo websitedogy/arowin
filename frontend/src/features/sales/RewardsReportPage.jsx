@@ -42,11 +42,6 @@ export default function RewardsReportPage({ feature }) {
     <section className="sub-editor-feature-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>{feature.label}</h1>
-      <p className="sub-editor-feature-description">
-        {isAchieved
-          ? 'Review monthly Team Leader rewards recorded after reaching sales targets.'
-          : 'Review monthly Team Leader incentives granted from assigned team sales.'}
-      </p>
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <article className="dashboard-panel sub-editor-feature-table-panel">

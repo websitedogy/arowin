@@ -99,7 +99,6 @@ export default function LeadsEntryPage() {
         <div>
           <span className="mini-label">Telecaller Workspace</span>
           <h1>Leads Entry</h1>
-          <p>Save and review your customer leads.</p>
         </div>
         <button type="button" className="leads-add-button" onClick={() => {
           setNotice('')

@@ -5,6 +5,7 @@ import { isManagedEmployee } from './employeeData'
 import Icon from '../dashboard/components/Icon'
 
 const EMPTY_PASSWORD_FORM = { newPassword: '', confirmPassword: '' }
+const PAGE_SIZE = 10
 
 const filters = {
   all: {
@@ -59,6 +60,7 @@ export default function EmployeeDirectoryPage({
   const [secretKey, setSecretKey] = useState('')
   const [permanentDeleteError, setPermanentDeleteError] = useState('')
   const [isPermanentlyDeleting, setIsPermanentlyDeleting] = useState(false)
+  const [pagesByFilter, setPagesByFilter] = useState({})
 
   useEffect(() => {
     if (!isBinView) return undefined
@@ -86,6 +88,16 @@ export default function EmployeeDirectoryPage({
     () => (isBinView ? binEmployees : employees.filter(selectedFilter.matches)),
     [isBinView, binEmployees, employees, selectedFilter],
   )
+
+  const pageCount = Math.max(1, Math.ceil(filteredEmployees.length / PAGE_SIZE))
+  const currentPage = Math.min(pagesByFilter[filter] ?? 1, pageCount)
+  const paginatedEmployees = useMemo(
+    () => filteredEmployees.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE),
+    [filteredEmployees, currentPage],
+  )
+  const rangeStart = filteredEmployees.length ? (currentPage - 1) * PAGE_SIZE + 1 : 0
+  const rangeEnd = Math.min(filteredEmployees.length, currentPage * PAGE_SIZE)
+  const setPage = (nextPage) => setPagesByFilter((current) => ({ ...current, [filter]: nextPage }))
 
   const openPasswordReset = (employee) => {
     setSelectedEmployee(employee)
@@ -237,7 +249,7 @@ export default function EmployeeDirectoryPage({
           <div className="employee-directory-results">
             <p className="employee-directory-count">{filteredEmployees.length} employee{filteredEmployees.length === 1 ? '' : 's'}</p>
             <EmployeeList
-              employees={filteredEmployees}
+              employees={paginatedEmployees}
               title={isBinView ? 'Deleted Employees Bin' : 'Employees List'}
               onResetPassword={['team-leaders', 'telecallers'].includes(filter) ? openPasswordReset : undefined}
               onDeleteEmployee={filter === 'all' ? openDeleteEmployee : undefined}
@@ -247,6 +259,32 @@ export default function EmployeeDirectoryPage({
               emptyMessage={isBinView
                 ? 'There are no deleted employees in the bin.'
                 : `There are no ${selectedFilter.title.toLowerCase()} to display.`}
+              footer={(
+                <nav className="emergency-pagination" aria-label="Employees pagination">
+                  <span>
+                    Showing {rangeStart}–{rangeEnd} of {filteredEmployees.length}
+                  </span>
+                  <div>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => setPage(Math.max(1, currentPage - 1))}
+                      disabled={currentPage <= 1}
+                    >
+                      Previous
+                    </button>
+                    <span>Page {currentPage} of {pageCount}</span>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => setPage(Math.min(pageCount, currentPage + 1))}
+                      disabled={currentPage >= pageCount}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </nav>
+              )}
             />
           </div>
         )}

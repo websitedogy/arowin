@@ -114,7 +114,6 @@ export default function JoiningLetterPage() {
         <div>
           <span className="mini-label">Telecaller Workspace</span>
           <h1>Joining Letter</h1>
-          <p>Upload and keep a copy of your joining letter in your profile.</p>
         </div>
       </header>
 

@@ -76,7 +76,6 @@ export default function StateAssignmentPage() {
     <section className="sub-editor-feature-page state-assignment-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>States Assign</h1>
-      <p className="sub-editor-feature-description">Assign one or more Indian states to active Team Leaders.</p>
       <p className="territory-attribution">
         District data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
       </p>

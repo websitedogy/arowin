@@ -47,13 +47,6 @@ export default function SalesSummaryPage({ feature }) {
     <section className="sub-editor-feature-page sales-summary-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>{feature.label}</h1>
-      <p className="sub-editor-feature-description">
-        {summary
-          ? summary.startDate
-            ? `${summary.periodLabel}: ${displayDate(summary.startDate)} – ${displayDate(summary.throughDate)}. Approved unlock package sales only.`
-            : 'All approved unlock package sales through today.'
-          : `Approved package sales reported by employees${period === 'this_week' ? ' this week' : period === 'last_month' ? ' last month' : ''}.`}
-      </p>
 
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 

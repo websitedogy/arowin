@@ -357,7 +357,6 @@ export default function DailyActivitiesPage({ user }) {
           <div>
             <span className="mini-label">Sub Editor Workspace</span>
             <h1>Daily Activity Review</h1>
-            <p>Check the proof, then accept or reject.</p>
           </div>
           <span className="daily-activity-total">{activities.length} submission{activities.length === 1 ? '' : 's'}</span>
         </header>

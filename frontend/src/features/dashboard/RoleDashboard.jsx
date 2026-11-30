@@ -723,7 +723,6 @@ function EmployeeProfile({ user, onUserUpdate }) {
         <div>
           <span className="mini-label">{profile.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace</span>
           <h1>My Profile</h1>
-          <p>Your employee information from the AROWIN records.</p>
         </div>
         {profile.employeeId && <span className="employee-profile-id">ID · {profile.employeeId}</span>}
       </header>
@@ -2410,7 +2409,6 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
             <>
               <span className="mini-label">Telecaller Workspace</span>
               <h1>Attendance</h1>
-              <p className="role-dashboard-description">View your salary progress and manage today’s attendance.</p>
               <AttendancePanel />
             </>
           ) : (

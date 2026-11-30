@@ -61,7 +61,6 @@ export default function NotificationTriggersPage() {
     <section className="sub-editor-feature-page notification-triggers-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>Notification Triggers</h1>
-      <p className="sub-editor-feature-description">Choose which employee events create in-app alerts for Sub Editors.</p>
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <article className="dashboard-panel notification-trigger-panel">

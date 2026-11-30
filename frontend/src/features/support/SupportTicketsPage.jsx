@@ -210,9 +210,6 @@ export default function SupportTicketsPage({ user }) {
         <div>
           <span className="mini-label">{isSubEditor ? 'Service Desk' : `${user.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace`}</span>
           <h1>{isSubEditor ? 'Support Inbox' : 'Support Center'}</h1>
-          <p>{isSubEditor
-            ? 'Manage employee requests, respond to conversations, and keep every issue moving.'
-            : 'Create a ticket for an issue and keep all updates in one place.'}</p>
         </div>
         {!isSubEditor && (
           <button type="button" className="support-primary-button" onClick={() => setShowNewTicket((current) => !current)}>

@@ -78,9 +78,6 @@ export default function PaidIncentivesPage() {
     <section className="sub-editor-feature-page paid-incentives-page">
       <span className="mini-label">Sub Editor Workspace</span>
       <h1>Incentive Paid</h1>
-      <p className="sub-editor-feature-description">
-        Review monthly incentives earned from approved sales and granted Team Leader rewards. Marking paid records one monthly payout snapshot.
-      </p>
 
       <label className="sales-month-filter attendance-month-filter">
         Payout month

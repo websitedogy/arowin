@@ -236,7 +236,6 @@ export default function SubEditorDashboard({
           <div className="page-heading-copy">
             <span className="mini-label">{greeting} <span aria-hidden="true">👋</span></span>
             <h1>Sub Editor <span>Dashboard</span></h1>
-            <p>Manage employees, teams and telecaller activities efficiently.</p>
           </div>
           <div className="page-heading-actions">
             <button type="button" className="create-btn" onClick={() => openEmployeeModal()}>

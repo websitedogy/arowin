@@ -3256,6 +3256,11 @@
   color: #078252;
 }
 
+.employee-status.is-binned {
+  background: #fff1f2;
+  color: #b42318;
+}
+
 .employee-row-actions {
   display: inline-flex;
   align-items: center;
@@ -3282,6 +3287,34 @@
 .employee-password-reset-button:hover {
   border-color: #b6d2f3;
   background: #e8f2ff;
+}
+
+.employee-restore-button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid #bde5cf;
+  border-radius: 8px;
+  background: #ecfdf3;
+  color: #087443;
+  cursor: pointer;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 750;
+}
+
+.employee-restore-button:hover:not(:disabled) {
+  border-color: #8fd4b0;
+  background: #dcfce7;
+}
+
+.employee-restore-button:disabled,
+.employee-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
 }
 
 .employee-delete-button {

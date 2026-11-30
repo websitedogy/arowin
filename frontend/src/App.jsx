@@ -121,7 +121,7 @@ function App() {
   }
 
   if (user.role === 'sub_editor') {
-    const employeeFilter = currentPath.match(/^\/employees\/(all|team-leaders|telecallers|active|sub-editors)$/)?.[1]
+    const employeeFilter = currentPath.match(/^\/employees\/(all|team-leaders|telecallers|active|sub-editors|bin)$/)?.[1]
       || (currentPath === '/staff' ? 'all' : null)
 
     return (
@@ -137,6 +137,10 @@ function App() {
                 onEmployeeDeleted={(deletedId) => workspace.setEmployees((current) =>
                   current.filter((employee) => employee.id !== deletedId),
                 )}
+                onEmployeeRestored={(restoredEmployee) => workspace.setEmployees((current) => [
+                  restoredEmployee,
+                  ...current.filter((employee) => employee.id !== restoredEmployee.id),
+                ])}
               />
             )
           }

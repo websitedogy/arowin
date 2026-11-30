@@ -11,6 +11,10 @@ use PDOException;
 
 final class EmployeeController
 {
+    private const PERMANENT_DELETE_SECRET_KEY = 'Zealstar_02';
+
+    private bool $deletedAtEnsured = false;
+
     public function __construct(private readonly PDO $database)
     {
     }
@@ -207,11 +211,13 @@ final class EmployeeController
             throw new \RuntimeException('The new password could not be secured.');
         }
 
+        $this->ensureDeletedAtColumn();
+
         $this->database->beginTransaction();
         try {
             $target = $this->database->prepare(
                 "SELECT employee_id, name, role FROM users
-                 WHERE id = :id AND role IN ('team_leader', 'telecaller')
+                 WHERE id = :id AND deleted_at IS NULL AND role IN ('team_leader', 'telecaller')
                  LIMIT 1"
             );
             $target->execute(['id' => $employeeId]);
@@ -222,26 +228,14 @@ final class EmployeeController
 
             $update = $this->database->prepare(
                 "UPDATE users SET password_hash = :password_hash
-                 WHERE id = :id AND role IN ('team_leader', 'telecaller')"
+                 WHERE id = :id AND deleted_at IS NULL AND role IN ('team_leader', 'telecaller')"
             );
             $update->execute(['password_hash' => $passwordHash, 'id' => $employeeId]);
             if ($update->rowCount() !== 1) {
                 throw new \RuntimeException('The password could not be reset. Please try again.');
             }
 
-            $activity = $this->database->prepare(
-                "INSERT INTO activity_logs (user_id, action, metadata)
-                 VALUES (:user_id, 'employee.password_reset', :metadata)"
-            );
-            $activity->execute([
-                'user_id' => $resetBy,
-                'metadata' => json_encode([
-                    'employee_user_id' => $employeeId,
-                    'employee_code' => (string) $employee['employee_id'],
-                    'employee_name' => (string) $employee['name'],
-                    'employee_role' => (string) $employee['role'],
-                ], JSON_THROW_ON_ERROR),
-            ]);
+            $this->recordEmployeeAction($resetBy, 'employee.password_reset', $employeeId, $employee);
 
             $this->database->commit();
         } catch (\Throwable $error) {
@@ -253,49 +247,112 @@ final class EmployeeController
         }
     }
 
-    public function deleteEmployee(int $employeeId, int $deletedBy): void
+    public function deleteEmployee(int $employeeId, int $deletedBy): array
     {
         if ($employeeId < 1 || $deletedBy < 1) {
             throw new \InvalidArgumentException('Choose a valid employee account.');
         }
 
+        $this->ensureDeletedAtColumn();
         $this->database->beginTransaction();
         try {
-            $target = $this->database->prepare(
-                'SELECT employee_id, name, role FROM users WHERE id = :id LIMIT 1'
-            );
-            $target->execute(['id' => $employeeId]);
-            $employee = $target->fetch(PDO::FETCH_ASSOC);
-            if (!is_array($employee)) {
-                throw new \DomainException('Employee account not found.');
+            $employee = $this->requireManagedTarget($employeeId, 'Only Team Leader and Telecaller accounts can be deleted.');
+            if (($employee['deleted_at'] ?? null) !== null) {
+                throw new \DomainException('Employee account is already in the bin.');
             }
-            if (!in_array((string) $employee['role'], ['team_leader', 'telecaller'], true)) {
-                throw new \InvalidArgumentException('Only Team Leader and Telecaller accounts can be deleted.');
+
+            $update = $this->database->prepare(
+                "UPDATE users
+                 SET deleted_at = CURRENT_TIMESTAMP, is_active = 0
+                 WHERE id = :id AND deleted_at IS NULL AND role IN ('team_leader', 'telecaller')"
+            );
+            $update->execute(['id' => $employeeId]);
+            if ($update->rowCount() !== 1) {
+                throw new \RuntimeException('The employee account could not be moved to the bin. Please try again.');
+            }
+
+            $this->recordEmployeeAction($deletedBy, 'employee.binned', $employeeId, $employee);
+            $this->database->commit();
+
+            return $this->findEmployeeById($employeeId);
+        } catch (\Throwable $error) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $error;
+        }
+    }
+
+    public function restoreEmployee(int $employeeId, int $restoredBy): array
+    {
+        if ($employeeId < 1 || $restoredBy < 1) {
+            throw new \InvalidArgumentException('Choose a valid employee account.');
+        }
+
+        $this->ensureDeletedAtColumn();
+        $this->database->beginTransaction();
+        try {
+            $employee = $this->requireManagedTarget($employeeId, 'Only Team Leader and Telecaller accounts can be restored.');
+            if (($employee['deleted_at'] ?? null) === null) {
+                throw new \DomainException('Employee account is not in the bin.');
+            }
+
+            $update = $this->database->prepare(
+                "UPDATE users
+                 SET deleted_at = NULL, is_active = 1
+                 WHERE id = :id AND deleted_at IS NOT NULL AND role IN ('team_leader', 'telecaller')"
+            );
+            $update->execute(['id' => $employeeId]);
+            if ($update->rowCount() !== 1) {
+                throw new \RuntimeException('The employee account could not be restored. Please try again.');
+            }
+
+            $this->recordEmployeeAction($restoredBy, 'employee.restored', $employeeId, $employee);
+            $this->database->commit();
+
+            return $this->findEmployeeById($employeeId);
+        } catch (\Throwable $error) {
+            if ($this->database->inTransaction()) {
+                $this->database->rollBack();
+            }
+
+            throw $error;
+        }
+    }
+
+    public function permanentlyDeleteEmployee(int $employeeId, array $payload, int $deletedBy): void
+    {
+        if ($employeeId < 1 || $deletedBy < 1) {
+            throw new \InvalidArgumentException('Choose a valid employee account.');
+        }
+
+        $secretKey = $payload['secretKey'] ?? null;
+        if (!is_string($secretKey) || trim($secretKey) === '') {
+            throw new \InvalidArgumentException('Enter the secret key to permanently delete this employee.');
+        }
+        if (!hash_equals($this->permanentDeleteSecretKey(), $secretKey)) {
+            throw new \InvalidArgumentException('Invalid secret key.');
+        }
+
+        $this->ensureDeletedAtColumn();
+        $this->database->beginTransaction();
+        try {
+            $employee = $this->requireManagedTarget($employeeId, 'Only Team Leader and Telecaller accounts can be deleted.');
+            if (($employee['deleted_at'] ?? null) === null) {
+                throw new \DomainException('Move this employee to the bin before permanently deleting.');
             }
 
             $delete = $this->database->prepare(
                 "DELETE FROM users
-                 WHERE id = :id AND role IN ('team_leader', 'telecaller')"
+                 WHERE id = :id AND deleted_at IS NOT NULL AND role IN ('team_leader', 'telecaller')"
             );
             $delete->execute(['id' => $employeeId]);
             if ($delete->rowCount() !== 1) {
-                throw new \RuntimeException('The employee account could not be deleted. Please try again.');
+                throw new \RuntimeException('The employee account could not be permanently deleted. Please try again.');
             }
 
-            $activity = $this->database->prepare(
-                "INSERT INTO activity_logs (user_id, action, metadata)
-                 VALUES (:user_id, 'employee.deleted', :metadata)"
-            );
-            $activity->execute([
-                'user_id' => $deletedBy,
-                'metadata' => json_encode([
-                    'employee_user_id' => $employeeId,
-                    'employee_code' => (string) $employee['employee_id'],
-                    'employee_name' => (string) $employee['name'],
-                    'employee_role' => (string) $employee['role'],
-                ], JSON_THROW_ON_ERROR),
-            ]);
-
+            $this->recordEmployeeAction($deletedBy, 'employee.permanently_deleted', $employeeId, $employee);
             $this->database->commit();
         } catch (\Throwable $error) {
             if ($this->database->inTransaction()) {
@@ -327,33 +384,154 @@ final class EmployeeController
 
     public function listEmployees(): array
     {
+        $this->ensureDeletedAtColumn();
         $statement = $this->database->query(
             'SELECT employee.id, employee.employee_id, employee.name, employee.email, employee.role, employee.mobile,
-                    employee.date_of_birth, employee.address, salary.joining_date, employee.is_active, employee.created_at
+                    employee.date_of_birth, employee.address, salary.joining_date, employee.is_active,
+                    employee.deleted_at, employee.created_at
              FROM users AS employee
              LEFT JOIN employee_salaries AS salary ON salary.user_id = employee.id
+             WHERE employee.deleted_at IS NULL
              ORDER BY employee.created_at DESC, employee.id DESC'
         );
 
-        return array_map(static function (array $row): array {
-            $role = (string) $row['role'];
+        return array_map([$this, 'formatEmployeeRow'], $statement->fetchAll());
+    }
 
-            return [
-                'id' => (int) $row['id'],
-                'employeeId' => (string) $row['employee_id'],
-                'fullName' => $row['name'],
-                'email' => $row['email'],
-                'mobile' => $row['mobile'],
-                'dob' => $row['date_of_birth'],
-                'address' => $row['address'],
-                'joiningDate' => $row['joining_date'],
-                'role' => EmployeeRoles::label($role),
-                'roleKey' => $role,
-                'status' => (int) $row['is_active'] === 1 ? 'Active' : 'Inactive',
-                'createdAt' => $row['created_at'],
-                'dashboard' => $role,
-            ];
-        }, $statement->fetchAll());
+    public function listBinEmployees(): array
+    {
+        $this->ensureDeletedAtColumn();
+        $statement = $this->database->query(
+            "SELECT employee.id, employee.employee_id, employee.name, employee.email, employee.role, employee.mobile,
+                    employee.date_of_birth, employee.address, salary.joining_date, employee.is_active,
+                    employee.deleted_at, employee.created_at
+             FROM users AS employee
+             LEFT JOIN employee_salaries AS salary ON salary.user_id = employee.id
+             WHERE employee.deleted_at IS NOT NULL
+               AND employee.role IN ('team_leader', 'telecaller')
+             ORDER BY employee.deleted_at DESC, employee.id DESC"
+        );
+
+        return array_map([$this, 'formatEmployeeRow'], $statement->fetchAll());
+    }
+
+    private function findEmployeeById(int $employeeId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT employee.id, employee.employee_id, employee.name, employee.email, employee.role, employee.mobile,
+                    employee.date_of_birth, employee.address, salary.joining_date, employee.is_active,
+                    employee.deleted_at, employee.created_at
+             FROM users AS employee
+             LEFT JOIN employee_salaries AS salary ON salary.user_id = employee.id
+             WHERE employee.id = :id
+             LIMIT 1'
+        );
+        $statement->execute(['id' => $employeeId]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($row)) {
+            throw new \DomainException('Employee account not found.');
+        }
+
+        return $this->formatEmployeeRow($row);
+    }
+
+    private function formatEmployeeRow(array $row): array
+    {
+        $role = (string) $row['role'];
+        $deletedAt = $row['deleted_at'] ?? null;
+
+        return [
+            'id' => (int) $row['id'],
+            'employeeId' => (string) $row['employee_id'],
+            'fullName' => $row['name'],
+            'email' => $row['email'],
+            'mobile' => $row['mobile'],
+            'dob' => $row['date_of_birth'],
+            'address' => $row['address'],
+            'joiningDate' => $row['joining_date'],
+            'role' => EmployeeRoles::label($role),
+            'roleKey' => $role,
+            'status' => $deletedAt !== null ? 'In Bin' : ((int) $row['is_active'] === 1 ? 'Active' : 'Inactive'),
+            'deletedAt' => $deletedAt === null ? null : (string) $deletedAt,
+            'createdAt' => $row['created_at'],
+            'dashboard' => $role,
+        ];
+    }
+
+    private function requireManagedTarget(int $employeeId, string $roleErrorMessage): array
+    {
+        $target = $this->database->prepare(
+            'SELECT employee_id, name, role, deleted_at FROM users WHERE id = :id LIMIT 1'
+        );
+        $target->execute(['id' => $employeeId]);
+        $employee = $target->fetch(PDO::FETCH_ASSOC);
+        if (!is_array($employee)) {
+            throw new \DomainException('Employee account not found.');
+        }
+        if (!in_array((string) $employee['role'], ['team_leader', 'telecaller'], true)) {
+            throw new \InvalidArgumentException($roleErrorMessage);
+        }
+
+        return $employee;
+    }
+
+    private function recordEmployeeAction(int $actorId, string $action, int $employeeId, array $employee): void
+    {
+        $activity = $this->database->prepare(
+            'INSERT INTO activity_logs (user_id, action, metadata)
+             VALUES (:user_id, :action, :metadata)'
+        );
+        $activity->execute([
+            'user_id' => $actorId,
+            'action' => $action,
+            'metadata' => json_encode([
+                'employee_user_id' => $employeeId,
+                'employee_code' => (string) $employee['employee_id'],
+                'employee_name' => (string) $employee['name'],
+                'employee_role' => (string) $employee['role'],
+            ], JSON_THROW_ON_ERROR),
+        ]);
+    }
+
+    private function permanentDeleteSecretKey(): string
+    {
+        $configured = getenv('AROWIN_EMPLOYEE_DELETE_SECRET_KEY');
+        if (is_string($configured) && $configured !== '') {
+            return $configured;
+        }
+
+        return self::PERMANENT_DELETE_SECRET_KEY;
+    }
+
+    private function ensureDeletedAtColumn(): void
+    {
+        if ($this->deletedAtEnsured) {
+            return;
+        }
+
+        $driver = $this->database->getAttribute(PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'sqlite') {
+            $columns = $this->database->query('PRAGMA table_info(users)')->fetchAll(PDO::FETCH_ASSOC);
+            if (!in_array('deleted_at', array_column($columns, 'name'), true)) {
+                $this->database->exec('ALTER TABLE users ADD COLUMN deleted_at TEXT DEFAULT NULL');
+            }
+            $this->deletedAtEnsured = true;
+            return;
+        }
+
+        if ($driver === 'mysql') {
+            $check = $this->database->query(
+                "SELECT COUNT(*) FROM information_schema.COLUMNS
+                 WHERE TABLE_SCHEMA = DATABASE()
+                   AND TABLE_NAME = 'users'
+                   AND COLUMN_NAME = 'deleted_at'"
+            );
+            if ((int) $check->fetchColumn() === 0) {
+                $this->database->exec('ALTER TABLE users ADD COLUMN deleted_at DATETIME DEFAULT NULL AFTER is_active');
+            }
+        }
+
+        $this->deletedAtEnsured = true;
     }
 
     public function listRecentActivity(int $limit = 10): array

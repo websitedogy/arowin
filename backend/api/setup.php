@@ -124,6 +124,7 @@ try {
         'date_of_birth' => "DATE NOT NULL DEFAULT '1970-01-01'",
         'address' => "VARCHAR(500) NOT NULL DEFAULT ''",
         'profile_image_path' => 'VARCHAR(255) DEFAULT NULL',
+        'deleted_at' => 'DATETIME DEFAULT NULL',
     ];
     $columnCheck = $connection->prepare(
         'SELECT COUNT(*) FROM information_schema.COLUMNS

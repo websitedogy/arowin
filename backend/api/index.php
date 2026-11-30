@@ -226,6 +226,12 @@ try {
         jsonResponse(['success' => true, 'employees' => $employees]);
     }
 
+    if ($path === '/api/employees/bin' && $method === 'GET') {
+        requireSubEditor();
+        $employees = (new EmployeeController(Database::connect()))->listBinEmployees();
+        jsonResponse(['success' => true, 'employees' => $employees]);
+    }
+
     if ($path === '/api/employees' && $method === 'POST') {
         requireSubEditor();
         $created = (new EmployeeController(Database::connect()))->createEmployee(
@@ -260,11 +266,46 @@ try {
         && $method === 'DELETE'
     ) {
         requireSubEditor();
-        (new EmployeeController(Database::connect()))->deleteEmployee(
+        $employee = (new EmployeeController(Database::connect()))->deleteEmployee(
             (int) $matches[1],
             (int) $_SESSION['user']['id']
         );
-        jsonResponse(['success' => true, 'message' => 'The employee account has been deleted.']);
+        jsonResponse([
+            'success' => true,
+            'employee' => $employee,
+            'message' => 'The employee account has been moved to the bin.',
+        ]);
+    }
+
+    if (
+        is_string($path)
+        && preg_match('#^/api/employees/([1-9][0-9]*)/restore$#', $path, $matches)
+        && $method === 'POST'
+    ) {
+        requireSubEditor();
+        $employee = (new EmployeeController(Database::connect()))->restoreEmployee(
+            (int) $matches[1],
+            (int) $_SESSION['user']['id']
+        );
+        jsonResponse([
+            'success' => true,
+            'employee' => $employee,
+            'message' => 'The employee account has been restored.',
+        ]);
+    }
+
+    if (
+        is_string($path)
+        && preg_match('#^/api/employees/([1-9][0-9]*)/permanent$#', $path, $matches)
+        && $method === 'DELETE'
+    ) {
+        requireSubEditor();
+        (new EmployeeController(Database::connect()))->permanentlyDeleteEmployee(
+            (int) $matches[1],
+            parseJsonBody(),
+            (int) $_SESSION['user']['id']
+        );
+        jsonResponse(['success' => true, 'message' => 'The employee account has been permanently deleted.']);
     }
 
     if ($path === '/api/budget' && $method === 'GET') {

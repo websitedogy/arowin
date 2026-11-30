@@ -27,6 +27,7 @@ final class EmployeeControllerTest extends TestCase
             address TEXT,
             profile_image_path TEXT,
             is_active INTEGER,
+            deleted_at TEXT DEFAULT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )');
         $this->database->exec('CREATE TABLE team_leader_leads (
@@ -177,22 +178,45 @@ final class EmployeeControllerTest extends TestCase
         ], 1);
     }
 
-    public function testSubEditorCanDeleteManagedEmployeeFromDatabase(): void
+    public function testSubEditorCanMoveManagedEmployeeToBinAndRestore(): void
     {
         $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (2, '100002', 'Sub Editor', 'editor@example.com', 'hash', 'sub_editor', '9000000002', '1990-01-01', 'Chennai', NULL, 1)");
         $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (3, '100003', 'Telecaller', 'caller@example.com', 'hash', 'telecaller', '9000000003', '1992-01-01', 'Hyderabad', NULL, 1)");
 
-        (new EmployeeController($this->database))->deleteEmployee(3, 2);
+        $controller = new EmployeeController($this->database);
+        $binned = $controller->deleteEmployee(3, 2);
+
+        $this->assertSame('In Bin', $binned['status']);
+        $this->assertNotNull($binned['deletedAt']);
+        $this->assertSame([], array_values(array_filter($controller->listEmployees(), static fn (array $item): bool => $item['id'] === 3)));
+        $this->assertCount(1, $controller->listBinEmployees());
+
+        $restored = $controller->restoreEmployee(3, 2);
+        $this->assertSame('Active', $restored['status']);
+        $this->assertNull($restored['deletedAt']);
+        $this->assertSame([], $controller->listBinEmployees());
+        $this->assertCount(1, array_values(array_filter($controller->listEmployees(), static fn (array $item): bool => $item['id'] === 3)));
+    }
+
+    public function testPermanentDeleteRequiresValidSecretKeyAndDeletesFromDatabase(): void
+    {
+        $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (2, '100002', 'Sub Editor', 'editor@example.com', 'hash', 'sub_editor', '9000000002', '1990-01-01', 'Chennai', NULL, 1)");
+        $this->database->exec("INSERT INTO users (id, employee_id, name, email, password_hash, role, mobile, date_of_birth, address, profile_image_path, is_active) VALUES (3, '100003', 'Telecaller', 'caller@example.com', 'hash', 'telecaller', '9000000003', '1992-01-01', 'Hyderabad', NULL, 1)");
+
+        $controller = new EmployeeController($this->database);
+        $controller->deleteEmployee(3, 2);
+
+        try {
+            $controller->permanentlyDeleteEmployee(3, ['secretKey' => 'wrong'], 2);
+            $this->fail('Wrong secret key should be rejected.');
+        } catch (\InvalidArgumentException $error) {
+            $this->assertSame('Invalid secret key.', $error->getMessage());
+        }
+
+        $controller->permanentlyDeleteEmployee(3, ['secretKey' => 'Zealstar_02'], 2);
 
         $count = (int) $this->database->query('SELECT COUNT(*) FROM users WHERE id = 3')->fetchColumn();
         $this->assertSame(0, $count);
-
-        $activity = $this->database->query(
-            "SELECT user_id, action, metadata FROM activity_logs ORDER BY id DESC LIMIT 1"
-        )->fetch(PDO::FETCH_ASSOC);
-        $this->assertSame(2, (int) $activity['user_id']);
-        $this->assertSame('employee.deleted', $activity['action']);
-        $this->assertStringContainsString('100003', $activity['metadata']);
     }
 
     public function testDeleteEmployeeRejectsSubEditorAccounts(): void

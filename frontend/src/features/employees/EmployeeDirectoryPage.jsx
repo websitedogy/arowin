@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../../api'
 import EmployeeList from './EmployeeList'
 import { isManagedEmployee } from './employeeData'
@@ -27,10 +27,22 @@ const filters = {
     title: 'Active Staff',
     matches: (employee) => isManagedEmployee(employee) && employee.status === 'Active',
   },
+  bin: {
+    title: 'Bin',
+    matches: () => true,
+  },
 }
 
-export default function EmployeeDirectoryPage({ filter, employees, isLoading, onNavigate, onEmployeeDeleted }) {
+export default function EmployeeDirectoryPage({
+  filter,
+  employees,
+  isLoading,
+  onNavigate,
+  onEmployeeDeleted,
+  onEmployeeRestored,
+}) {
   const selectedFilter = filters[filter] || filters.all
+  const isBinView = filter === 'bin'
   const [selectedEmployee, setSelectedEmployee] = useState(null)
   const [passwordForm, setPasswordForm] = useState(EMPTY_PASSWORD_FORM)
   const [passwordError, setPasswordError] = useState('')
@@ -39,10 +51,40 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteError, setDeleteError] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
+  const [binEmployees, setBinEmployees] = useState([])
+  const [binLoaded, setBinLoaded] = useState(false)
+  const [binError, setBinError] = useState('')
+  const [restoringId, setRestoringId] = useState(null)
+  const [permanentDeleteTarget, setPermanentDeleteTarget] = useState(null)
+  const [secretKey, setSecretKey] = useState('')
+  const [permanentDeleteError, setPermanentDeleteError] = useState('')
+  const [isPermanentlyDeleting, setIsPermanentlyDeleting] = useState(false)
+
+  useEffect(() => {
+    if (!isBinView) return undefined
+    let active = true
+
+    apiRequest('/employees/bin')
+      .then((result) => {
+        if (!active) return
+        setBinEmployees(result.employees)
+        setBinError('')
+        setBinLoaded(true)
+      })
+      .catch((requestError) => {
+        if (!active) return
+        setBinError(requestError.message)
+        setBinLoaded(true)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isBinView])
 
   const filteredEmployees = useMemo(
-    () => employees.filter(selectedFilter.matches),
-    [employees, selectedFilter],
+    () => (isBinView ? binEmployees : employees.filter(selectedFilter.matches)),
+    [isBinView, binEmployees, employees, selectedFilter],
   )
 
   const openPasswordReset = (employee) => {
@@ -76,15 +118,72 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
     setDeleteError('')
     setIsDeleting(true)
     try {
-      await apiRequest(`/employees/${deleteTarget.id}`, {
+      const result = await apiRequest(`/employees/${deleteTarget.id}`, {
         method: 'DELETE',
       })
       onEmployeeDeleted?.(deleteTarget.id)
+      if (result.employee) {
+        setBinEmployees((current) => [
+          result.employee,
+          ...current.filter((item) => item.id !== result.employee.id),
+        ])
+      }
       setDeleteTarget(null)
     } catch (requestError) {
       setDeleteError(requestError.message)
     } finally {
       setIsDeleting(false)
+    }
+  }
+
+  const handleRestoreEmployee = async (employee) => {
+    setBinError('')
+    setRestoringId(employee.id)
+    try {
+      const result = await apiRequest(`/employees/${employee.id}/restore`, {
+        method: 'POST',
+      })
+      setBinEmployees((current) => current.filter((item) => item.id !== employee.id))
+      if (result.employee) {
+        onEmployeeRestored?.(result.employee)
+      }
+    } catch (requestError) {
+      setBinError(requestError.message)
+    } finally {
+      setRestoringId(null)
+    }
+  }
+
+  const openPermanentDelete = (employee) => {
+    setPermanentDeleteTarget(employee)
+    setSecretKey('')
+    setPermanentDeleteError('')
+  }
+
+  const closePermanentDelete = () => {
+    if (isPermanentlyDeleting) return
+    setPermanentDeleteTarget(null)
+    setSecretKey('')
+    setPermanentDeleteError('')
+  }
+
+  const handlePermanentDelete = async (event) => {
+    event.preventDefault()
+    if (!permanentDeleteTarget) return
+    setPermanentDeleteError('')
+    setIsPermanentlyDeleting(true)
+    try {
+      await apiRequest(`/employees/${permanentDeleteTarget.id}/permanent`, {
+        method: 'DELETE',
+        body: { secretKey },
+      })
+      setBinEmployees((current) => current.filter((item) => item.id !== permanentDeleteTarget.id))
+      setPermanentDeleteTarget(null)
+      setSecretKey('')
+    } catch (requestError) {
+      setPermanentDeleteError(requestError.message)
+    } finally {
+      setIsPermanentlyDeleting(false)
     }
   }
 
@@ -128,16 +227,26 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
           ))}
         </nav>
 
-        {isLoading ? (
-          <p className="employee-directory-loading" role="status">Loading employees…</p>
+        {isBinView && binError && <p className="password-change-error" role="alert">{binError}</p>}
+
+        {(isBinView ? !binLoaded : isLoading) ? (
+          <p className="employee-directory-loading" role="status">
+            {isBinView ? 'Loading bin…' : 'Loading employees…'}
+          </p>
         ) : (
           <div className="employee-directory-results">
             <p className="employee-directory-count">{filteredEmployees.length} employee{filteredEmployees.length === 1 ? '' : 's'}</p>
             <EmployeeList
               employees={filteredEmployees}
+              title={isBinView ? 'Deleted Employees Bin' : 'Employees List'}
               onResetPassword={['team-leaders', 'telecallers'].includes(filter) ? openPasswordReset : undefined}
               onDeleteEmployee={filter === 'all' ? openDeleteEmployee : undefined}
-              emptyMessage={`There are no ${selectedFilter.title.toLowerCase()} to display.`}
+              onRestoreEmployee={isBinView ? handleRestoreEmployee : undefined}
+              onPermanentDeleteEmployee={isBinView ? openPermanentDelete : undefined}
+              restoringEmployeeId={restoringId}
+              emptyMessage={isBinView
+                ? 'There are no deleted employees in the bin.'
+                : `There are no ${selectedFilter.title.toLowerCase()} to display.`}
             />
           </div>
         )}
@@ -159,7 +268,7 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
               <header className="password-change-heading">
                 <div>
                   <span>Sub Editor action</span>
-                  <h2 id="employee-delete-title">Delete {deleteTarget.role}?</h2>
+                  <h2 id="employee-delete-title">Move {deleteTarget.role} to Bin?</h2>
                 </div>
                 <button
                   type="button"
@@ -175,7 +284,7 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
                 {deleteTarget.fullName} · #{deleteTarget.employeeId}
               </p>
               <p className="employee-delete-copy">
-                This will permanently remove this employee account and its records from the database.
+                This employee will be moved to the Bin and signed out from accessing their account. You can restore them or permanently delete them from the Bin.
               </p>
               {deleteError && <p className="password-change-error" role="alert">{deleteError}</p>}
               <div className="employee-delete-actions">
@@ -193,9 +302,79 @@ export default function EmployeeDirectoryPage({ filter, employees, isLoading, on
                   onClick={handleDeleteEmployee}
                   disabled={isDeleting}
                 >
-                  {isDeleting ? 'Deleting…' : 'Delete Employee'}
+                  {isDeleting ? 'Moving to Bin…' : 'Move to Bin'}
                 </button>
               </div>
+            </section>
+          </div>
+        )}
+        {permanentDeleteTarget && (
+          <div
+            className="password-change-backdrop"
+            role="presentation"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) closePermanentDelete()
+            }}
+          >
+            <section
+              className="password-change-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="employee-permanent-delete-title"
+            >
+              <header className="password-change-heading">
+                <div>
+                  <span>Sub Editor action</span>
+                  <h2 id="employee-permanent-delete-title">Permanent Delete {permanentDeleteTarget.role}?</h2>
+                </div>
+                <button
+                  type="button"
+                  className="password-change-close"
+                  onClick={closePermanentDelete}
+                  disabled={isPermanentlyDeleting}
+                  aria-label="Close permanent delete dialog"
+                >
+                  <Icon name="close" size={17} />
+                </button>
+              </header>
+              <p className="employee-password-reset-target">
+                {permanentDeleteTarget.fullName} · #{permanentDeleteTarget.employeeId}
+              </p>
+              <p className="employee-delete-copy">
+                This permanently removes this employee and all linked records from the database. Enter the secret key to continue.
+              </p>
+              {permanentDeleteError && <p className="password-change-error" role="alert">{permanentDeleteError}</p>}
+              <form className="password-change-form" onSubmit={handlePermanentDelete}>
+                <label>
+                  <span>Secret key</span>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={secretKey}
+                    onChange={(event) => setSecretKey(event.target.value)}
+                    placeholder="Enter secret key"
+                    required
+                    autoFocus
+                  />
+                </label>
+                <div className="employee-delete-actions">
+                  <button
+                    type="button"
+                    className="employee-delete-cancel"
+                    onClick={closePermanentDelete}
+                    disabled={isPermanentlyDeleting}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="employee-delete-confirm"
+                    disabled={isPermanentlyDeleting}
+                  >
+                    {isPermanentlyDeleting ? 'Deleting…' : 'Permanent Delete'}
+                  </button>
+                </div>
+              </form>
             </section>
           </div>
         )}

@@ -6,6 +6,7 @@ import CreateEmployeeModal from '../employees/CreateEmployeeModal'
 import DashboardSectionHeading from './components/DashboardSectionHeading'
 import Icon from './components/Icon'
 import BusinessMetricCard from './components/BusinessMetricCard'
+import StaffCoreActionsSection from './components/StaffCoreActionsSection'
 import { subEditorFeatures } from './subEditorFeatures'
 import { isManagedEmployee } from '../employees/employeeData'
 
@@ -274,6 +275,29 @@ export default function SubEditorDashboard({
                 </button>
               ))}
             </section>
+
+            <StaffCoreActionsSection
+              eyebrow="Staff Essentials"
+              title="Employee KYC, Attendance & Daily Activities"
+              kyc={{
+                title: 'Employee KYC',
+                description: 'Complete or review profile, bank, and identity verification details.',
+                badge: 'KYC',
+                onClick: () => onNavigate('/employee-kyc'),
+              }}
+              attendance={{
+                title: 'Attendance',
+                description: 'Track daily check-ins, office location, and employee attendance logs.',
+                badge: featureCounts?.attendance_tracking !== undefined ? `${featureCounts.attendance_tracking} logs` : 'Track',
+                onClick: () => onNavigate('/attendance'),
+              }}
+              dailyActivities={{
+                title: 'Daily Activities',
+                description: 'Review and verify employee daily platform screenshots and short videos.',
+                badge: 'Review',
+                onClick: () => onNavigate('/daily-activities'),
+              }}
+            />
 
             <section className="business-overview" aria-labelledby="business-overview-title">
               <DashboardSectionHeading

@@ -30,6 +30,7 @@ import SalesSummaryPage from './features/sales/SalesSummaryPage'
 import NotificationTriggersPage from './features/notifications/NotificationTriggersPage'
 import SettingsPage from './features/settings/SettingsPage'
 import SupportTicketsPage from './features/support/SupportTicketsPage'
+import PptPage from './features/ppt/PptPage'
 
 function App() {
   const credentialToken = window.location.pathname.match(/^\/credentials\/([a-f0-9]{64})$/)?.[1]
@@ -187,6 +188,10 @@ function App() {
 
           if (currentPath === '/daily-activities') {
             return <DailyActivitiesPage user={user} />
+          }
+
+          if (currentPath === '/ppt') {
+            return <PptPage user={user} />
           }
 
           if (currentPath === '/leads') {

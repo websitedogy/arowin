@@ -64,4 +64,18 @@ final class RouteAuthorization
     {
         return self::ensureRole($session, ['team_leader', 'telecaller'], 'Only Team Leaders and Telecallers can raise support tickets.');
     }
+
+    public static function ensurePptViewer(array $session): ?string
+    {
+        return self::ensureRole(
+            $session,
+            ['sub_editor', 'team_leader', 'telecaller'],
+            'Presentations are available to Sub Editors, Team Leaders, and Telecallers only.'
+        );
+    }
+
+    public static function ensurePptManager(array $session): ?string
+    {
+        return self::ensureRole($session, ['sub_editor'], 'Only Sub Editors can upload presentations.');
+    }
 }

@@ -16410,7 +16410,7 @@ button.budget-card:focus-visible {
   bottom: 18px;
   left: calc(236px + (100vw - 236px) / 2);
   display: flex;
-  width: min(780px, calc(100vw - 280px));
+  width: min(860px, calc(100vw - 280px));
   min-height: 82px;
   align-items: center;
   justify-content: space-between;
@@ -16551,6 +16551,7 @@ button.budget-card:focus-visible {
 .workspace-bottom-nav-item.tone-users { --nav-accent: #1d4ed8; }
 .workspace-bottom-nav-item.tone-userPlus { --nav-accent: #0ea5e9; }
 .workspace-bottom-nav-item.tone-wallet { --nav-accent: #2563eb; }
+.workspace-bottom-nav-item.tone-plus { --nav-accent: #0284c7; }
 
 .workspace-bottom-nav-item:hover .workspace-bottom-nav-icon,
 .workspace-bottom-nav-item.active .workspace-bottom-nav-icon {
@@ -20784,5 +20785,466 @@ button.budget-card:focus-visible {
 
   .office-location-map-link {
     justify-content: center;
+  }
+}
+
+/* Staff Core Actions (Employee KYC & Attendance + Daily Activities below) */
+.staff-core-section {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 18px;
+  border: 1px solid #dbe7f7;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #ffffff 0%, #f6faff 100%);
+  box-shadow: 0 10px 26px rgba(24, 62, 118, .06), inset 0 1px 0 #ffffff;
+}
+
+.staff-core-heading .mini-label {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.staff-core-heading h2 {
+  margin: 0;
+  color: #14223a;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.staff-core-top-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.staff-core-bottom-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.staff-core-card {
+  --core-accent: #1d4ed8;
+  --core-tint: #eff6ff;
+  --core-border: #c7ddfb;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 17px;
+  border: 1px solid var(--core-border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--core-tint) 100%);
+  color: #14223a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(23, 73, 146, .06);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.staff-core-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--core-accent);
+  box-shadow: 0 12px 24px rgba(29, 78, 216, .12);
+}
+
+.staff-core-card:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, .28);
+  outline-offset: 2px;
+}
+
+.staff-core-card.tone-kyc {
+  --core-accent: #1d4ed8;
+  --core-tint: #eef5ff;
+  --core-border: #c6dcfa;
+}
+
+.staff-core-card.tone-attendance {
+  --core-accent: #0284c7;
+  --core-tint: #ebf8ff;
+  --core-border: #bae6fd;
+}
+
+.staff-core-card.tone-activities {
+  --core-accent: #0f766e;
+  --core-tint: #ecfdf5;
+  --core-border: #a7f3d0;
+}
+
+.staff-core-card-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 13px;
+  background: #ffffff;
+  color: var(--core-accent);
+  border: 1px solid var(--core-border);
+  box-shadow: 0 4px 10px rgba(20, 58, 114, .08);
+}
+
+.staff-core-card-copy {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
+}
+
+.staff-core-card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.staff-core-card-title-row strong {
+  color: #13233d;
+  font-size: .92rem;
+  font-weight: 800;
+}
+
+.staff-core-card-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--core-border);
+  color: var(--core-accent);
+  font-size: .68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.staff-core-card-copy small {
+  color: #5b6d85;
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.staff-core-card-arrow {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .9);
+  border: 1px solid var(--core-border);
+  color: var(--core-accent);
+  transition: transform .18s ease;
+}
+
+.staff-core-card:hover .staff-core-card-arrow {
+  transform: translateX(3px);
+}
+
+@media (max-width: 680px) {
+  .staff-core-section {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .staff-core-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-core-card {
+    padding: 13px 14px;
+    gap: 12px;
+  }
+}
+
+/* Bottom nav PPT (+ icon) button */
+.workspace-bottom-nav-item.is-ppt .workspace-bottom-nav-icon {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  border-color: rgba(255, 255, 255, .55) !important;
+  color: #ffffff !important;
+}
+
+.workspace-bottom-nav-item.is-ppt.active .workspace-bottom-nav-icon {
+  background: rgba(255, 255, 255, .24) !important;
+}
+
+/* PPT Workspace Page */
+.ppt-workspace-page {
+  display: grid;
+  gap: 16px;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 20px clamp(14px, 2.5vw, 28px) 108px;
+}
+
+.ppt-workspace-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.ppt-workspace-header h1 {
+  margin: 4px 0 4px;
+  color: #122139;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  font-weight: 850;
+}
+
+.ppt-workspace-header p {
+  margin: 0;
+  color: #60728b;
+  font-size: .84rem;
+}
+
+.ppt-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ppt-upload-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.ppt-upload-copy {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.ppt-upload-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border-radius: 13px;
+  background: #e8f2ff;
+  color: #1d4ed8;
+}
+
+.ppt-upload-copy h2 {
+  margin: 0 0 3px;
+  font-size: .96rem;
+  color: #14223a;
+}
+
+.ppt-upload-copy p {
+  margin: 0;
+  color: #64748b;
+  font-size: .78rem;
+}
+
+.ppt-upload-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ppt-upload-form input[type="file"] {
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #d4e2f4;
+  border-radius: 10px;
+  background: #f8fbff;
+  color: #1e293b;
+  font-size: .78rem;
+}
+
+.ppt-viewer-panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.ppt-file-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6eef8;
+}
+
+.ppt-file-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ppt-file-title > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ppt-file-title strong {
+  overflow: hidden;
+  color: #13233d;
+  font-size: .92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppt-file-title small {
+  color: #64748b;
+  font-size: .74rem;
+}
+
+.ppt-file-badge {
+  display: inline-grid;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .04em;
+}
+
+.ppt-preview-stage {
+  height: min(72vh, 760px);
+  min-height: 420px;
+  border: 1px solid #dce8f8;
+  border-radius: 14px;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.ppt-preview-stage:fullscreen {
+  height: 100vh;
+  border: 0;
+  border-radius: 0;
+  background: #0f172a;
+}
+
+.ppt-preview-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ppt-empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 20px;
+  border: 1px dashed #c7daf5;
+  border-radius: 14px;
+  background: #f8fbff;
+  text-align: center;
+}
+
+.ppt-empty-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 16px;
+  background: #e6f0ff;
+  color: #1d4ed8;
+}
+
+.ppt-empty-state strong {
+  color: #14223a;
+  font-size: .96rem;
+}
+
+.ppt-empty-state p {
+  max-width: 440px;
+  margin: 0;
+  color: #64748b;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.ppt-status-message {
+  margin: 0;
+  padding: 24px 0;
+  color: #64748b;
+  font-size: .86rem;
+  text-align: center;
+}
+
+.ppt-history-panel {
+  padding: 18px 20px;
+  border-radius: 18px;
+}
+
+.ppt-history-panel h2 {
+  margin: 0 0 12px;
+  color: #14223a;
+  font-size: .96rem;
+}
+
+.ppt-history-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ppt-history-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e6eef8;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.ppt-history-list li > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.ppt-history-list li strong {
+  overflow: hidden;
+  color: #13233d;
+  font-size: .82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppt-history-list li small,
+.ppt-history-list li > span {
+  color: #64748b;
+  font-size: .72rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .ppt-preview-stage {
+    height: min(64dvh, 520px);
+    min-height: 320px;
+  }
+
+  .workspace-bottom-nav-item {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.1;
   }
 }

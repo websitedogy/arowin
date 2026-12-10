@@ -26,6 +26,7 @@ use Arowin\Modules\Sales\GlobalCustomerLookup;
 use Arowin\Modules\Sales\UnlockOtpController;
 use Arowin\Modules\Support\SupportController;
 use Arowin\Modules\Notifications\NotificationController;
+use Arowin\Modules\Ppt\PptController;
 use Arowin\Shared\AppTime;
 
 $allowedOrigins = array_filter(array_map(
@@ -1427,6 +1428,40 @@ try {
         jsonResponse(['success' => true, 'activities' => $activities]);
     }
 
+    if ($path === '/api/ppt' && in_array($method, ['GET', 'POST'], true)) {
+        header('Cache-Control: private, no-store');
+        $ppt = new PptController();
+        if ($method === 'GET') {
+            requirePptViewer();
+            $isSubEditor = ($_SESSION['user']['role'] ?? '') === 'sub_editor';
+            jsonResponse(['success' => true] + $ppt->overview($isSubEditor));
+        }
+
+        requirePptManager();
+        $uploader = (string) ($_SESSION['user']['name'] ?? $_SESSION['user']['email'] ?? 'sub_editor');
+        jsonResponse([
+            'success' => true,
+            'message' => 'Presentation uploaded successfully.',
+        ] + $ppt->upload($_FILES['ppt_file'] ?? null, $uploader));
+    }
+
+    if ($path === '/api/ppt/file' && $method === 'GET') {
+        requirePptViewer();
+        header('Cache-Control: private, no-store');
+        $document = (new PptController())->file();
+        if ($document === null) {
+            jsonResponse(['success' => false, 'message' => 'No presentation has been uploaded yet.'], 404);
+        }
+        $forceDownload = isset($_GET['download']) && (string) $_GET['download'] === '1';
+        $disposition = $forceDownload ? 'attachment' : 'inline';
+        header('Content-Type: ' . $document['mimeType']);
+        header('Content-Length: ' . (string) filesize($document['path']));
+        header('Content-Disposition: ' . $disposition . '; filename*=UTF-8\'\'' . rawurlencode($document['name']));
+        header('X-Content-Type-Options: nosniff');
+        readfile($document['path']);
+        exit;
+    }
+
     if ($path === '/api/dashboard/summary' && $method === 'GET') {
         requireAuthenticated();
         jsonResponse((new DashboardController(Database::connect()))->summary($_SESSION['user']['role']));
@@ -1540,4 +1575,20 @@ function requireSupportEmployee(): int
     }
 
     return (int) ($_SESSION['user']['id'] ?? 0);
+}
+
+function requirePptViewer(): void
+{
+    $message = RouteAuthorization::ensurePptViewer($_SESSION ?? []);
+    if ($message !== null) {
+        jsonResponse(['success' => false, 'message' => $message], 403);
+    }
+}
+
+function requirePptManager(): void
+{
+    $message = RouteAuthorization::ensurePptManager($_SESSION ?? []);
+    if ($message !== null) {
+        jsonResponse(['success' => false, 'message' => $message], 403);
+    }
 }

@@ -3,6 +3,7 @@ import { apiRequest } from '../../api'
 import { formatMonth, formatUsdt } from '../../utils/formatters'
 import Icon from './components/Icon'
 import RoleProfileMenu from './components/RoleProfileMenu'
+import StaffCoreActionsSection from './components/StaffCoreActionsSection'
 import formatDashboardDate from './formatDashboardDate'
 import formatDateTime from '../../utils/formatDateTime'
 import AttendancePanel from '../attendance/AttendancePanel'
@@ -31,6 +32,7 @@ import EmployeeIncomePage from './EmployeeIncomePage'
 import EmergencySalesPage from '../sales/EmergencySalesPage'
 import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
+import PptPage from '../ppt/PptPage'
 import './dashboard-2027.css'
 
 const teamLeaderNavigationGroups = [
@@ -46,6 +48,7 @@ const teamLeaderNavigationGroups = [
       { label: 'Attendance', path: '/team-leader/attendance', icon: 'calendar', title: 'Attendance', description: 'View your salary, attendance, and calendar history.' },
       { label: 'My Income', path: '/team-leader/income', icon: 'wallet', title: 'My Income', description: 'Review your complete compensation, salary, incentives, and payroll details.' },
       { label: 'Daily Activities', path: '/team-leader/daily-activities', icon: 'file', title: 'Daily Activities', description: 'Submit platform activity screenshots and check their verification status.' },
+      { label: 'PPT', path: '/team-leader/ppt', icon: 'presentation', title: 'Presentation (PPT)', description: 'View or download the latest company presentation slides.' },
     ],
   },
   {
@@ -91,6 +94,7 @@ const telecallerNavigationGroups = [
       { label: 'My Attendance', path: '/telecaller/attendance', icon: 'calendar', available: true },
       { label: 'My Income', path: '/telecaller/income', icon: 'wallet', available: true },
       { label: 'Daily Activities', path: '/telecaller/daily-activities', icon: 'file', available: true },
+      { label: 'PPT', path: '/telecaller/ppt', icon: 'presentation', available: true },
     ],
   },
   {
@@ -223,9 +227,6 @@ const teamLeaderActivityCards = [
   { label: 'Incentive Grant', detail: 'Track team equal monthly incentive grants', icon: 'coins', path: '/team-leader/team-grant-incentives', tone: 'amber', countLabel: 'grant', countLabelPlural: 'grants' },
   { label: 'Reward', detail: 'View your team reward grants and milestones', icon: 'medal', path: '/team-leader/grant-team-rewards', tone: 'violet', countLabel: 'grant', countLabelPlural: 'grants' },
   { label: 'My Income', detail: 'Complete salary, incentives & bonus breakdown', icon: 'wallet', path: '/team-leader/income', tone: 'emerald', countLabel: 'income entry', countLabelPlural: 'income entries' },
-  { label: 'Attendance', detail: 'Check in and view shift attendance logs', icon: 'calendar', path: '/team-leader/attendance', tone: 'cyan', countLabel: 'day', countLabelPlural: 'days' },
-  { label: 'Employee KYC', detail: 'Complete or update your identity and bank details', icon: 'shield', path: '/team-leader/kyc', tone: 'blue', countLabel: 'KYC record', countLabelPlural: 'KYC records' },
-  { label: 'Daily Activities', detail: 'Submit activity proof and review verification status', icon: 'file', path: '/team-leader/daily-activities', tone: 'green', countLabel: 'activity', countLabelPlural: 'activities' },
 ]
 
 const telecallerActivityCards = [
@@ -484,6 +485,7 @@ function WorkspaceBottomNav({ isTeamLeader, currentPath, onNavigate, unlockSales
       { label: 'Team Achievers', path: '/team-leader/team-achievers', icon: 'trophy' },
       { label: 'State', path: '/team-leader/state', icon: 'mapPin' },
       { label: 'My Income', path: '/team-leader/income', icon: 'wallet' },
+      { label: 'PPT', path: '/team-leader/ppt', icon: 'plus', isPpt: true },
     ]
     : [
       { label: 'Home', path: '/telecaller', icon: 'home' },
@@ -491,6 +493,7 @@ function WorkspaceBottomNav({ isTeamLeader, currentPath, onNavigate, unlockSales
       { label: 'Today Leads Entry', path: '/telecaller/leads', icon: 'userPlus' },
       { label: 'My Team', path: '/telecaller/team-achievers', icon: 'users' },
       { label: 'My Income', path: '/telecaller/income', icon: 'wallet' },
+      { label: 'PPT', path: '/telecaller/ppt', icon: 'plus', isPpt: true },
     ]
 
   return (
@@ -503,10 +506,13 @@ function WorkspaceBottomNav({ isTeamLeader, currentPath, onNavigate, unlockSales
           <button
             type="button"
             key={item.label}
-            className={`workspace-bottom-nav-item tone-${item.icon}${active ? ' active' : ''}${index === 0 ? ' is-home' : ''}`}
+            className={`workspace-bottom-nav-item tone-${item.icon}${active ? ' active' : ''}${index === 0 ? ' is-home' : ''}${item.isPpt ? ' is-ppt' : ''}`}
             aria-current={active ? 'page' : undefined}
+            aria-label={item.isPpt ? 'Open Presentation (PPT)' : undefined}
             disabled={item.requiresEmergencyCompletion && !unlockSalesUnlocked}
-            title={item.requiresEmergencyCompletion && !unlockSalesUnlocked ? 'Complete emergency sales to unlock My Unlock Sales' : undefined}
+            title={item.requiresEmergencyCompletion && !unlockSalesUnlocked
+              ? 'Complete emergency sales to unlock My Unlock Sales'
+              : item.isPpt ? 'Presentation (PPT)' : undefined}
             onClick={() => onNavigate(item.path)}
           >
             <span className="workspace-bottom-nav-icon"><Icon name={item.requiresEmergencyCompletion && !unlockSalesUnlocked ? 'lock' : item.icon} size={20} /></span>
@@ -1187,12 +1193,35 @@ function TeamLeaderHome({
           'Incentive Grant': isLoading ? 'Loading team…' : `${members.length} team member${members.length === 1 ? '' : 's'}`,
           Reward: isLoadingSales ? 'Loading…' : teamProgress,
           'My Income': 'View breakdown',
-          Attendance: 'Duty log',
-          'Employee KYC': 'Update details',
-          'Daily Activities': 'Submit activity',
         }}
         counts={counts}
         className="leader-activities"
+      />
+      <StaffCoreActionsSection
+        eyebrow="KYC, Attendance & Activities"
+        title="Employee KYC, Attendance & Daily Activities"
+        kyc={{
+          title: 'Employee KYC',
+          description: 'Complete or update your identity, Aadhaar, PAN, and bank details.',
+          badge: counts['Employee KYC'] ? 'Submitted' : 'Update',
+          onClick: () => onNavigate('/team-leader/kyc'),
+        }}
+        attendance={{
+          title: 'Attendance',
+          description: 'Check in from office location and view shift attendance logs.',
+          badge: typeof counts.Attendance === 'number'
+            ? `${counts.Attendance} ${counts.Attendance === 1 ? 'day' : 'days'}`
+            : 'Duty log',
+          onClick: () => onNavigate('/team-leader/attendance'),
+        }}
+        dailyActivities={{
+          title: 'Daily Activities',
+          description: 'Submit platform activity proof and track verification status.',
+          badge: typeof counts['Daily Activities'] === 'number'
+            ? `${counts['Daily Activities']} ${counts['Daily Activities'] === 1 ? 'activity' : 'activities'}`
+            : 'Submit',
+          onClick: () => onNavigate('/team-leader/daily-activities'),
+        }}
       />
       <RoleActivitySection
         title="Team Operations & Monitoring"
@@ -1280,6 +1309,8 @@ function TeamLeaderContent({
   earnedIncentives,
   isLoadingIncentives,
   incentiveError,
+  incentiveRecords,
+  activityCounts,
   onMonthChange,
   onNavigate,
 }) {
@@ -1380,6 +1411,10 @@ function TeamLeaderContent({
     return <EmployeeKycPage user={user} />
   }
 
+  if (page.path === '/team-leader/ppt') {
+    return <PptPage user={user} />
+  }
+
   if (page.path === '/team-leader') {
     return (
       <TeamLeaderHome
@@ -1394,6 +1429,8 @@ function TeamLeaderContent({
         earnedIncentives={earnedIncentives}
         isLoadingIncentives={isLoadingIncentives}
         incentiveError={incentiveError}
+        incentiveRecords={incentiveRecords}
+        activityCounts={activityCounts}
         onMonthChange={onMonthChange}
         onNavigate={onNavigate}
       />
@@ -1430,6 +1467,8 @@ function TelecallerContent({
   const [leads, setLeads] = useState([])
   const [isLoadingLeads, setIsLoadingLeads] = useState(true)
   const [todayAttendance, setTodayAttendance] = useState(null)
+  const [kycStatus, setKycStatus] = useState('')
+  const [dailyActivityCount, setDailyActivityCount] = useState(null)
   const [achieversCount, setAchieversCount] = useState(0)
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false)
   const [leadNotice, setLeadNotice] = useState('')
@@ -1483,6 +1522,18 @@ function TelecallerContent({
     apiRequest('/sales/team-achievements')
       .then((res) => {
         if (active) setAchieversCount(res.result?.achievements?.length || 0)
+      })
+      .catch(() => {})
+
+    apiRequest('/employee-kyc')
+      .then((res) => {
+        if (active) setKycStatus(res.kyc?.status || '')
+      })
+      .catch(() => {})
+
+    apiRequest('/daily-activities')
+      .then((res) => {
+        if (active && Array.isArray(res.activities)) setDailyActivityCount(res.activities.length)
       })
       .catch(() => {})
 
@@ -1557,6 +1608,10 @@ function TelecallerContent({
 
   if (currentPath === '/telecaller/daily-activities') {
     return <DailyActivitiesPage user={user} />
+  }
+
+  if (currentPath === '/telecaller/ppt') {
+    return <PptPage user={user} />
   }
 
   const actualSales = (salesData?.dailySales || []).reduce((total, sale) => total + Number(sale.amount), 0)
@@ -1644,6 +1699,37 @@ function TelecallerContent({
           </article>
         ))}
       </div>
+
+      <StaffCoreActionsSection
+        eyebrow="My Workspace"
+        title="Employee KYC, Attendance & Daily Activities"
+        kyc={{
+          title: 'Employee KYC',
+          description: 'Submit or update your profile, bank, and identity details.',
+          badge: kycStatus === 'verified'
+            ? 'Verified'
+            : kycStatus && kycStatus !== 'not_submitted'
+              ? 'Submitted'
+              : 'Update',
+          onClick: () => onNavigate('/telecaller/kyc'),
+        }}
+        attendance={{
+          title: 'Attendance',
+          description: isCheckedIn
+            ? `Checked in today at ${checkInTimeFormatted}`
+            : 'Check in from office location and view attendance history.',
+          badge: isCheckedIn ? 'Checked In' : 'Check In',
+          onClick: () => onNavigate('/telecaller/attendance'),
+        }}
+        dailyActivities={{
+          title: 'Daily Activities',
+          description: 'Upload today’s platform screenshots or Shorts and check verification.',
+          badge: dailyActivityCount !== null
+            ? `${dailyActivityCount} ${dailyActivityCount === 1 ? 'submission' : 'submissions'}`
+            : 'Today task',
+          onClick: () => onNavigate('/telecaller/daily-activities'),
+        }}
+      />
 
       {/* Primary Layout Grid */}
       <div className="telecaller-panels-grid">

@@ -28,5 +28,8 @@ final class RouteAuthorizationTest extends TestCase
         $this->assertSame('Only Sub Editors can manage employee accounts.', RouteAuthorization::ensureSubEditor($unauthorized));
         $this->assertSame('Only Team Leaders and Telecallers can submit unlock sales.', RouteAuthorization::ensureSalesEmployee($unauthorized));
         $this->assertNull(RouteAuthorization::ensureSalesEmployee(['user' => ['id' => 3, 'role' => 'telecaller']]));
+        $this->assertNull(RouteAuthorization::ensurePptViewer(['user' => ['id' => 3, 'role' => 'telecaller']]));
+        $this->assertSame('Only Sub Editors can upload presentations.', RouteAuthorization::ensurePptManager(['user' => ['id' => 3, 'role' => 'telecaller']]));
+        $this->assertNull(RouteAuthorization::ensurePptManager(['user' => ['id' => 5, 'role' => 'sub_editor']]));
     }
 }

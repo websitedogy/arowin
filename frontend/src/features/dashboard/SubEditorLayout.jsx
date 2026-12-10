@@ -21,6 +21,7 @@ const navigationGroups = [
     items: [
       { label: 'Attendance Tracking', icon: 'clock', path: '/attendance' },
       { label: 'Daily Activities', icon: 'file', path: '/daily-activities' },
+      { label: 'PPT', icon: 'presentation', path: '/ppt' },
     ],
   },
   {

@@ -1,0 +1,102 @@
+
+name: Arowin Staff CI/CD
+
+on:
+  push:
+    branches:
+      - staff-management
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arowin-staff-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test and Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Check PHP syntax
+        run: |
+          find backend -type f -name '*.php' ! -path 'backend/vendor/*' -print0 |
+            xargs -0 -r -n1 php -l
+
+  deploy:
+    name: Deploy to AWS Production
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/staff-management'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Deploy application files
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          test -n "$SSH_HOST"
+          test -n "$SSH_USER"
+          rsync -az \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='backend/.env' \
+            --exclude='backend/vendor/' \
+            --exclude='backend/storage/' \
+            --exclude='frontend/.env.production' \
+            --exclude='frontend/node_modules/' \
+            --exclude='frontend/dist/' \
+            --exclude='frontend/coverage/' \
+            --exclude='public/uploads/' \
+            --exclude='storage/' \
+            -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes' \
+            ./ "$SSH_USER@$SSH_HOST:/var/www/arowin-staff/"
+
+      - name: Build frontend on AWS
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$SSH_USER@$SSH_HOST" \
+            'set -e; cd /var/www/arowin-staff/frontend; npm ci; npm run build'

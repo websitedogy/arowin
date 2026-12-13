@@ -4,15 +4,15 @@ import { formatCurrency, formatDateTime, formatUsdt } from '../../utils/formatte
 import Icon from './components/Icon'
 
 const WORKSPACE_SECTIONS = [
-  { id: 'appointment-letter', number: '01', title: 'Appointment Letter', subtitle: 'Official offer & employment record', icon: 'file' },
-  { id: 'employee-id-card', number: '02', title: 'Employee ID Card', subtitle: 'Verified corporate identity badge', icon: 'user' },
-  { id: 'job-responsibilities', number: '03', title: 'Job Responsibilities', subtitle: 'Role scope, KPIs & daily mandate', icon: 'briefcase' },
-  { id: 'salary-structure', number: '04', title: 'Salary Structure', subtitle: 'Monthly compensation & payroll rules', icon: 'wallet' },
-  { id: 'incentive-policy', number: '05', title: 'Incentive Policy', subtitle: 'USDT unlock packages & approval rules', icon: 'gift' },
-  { id: 'attendance-policy', number: '06', title: 'Attendance Policy', subtitle: 'Shift timings, GPS & leave policy', icon: 'calendar' },
-  { id: 'employee-rules', number: '07', title: 'Employee Rules', subtitle: 'Code of conduct & shift discipline', icon: 'check' },
-  { id: 'regulations', number: '08', title: 'Regulations', subtitle: 'Compliance, KYC & zero-tolerance norms', icon: 'shield' },
-  { id: 'confidentiality-agreement', number: '09', title: 'Confidentiality Agreement', subtitle: 'Non-disclosure & data protection NDA', icon: 'lock' },
+  { id: 'appointment-letter', number: '01', title: 'Appointment Letter', subtitle: 'Official offer & employment record', icon: 'file', tone: 'blue' },
+  { id: 'employee-id-card', number: '02', title: 'Employee ID Card', subtitle: 'Verified corporate identity badge', icon: 'idCard', tone: 'sky' },
+  { id: 'job-responsibilities', number: '03', title: 'Job Responsibilities', subtitle: 'Role scope, KPIs & daily mandate', icon: 'briefcase', tone: 'indigo' },
+  { id: 'salary-structure', number: '04', title: 'Salary Structure', subtitle: 'Monthly compensation & payroll rules', icon: 'wallet', tone: 'emerald' },
+  { id: 'incentive-policy', number: '05', title: 'Incentive Policy', subtitle: 'USDT unlock packages & approval rules', icon: 'award', tone: 'amber' },
+  { id: 'attendance-policy', number: '06', title: 'Attendance Policy', subtitle: 'Shift timings, GPS & leave policy', icon: 'calendar', tone: 'teal' },
+  { id: 'employee-rules', number: '07', title: 'Employee Rules', subtitle: 'Code of conduct & shift discipline', icon: 'clipboardCheck', tone: 'violet' },
+  { id: 'regulations', number: '08', title: 'Regulations', subtitle: 'Compliance, KYC & zero-tolerance norms', icon: 'shieldCheck', tone: 'slate' },
+  { id: 'confidentiality-agreement', number: '09', title: 'Confidentiality Agreement', subtitle: 'Non-disclosure & data protection NDA', icon: 'lock', tone: 'rose' },
 ]
 
 function formatCalendarDate(value) {
@@ -43,7 +43,7 @@ function daysInCurrentMonth() {
 }
 
 export default function TelecallerWorkspacePage({ user, onNavigate }) {
-  const [activeId, setActiveId] = useState(WORKSPACE_SECTIONS[0].id)
+  const [activeId, setActiveId] = useState(null)
   const [profile, setProfile] = useState(user)
   const [attendance, setAttendance] = useState(null)
   const [packages, setPackages] = useState([])
@@ -103,7 +103,8 @@ export default function TelecallerWorkspacePage({ user, onNavigate }) {
     }
   }, [profileImageName])
 
-  const activeSection = WORKSPACE_SECTIONS.find((item) => item.id === activeId) || WORKSPACE_SECTIONS[0]
+  const activeIndex = WORKSPACE_SECTIONS.findIndex((item) => item.id === activeId)
+  const activeSection = activeIndex >= 0 ? WORKSPACE_SECTIONS[activeIndex] : null
   const employeeName = profile?.name || user?.name || 'Employee'
   const employeeId = profile?.employeeId || user?.employeeId || 'Pending'
   const employeeEmail = profile?.email || user?.email || 'Not recorded'
@@ -133,58 +134,84 @@ export default function TelecallerWorkspacePage({ user, onNavigate }) {
         </div>
       </header>
 
-      <div className="workspace-docs-shell">
-        <aside className="workspace-docs-nav" aria-label="Workspace documents">
-          <div className="workspace-docs-nav-header">
-            <span>Document Index</span>
-            <small>{WORKSPACE_SECTIONS.length} records</small>
-          </div>
-          <div className="workspace-docs-nav-list" role="tablist" aria-orientation="vertical">
-            {WORKSPACE_SECTIONS.map((section) => {
-              const selected = section.id === activeSection.id
-              return (
-                <button
-                  key={section.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  className={`workspace-docs-nav-item${selected ? ' active' : ''}`}
-                  onClick={() => setActiveId(section.id)}
-                >
-                  <span className="workspace-docs-num">{section.number}</span>
-                  <span className="workspace-docs-nav-icon">
-                    <Icon name={section.icon} size={17} />
-                  </span>
-                  <span className="workspace-docs-nav-copy">
-                    <strong>{section.title}</strong>
-                    <small>{section.subtitle}</small>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </aside>
-
-        <article className="workspace-docs-viewer" role="tabpanel" aria-label={activeSection.title}>
-          <header className="workspace-doc-header">
-            <div className="workspace-doc-brand">
-              <span className="workspace-doc-badge">DOC {activeSection.number}</span>
-              <div>
-                <span className="workspace-doc-eyebrow">AROWIN GLOBAL · HUMAN RESOURCES</span>
-                <h2>{activeSection.title}</h2>
-                <p>{activeSection.subtitle}</p>
+      {!activeSection ? (
+        <div className="workspace-boxes-grid" aria-label="Workspace documents">
+          {WORKSPACE_SECTIONS.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              className={`workspace-box-card tone-${section.tone}`}
+              onClick={() => setActiveId(section.id)}
+            >
+              <div className="workspace-box-top">
+                <span className="workspace-box-icon">
+                  <Icon name={section.icon} size={24} />
+                </span>
+                <span className="workspace-box-num">{section.number}</span>
               </div>
+              <div className="workspace-box-body">
+                <h2>{section.title}</h2>
+                <p>{section.subtitle}</p>
+              </div>
+              <div className="workspace-box-footer">
+                <span className="workspace-box-action">
+                  Open Document <Icon name="arrow" size={14} />
+                </span>
+              </div>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="workspace-detail-view">
+          <div className="workspace-detail-topbar">
+            <button
+              type="button"
+              className="workspace-back-btn"
+              onClick={() => setActiveId(null)}
+            >
+              <Icon name="back" size={16} />
+              <span>All Workspace Documents</span>
+            </button>
+            <div className="workspace-detail-pager">
+              <button
+                type="button"
+                className="workspace-action-secondary"
+                disabled={activeIndex <= 0}
+                onClick={() => setActiveId(WORKSPACE_SECTIONS[activeIndex - 1].id)}
+              >
+                <Icon name="back" size={14} /> Previous
+              </button>
+              <button
+                type="button"
+                className="workspace-action-secondary"
+                disabled={activeIndex >= WORKSPACE_SECTIONS.length - 1}
+                onClick={() => setActiveId(WORKSPACE_SECTIONS[activeIndex + 1].id)}
+              >
+                Next <Icon name="arrow" size={14} />
+              </button>
             </div>
-            <div className="workspace-doc-ref">
-              <small>Reference</small>
-              <strong>ARW-{activeSection.number}-{employeeId}</strong>
-            </div>
-          </header>
+          </div>
 
-          {isLoading ? (
-            <p className="workspace-doc-loading" role="status">Loading workspace records…</p>
-          ) : (
-            <div className="workspace-doc-body">
+          <article className="workspace-docs-viewer" aria-label={activeSection.title}>
+            <header className="workspace-doc-header">
+              <div className="workspace-doc-brand">
+                <span className="workspace-doc-badge">DOC {activeSection.number}</span>
+                <div>
+                  <span className="workspace-doc-eyebrow">AROWIN GLOBAL · HUMAN RESOURCES</span>
+                  <h2>{activeSection.title}</h2>
+                  <p>{activeSection.subtitle}</p>
+                </div>
+              </div>
+              <div className="workspace-doc-ref">
+                <small>Reference</small>
+                <strong>ARW-{activeSection.number}-{employeeId}</strong>
+              </div>
+            </header>
+
+            {isLoading ? (
+              <p className="workspace-doc-loading" role="status">Loading workspace records…</p>
+            ) : (
+              <div className="workspace-doc-body">
               {activeSection.id === 'appointment-letter' && (
                 <div className="workspace-letter-sheet">
                   <div className="workspace-letter-meta">
@@ -628,10 +655,11 @@ export default function TelecallerWorkspacePage({ user, onNavigate }) {
                   </div>
                 </div>
               )}
-            </div>
-          )}
-        </article>
-      </div>
+              </div>
+            )}
+          </article>
+        </div>
+      )}
     </section>
   )
 }

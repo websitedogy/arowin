@@ -33,6 +33,7 @@ import EmergencySalesPage from '../sales/EmergencySalesPage'
 import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
 import PptPage from '../ppt/PptPage'
+import TelecallerWorkspacePage from './TelecallerWorkspacePage'
 import './dashboard-2027.css'
 
 const teamLeaderNavigationGroups = [
@@ -113,6 +114,7 @@ const telecallerNavItems = [
   ...telecallerNavigationGroups.flatMap((group) => group.items),
   { label: 'Support', path: '/telecaller/support', icon: 'headset', available: true },
   { label: 'Profile', path: '/telecaller/profile', icon: 'user', available: true },
+  { label: 'Workspace', path: '/telecaller/workspace', icon: 'briefcase', available: true },
   { label: 'Joining Letter', path: '/telecaller/joining-letter', icon: 'file', available: true },
   { label: 'Leave', path: '/telecaller/leave', icon: 'calendar', available: true },
 ]
@@ -1589,6 +1591,10 @@ function TelecallerContent({
     return <JoiningLetterPage />
   }
 
+  if (currentPath === '/telecaller/workspace') {
+    return <TelecallerWorkspacePage user={user} onNavigate={onNavigate} />
+  }
+
   if (currentPath === '/telecaller/income') {
     return <EmployeeIncomePage user={user} onNavigate={onNavigate} />
   }
@@ -2415,6 +2421,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               actionLabel="My profile"
               actionIcon="user"
               actionPath={isTeamLeader ? '/team-leader/profile' : '/telecaller/profile'}
+              workspacePath={isTeamLeader ? null : '/telecaller/workspace'}
               joiningLetterPath={isTeamLeader ? null : '/telecaller/joining-letter'}
               leavePath={isTeamLeader ? '/team-leader/leave' : '/telecaller/leave'}
               isOpen={showProfileMenu}

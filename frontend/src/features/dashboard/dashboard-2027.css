@@ -2509,7 +2509,7 @@ body,
 }
 
 .role-dashboard-telecaller .telecaller-metrics-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 13px !important;
 }
 
@@ -3694,5 +3694,197 @@ body,
     border: 0 !important;
     box-shadow: none !important;
     padding: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   TELECALLER SPOTLIGHT BOXES (CUSTOMER LEADS & TEAM ACHIEVERS)
+   ========================================================================== */
+
+.telecaller-spotlight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.telecaller-spotlight-card {
+  --spot-accent: #1d4ed8;
+  --spot-tint: #eff6ff;
+  --spot-border: #c7ddfb;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--spot-border);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--spot-tint) 100%);
+  box-shadow: 0 8px 20px rgba(23, 73, 146, 0.06), inset 0 1px 0 #ffffff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.telecaller-spotlight-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--spot-accent);
+  box-shadow: 0 12px 26px rgba(29, 78, 216, 0.11);
+}
+
+.telecaller-spotlight-card.tone-leads {
+  --spot-accent: #6d28d9;
+  --spot-tint: #f5f3ff;
+  --spot-border: #ddd6fe;
+}
+
+.telecaller-spotlight-card.tone-achievers {
+  --spot-accent: #b45309;
+  --spot-tint: #fffbeb;
+  --spot-border: #fde68a;
+}
+
+.telecaller-spotlight-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.telecaller-spotlight-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 13px;
+  background: #ffffff;
+  border: 1px solid var(--spot-border);
+  color: var(--spot-accent);
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+}
+
+.telecaller-spotlight-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.telecaller-spotlight-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.telecaller-spotlight-title-row h3 {
+  margin: 0;
+  color: #13233d;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.telecaller-spotlight-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid var(--spot-border);
+  color: var(--spot-accent);
+  font-size: 0.68rem;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.telecaller-spotlight-title p {
+  margin: 0;
+  color: #5b6d85;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.telecaller-spotlight-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(203, 213, 225, 0.45);
+}
+
+.telecaller-spotlight-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.telecaller-spotlight-stat strong {
+  color: #0f172a;
+  font-size: 1.48rem;
+  font-weight: 860;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.telecaller-spotlight-stat span {
+  color: #64748b;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+
+.telecaller-spotlight-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.telecaller-spotlight-primary,
+.telecaller-spotlight-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 760;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.telecaller-spotlight-primary {
+  border: 1px solid rgba(109, 40, 217, 0.25);
+  background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(109, 40, 217, 0.22);
+}
+
+.telecaller-spotlight-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(109, 40, 217, 0.3);
+}
+
+.telecaller-spotlight-secondary {
+  border: 1px solid var(--spot-border);
+  background: #ffffff;
+  color: var(--spot-accent);
+}
+
+.telecaller-spotlight-secondary:hover {
+  background: var(--spot-tint);
+  border-color: var(--spot-accent);
+}
+
+@media (max-width: 760px) {
+  .telecaller-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .telecaller-spotlight-card {
+    padding: 14px 15px;
   }
 }

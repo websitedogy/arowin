@@ -28,6 +28,7 @@ function CoreActionCard({ item, className = '' }) {
 export default function StaffCoreActionsSection({
   eyebrow = 'Essential Operations',
   title = 'KYC, Attendance & Daily Activities',
+  topContent = null,
   kyc,
   attendance,
   dailyActivities,
@@ -40,6 +41,7 @@ export default function StaffCoreActionsSection({
           <h2>{title}</h2>
         </div>
       </header>
+      {topContent}
       <div className="staff-core-top-grid">
         <CoreActionCard item={{ ...kyc, icon: kyc.icon || 'shield', tone: kyc.tone || 'kyc' }} />
         <CoreActionCard item={{ ...attendance, icon: attendance.icon || 'calendar', tone: attendance.tone || 'attendance' }} />

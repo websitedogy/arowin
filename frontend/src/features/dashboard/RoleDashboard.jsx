@@ -1648,22 +1648,6 @@ function TelecallerContent({
       note: incentiveError ? 'Unavailable' : 'Approved package sales earnings',
       action: () => onNavigate('/telecaller/incentives'),
     },
-    {
-      label: 'Customer Leads',
-      value: isLoadingLeads ? '…' : String(leads.length),
-      icon: 'userPlus',
-      tone: 'purple',
-      note: `${todayLeadsCount} added today · Direct pipeline`,
-      action: () => setIsQuickLeadOpen(true),
-    },
-    {
-      label: 'Team Achievers',
-      value: String(achieversCount),
-      icon: 'trophy',
-      tone: 'amber',
-      note: 'Colleagues with approved sales',
-      action: () => onNavigate('/telecaller/team-achievers'),
-    },
   ]
 
   const checkInTimeFormatted = todayAttendance?.checkInTime
@@ -1707,7 +1691,79 @@ function TelecallerContent({
 
       <StaffCoreActionsSection
         eyebrow="My Workspace"
-        title="Employee KYC, Attendance & Daily Activities"
+        title="Leads, Team Achievers, KYC, Attendance & Daily Activities"
+        topContent={(
+          <div className="telecaller-spotlight-grid">
+            <article className="telecaller-spotlight-card tone-leads">
+              <div className="telecaller-spotlight-top">
+                <span className="telecaller-spotlight-icon">
+                  <Icon name="userPlus" size={21} />
+                </span>
+                <div className="telecaller-spotlight-title">
+                  <div className="telecaller-spotlight-title-row">
+                    <h3>Customer Leads</h3>
+                    <span className="telecaller-spotlight-badge">
+                      {todayLeadsCount} added today
+                    </span>
+                  </div>
+                  <p>Capture inquiries and manage your calling pipeline</p>
+                </div>
+              </div>
+              <div className="telecaller-spotlight-bottom">
+                <div className="telecaller-spotlight-stat">
+                  <strong>{isLoadingLeads ? '…' : leads.length}</strong>
+                  <span>Total Leads</span>
+                </div>
+                <div className="telecaller-spotlight-actions">
+                  <button
+                    type="button"
+                    className="telecaller-spotlight-primary"
+                    onClick={() => setIsQuickLeadOpen(true)}
+                  >
+                    <Icon name="plus" size={14} /> Add Lead
+                  </button>
+                  <button
+                    type="button"
+                    className="telecaller-spotlight-secondary"
+                    onClick={() => onNavigate('/telecaller/leads')}
+                  >
+                    View All <Icon name="arrow" size={14} />
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <article className="telecaller-spotlight-card tone-achievers">
+              <div className="telecaller-spotlight-top">
+                <span className="telecaller-spotlight-icon">
+                  <Icon name="trophy" size={21} />
+                </span>
+                <div className="telecaller-spotlight-title">
+                  <div className="telecaller-spotlight-title-row">
+                    <h3>Team Achievers</h3>
+                    <span className="telecaller-spotlight-badge">Live Board</span>
+                  </div>
+                  <p>Colleagues celebrating approved package sales</p>
+                </div>
+              </div>
+              <div className="telecaller-spotlight-bottom">
+                <div className="telecaller-spotlight-stat">
+                  <strong>{achieversCount}</strong>
+                  <span>Achievers</span>
+                </div>
+                <div className="telecaller-spotlight-actions">
+                  <button
+                    type="button"
+                    className="telecaller-spotlight-secondary"
+                    onClick={() => onNavigate('/telecaller/team-achievers')}
+                  >
+                    View Achievers <Icon name="arrow" size={14} />
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        )}
         kyc={{
           title: 'Employee KYC',
           description: 'Submit or update your profile, bank, and identity details.',

@@ -131,17 +131,6 @@ export default function TelecallerWorkspacePage({ user, onNavigate }) {
             <strong>{employeeName}</strong>.
           </p>
         </div>
-        <div className="workspace-docs-hero-actions">
-          <div className="workspace-docs-meta-pills">
-            <span className="workspace-meta-pill">ID: {employeeId}</span>
-            <span className="workspace-meta-pill">Role: Telecaller</span>
-            <span className="workspace-meta-pill">Joined: {formatCalendarDate(joiningDate)}</span>
-          </div>
-          <button type="button" className="workspace-print-btn" onClick={() => window.print()}>
-            <Icon name="printer" size={16} />
-            <span>Print Document</span>
-          </button>
-        </div>
       </header>
 
       <div className="workspace-docs-shell">

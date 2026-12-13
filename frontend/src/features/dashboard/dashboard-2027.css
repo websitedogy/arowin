@@ -3001,33 +3001,6 @@ body,
   font-size: 0.88rem;
 }
 
-.workspace-docs-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.workspace-docs-meta-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.workspace-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid rgba(191, 219, 254, 0.9);
-  border-radius: 999px;
-  background: #ffffff;
-  color: #1e3a8a;
-  font-size: 0.74rem;
-  font-weight: 750;
-}
-
-.workspace-print-btn,
 .workspace-action-primary,
 .workspace-action-secondary {
   display: inline-flex;
@@ -3044,7 +3017,6 @@ body,
   transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.workspace-print-btn,
 .workspace-action-primary {
   border: 1px solid rgba(37, 99, 235, 0.25);
   background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
@@ -3052,7 +3024,6 @@ body,
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.24);
 }
 
-.workspace-print-btn:hover,
 .workspace-action-primary:hover {
   transform: translateY(-1px);
   box-shadow: 0 12px 24px rgba(37, 99, 235, 0.32);
@@ -3710,7 +3681,6 @@ body,
   .dashboard-corner-back,
   .workspace-bottom-nav,
   .workspace-docs-nav,
-  .workspace-docs-hero-actions,
   .workspace-doc-footer-actions,
   .workspace-id-notes button {
     display: none !important;

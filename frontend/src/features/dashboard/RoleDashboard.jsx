@@ -1470,35 +1470,8 @@ function TelecallerContent({
   const [achieversCount, setAchieversCount] = useState(0)
   const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false)
   const [leadNotice, setLeadNotice] = useState('')
-  const [copiedNumber, setCopiedNumber] = useState(null)
 
   const [todayStr] = useState(() => new Date().toISOString().slice(0, 10))
-  const storageKey = `arowin_caller_stats_${user?.id}_${todayStr}`
-
-  const [callStats, setCallStats] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      return saved ? JSON.parse(saved) : { calls: 14, followUps: 5 }
-    } catch {
-      return { calls: 14, followUps: 5 }
-    }
-  })
-
-  const incrementCalls = () => {
-    setCallStats((prev) => {
-      const next = { ...prev, calls: (prev.calls || 0) + 1 }
-      try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch {}
-      return next
-    })
-  }
-
-  const incrementFollowUps = () => {
-    setCallStats((prev) => {
-      const next = { ...prev, followUps: (prev.followUps || 0) + 1 }
-      try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch {}
-      return next
-    })
-  }
 
   useEffect(() => {
     let active = true
@@ -1544,12 +1517,6 @@ function TelecallerContent({
     setLeads((prev) => [newLead, ...prev])
     setLeadNotice(`Lead for "${newLead.customerName}" captured successfully!`)
     setTimeout(() => setLeadNotice(''), 4500)
-  }
-
-  const handleCopyPhone = (number, id) => {
-    navigator.clipboard?.writeText(number)
-    setCopiedNumber(id)
-    setTimeout(() => setCopiedNumber(null), 2000)
   }
 
   if (currentPath === '/telecaller/sales') {
@@ -1616,7 +1583,6 @@ function TelecallerContent({
     return <PptPage user={user} />
   }
 
-  const approvedSalesCount = (salesData?.dailySales || []).length
   const todayLeadsCount = leads.filter((l) => l.createdAt?.slice(0, 10) === todayStr).length
 
   const checkInTimeFormatted = todayAttendance?.checkInTime
@@ -1741,208 +1707,8 @@ function TelecallerContent({
         }}
       />
 
-      {/* Primary Layout Grid */}
+      {/* Full-width Sales Trend Chart */}
       <div className="telecaller-panels-grid">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          {/* 2027 Interactive Daily Call Tracker */}
-          <article className="telecaller-tracker-panel">
-            <div className="tracker-panel-top">
-              <div className="tracker-title-wrap">
-                <span className="telecaller-panel-icon" style={{ background: '#e0f2fe', color: '#0284c7' }}>
-                  <Icon name="headset" size={20} />
-                </span>
-                <div>
-                  <h2>Today's Calling Operations Tracker</h2>
-                  <p>Interactive activity logs for your current shift</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="recent-leads-link"
-                onClick={() => setIsQuickLeadOpen(true)}
-              >
-                <Icon name="plus" size={14} /> New Lead
-              </button>
-            </div>
-
-            <div className="tracker-stats-grid">
-              <div className="tracker-stat-box">
-                <div className="tracker-stat-label">
-                  <span>Connected Calls</span>
-                  <Icon name="phone" size={14} />
-                </div>
-                <div className="tracker-stat-num">{callStats.calls || 0}</div>
-                <button
-                  type="button"
-                  className="tracker-quick-add-btn"
-                  onClick={incrementCalls}
-                  title="Click after completing a phone conversation"
-                >
-                  <Icon name="plus" size={12} /> Log Call
-                </button>
-              </div>
-
-              <div className="tracker-stat-box">
-                <div className="tracker-stat-label">
-                  <span>Leads Added</span>
-                  <Icon name="userPlus" size={14} />
-                </div>
-                <div className="tracker-stat-num">{leads.length}</div>
-                <button
-                  type="button"
-                  className="tracker-quick-add-btn"
-                  onClick={() => setIsQuickLeadOpen(true)}
-                >
-                  <Icon name="plus" size={12} /> Add Lead
-                </button>
-              </div>
-
-              <div className="tracker-stat-box">
-                <div className="tracker-stat-label">
-                  <span>Follow-Ups</span>
-                  <Icon name="calendar" size={14} />
-                </div>
-                <div className="tracker-stat-num">{callStats.followUps || 0}</div>
-                <button
-                  type="button"
-                  className="tracker-quick-add-btn"
-                  onClick={incrementFollowUps}
-                >
-                  <Icon name="plus" size={12} /> Follow-Up
-                </button>
-              </div>
-
-              <div className="tracker-stat-box">
-                <div className="tracker-stat-label">
-                  <span>Conversions</span>
-                  <Icon name="trend" size={14} />
-                </div>
-                <div className="tracker-stat-num">{approvedSalesCount}</div>
-                <button
-                  type="button"
-                  className="tracker-quick-add-btn"
-                  onClick={() => onNavigate('/telecaller/sales')}
-                >
-                  <Icon name="arrow" size={12} /> Submit
-                </button>
-              </div>
-            </div>
-
-            {/* Recent Leads Inside Tracker Panel */}
-            <div className="telecaller-recent-leads">
-              <div className="recent-leads-header">
-                <h3>Recent Leads Pipeline</h3>
-                <button
-                  type="button"
-                  className="recent-leads-link"
-                  onClick={() => onNavigate('/telecaller/leads')}
-                >
-                  View All ({leads.length}) <Icon name="arrow" size={14} />
-                </button>
-              </div>
-
-              {isLoadingLeads ? (
-                <p className="team-achievers-message">Loading recent leads…</p>
-              ) : leads.length ? (
-                <table className="recent-leads-table">
-                  <tbody>
-                    {leads.slice(0, 4).map((lead) => (
-                      <tr key={lead.id}>
-                        <td>{lead.customerName}</td>
-                        <td>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <span>{lead.mobileNumber}</span>
-                            <button
-                              type="button"
-                              onClick={() => handleCopyPhone(lead.mobileNumber, lead.id)}
-                              style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#64748b' }}
-                              title="Copy mobile number"
-                            >
-                              <Icon name={copiedNumber === lead.id ? 'check' : 'copy'} size={13} />
-                            </button>
-                          </span>
-                        </td>
-                        <td>
-                          <span className="status-pill status-present" style={{ fontSize: '0.7rem' }}>
-                            {lead.district}
-                          </span>
-                        </td>
-                        <td>
-                          <a href={`tel:${lead.mobileNumber}`} className="lead-action-call-btn">
-                            <Icon name="phone" size={12} /> Call
-                          </a>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : (
-                <p className="team-achievers-message">
-                  No leads recorded yet. Click <strong>Quick Add Lead</strong> to begin your pipeline.
-                </p>
-              )}
-            </div>
-          </article>
-
-        </div>
-
-        {/* Right Side Column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-          {/* Today's Attendance & Duty Card */}
-          <article className="telecaller-panel telecaller-attendance-card">
-            <div className="telecaller-panel-heading">
-              <span className="telecaller-panel-icon" style={{ background: '#dcfce7', color: '#16a34a' }}>
-                <Icon name="calendar" size={21} />
-              </span>
-              <div>
-                <h2>Duty & Attendance</h2>
-                <p>Today's shift and salary accrual</p>
-              </div>
-            </div>
-
-            <div className="telecaller-attendance-summary">
-              <span
-                className="telecaller-attendance-mark"
-                style={{
-                  background: isCheckedIn ? '#ecfdf5' : '#eff6ff',
-                  color: isCheckedIn ? '#10b981' : '#2563eb',
-                }}
-              >
-                <Icon name="clock" size={27} />
-              </span>
-              <div>
-                <strong>
-                  {isCheckedIn ? (
-                    <span style={{ display: 'flex', alignItems: 'center' }}>
-                      <span className="live-ping-dot" /> Check-in: {checkInTimeFormatted}
-                    </span>
-                  ) : (
-                    'Not Checked In Yet'
-                  )}
-                </strong>
-                <p>
-                  {isCheckedIn
-                    ? 'Shift active. Keep logging activities and completed customer calls.'
-                    : 'Check in from the office location to log today’s salary and attendance.'}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="telecaller-primary-button"
-              onClick={() => onNavigate('/telecaller/attendance')}
-            >
-              {isCheckedIn ? 'View Attendance & Duty Logs' : 'Check In Now'}{' '}
-              <Icon name="arrow" size={17} />
-            </button>
-          </article>
-
-          {/* Team Achievers Panel */}
-          <TeamAchieversPanel />
-        </div>
-
-        {/* Full-width Sales Trend Chart */}
         <SalesTrendPanel
           compact
           fullWidthChart

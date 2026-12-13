@@ -18,10 +18,13 @@ jobs:
   test:
     name: Test and Build
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
@@ -53,50 +56,118 @@ jobs:
   deploy:
     name: Deploy to AWS Production
     needs: test
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/staff-management'
+
+    runs-on: [self-hosted, Linux, X64]
+
+    if: github.ref == 'refs/heads/staff-management' && github.event_name != 'pull_request'
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: Configure SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      - name: Verify deployment environment
+        shell: bash
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+          set -Eeuo pipefail
 
-      - name: Deploy application files
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
-        run: |
-          test -n "$SSH_HOST"
-          test -n "$SSH_USER"
-          rsync -az \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='backend/.env' \
-            --exclude='backend/vendor/' \
-            --exclude='backend/storage/' \
-            --exclude='frontend/.env.production' \
-            --exclude='frontend/node_modules/' \
-            --exclude='frontend/dist/' \
-            --exclude='frontend/coverage/' \
-            --exclude='public/uploads/' \
-            --exclude='storage/' \
-            -e 'ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes' \
-            ./ "$SSH_USER@$SSH_HOST:/var/www/arowin-staff/"
+          test "$(id -un)" = "ubuntu"
+          test -d /var/www/arowin-staff
+          test -w /var/www/arowin-staff
+          test -d "$GITHUB_WORKSPACE/backend"
+          test -d "$GITHUB_WORKSPACE/frontend"
 
-      - name: Build frontend on AWS
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
+          echo "Deployment user: $(id -un)"
+          echo "Production directory verified."
+
+      - name: Backup production application files
+        shell: bash
         run: |
-          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes "$SSH_USER@$SSH_HOST" \
-            'set -e; cd /var/www/arowin-staff/frontend; npm ci; npm run build'
+          set -Eeuo pipefail
+
+          BACKUP_DIR="/home/ubuntu/arowin-deploy-backups"
+          TIMESTAMP="$(date -u +'%Y%m%d-%H%M%S')"
+
+          mkdir -p "$BACKUP_DIR"
+          chmod 700 "$BACKUP_DIR"
+
+          BACKUP_FILE="$BACKUP_DIR/arowin-staff-${TIMESTAMP}-${GITHUB_RUN_ID}.tar.gz"
+
+          tar -czf "$BACKUP_FILE" \
+            --exclude='./.git' \
+            --exclude='./.github' \
+            --exclude='./backend/.env' \
+            --exclude='./backend/vendor' \
+            --exclude='./backend/storage' \
+            --exclude='./frontend/.env.production' \
+            --exclude='./frontend/node_modules' \
+            --exclude='./frontend/coverage' \
+            --exclude='./public/uploads' \
+            --exclude='./storage' \
+            -C /var/www/arowin-staff .
+
+          test -s "$BACKUP_FILE"
+          tar -tzf "$BACKUP_FILE" >/dev/null
+
+          echo "Backup completed: $BACKUP_FILE"
+
+      - name: Deploy application source files
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          rsync -rlt \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/backend/.env' \
+            --exclude='/backend/vendor/' \
+            --exclude='/backend/storage/' \
+            --exclude='/frontend/.env.production' \
+            --exclude='/frontend/node_modules/' \
+            --exclude='/frontend/dist/' \
+            --exclude='/frontend/coverage/' \
+            --exclude='/public/uploads/' \
+            --exclude='/storage/' \
+            "$GITHUB_WORKSPACE/" /var/www/arowin-staff/
+
+      - name: Build and activate frontend safely
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          cd /var/www/arowin-staff/frontend
+
+          RUN_SUFFIX="${GITHUB_RUN_ID:-manual}-${GITHUB_RUN_ATTEMPT:-1}"
+          STAGING_DIR="dist-staging-${RUN_SUFFIX}"
+          PREVIOUS_DIR="dist-previous-${RUN_SUFFIX}"
+
+          cleanup() {
+            rm -rf "$STAGING_DIR"
+
+            if [ -d "$PREVIOUS_DIR" ] && [ ! -d dist ]; then
+              mv "$PREVIOUS_DIR" dist
+            fi
+          }
+
+          trap cleanup EXIT
+
+          rm -rf "$STAGING_DIR" "$PREVIOUS_DIR"
+
+          npm ci
+
+          npm run build -- --outDir "$STAGING_DIR"
+
+          test -s "$STAGING_DIR/index.html"
+
+          if [ -d dist ]; then
+            mv dist "$PREVIOUS_DIR"
+          fi
+
+          mv "$STAGING_DIR" dist
+
+          test -s dist/index.html
+
+          rm -rf "$PREVIOUS_DIR"
+
+          trap - EXIT
+
+          echo "Frontend deployment completed successfully."

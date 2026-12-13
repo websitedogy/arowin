@@ -16552,6 +16552,7 @@ button.budget-card:focus-visible {
 .workspace-bottom-nav-item.tone-userPlus { --nav-accent: #0ea5e9; }
 .workspace-bottom-nav-item.tone-wallet { --nav-accent: #2563eb; }
 .workspace-bottom-nav-item.tone-plus { --nav-accent: #0284c7; }
+.workspace-bottom-nav-item.tone-zap { --nav-accent: #0ea5e9; }
 
 .workspace-bottom-nav-item:hover .workspace-bottom-nav-icon,
 .workspace-bottom-nav-item.active .workspace-bottom-nav-icon {
@@ -19167,12 +19168,6 @@ button.budget-card:focus-visible {
   }
 }
 
-@media (min-width: 1025px) {
-  .dashboard-shell.telecaller-workspace-shell .workspace-bottom-nav {
-    display: none !important;
-  }
-}
-
 @media (max-width: 1024px) {
   .dashboard-shell.telecaller-workspace-shell .workspace-bottom-nav {
     right: 12px !important;
@@ -19229,6 +19224,13 @@ button.budget-card:focus-visible {
     box-shadow: none !important;
     transform: none !important;
   }
+
+  .dashboard-shell.telecaller-workspace-shell .workspace-bottom-nav-item.is-ppt .workspace-bottom-nav-icon,
+  .dashboard-shell.telecaller-workspace-shell .workspace-bottom-nav-item.is-ppt:hover .workspace-bottom-nav-icon,
+  .dashboard-shell.telecaller-workspace-shell .workspace-bottom-nav-item.is-ppt.active .workspace-bottom-nav-icon {
+    background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+    color: #ffffff !important;
+  }
 }
 
 @media (max-width: 700px) {
@@ -19238,8 +19240,8 @@ button.budget-card:focus-visible {
     left: 0 !important;
     width: 100% !important;
     min-height: 62px !important;
-    height: 62px !important;
-    padding: 2px 4px !important;
+    height: auto !important;
+    padding: 4px 4px max(4px, env(safe-area-inset-bottom)) !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: #102f52 !important;
@@ -19252,8 +19254,8 @@ button.budget-card:focus-visible {
   #root .dashboard-shell.telecaller-workspace-shell nav.workspace-bottom-nav .workspace-bottom-nav-item:hover,
   #root .dashboard-shell.telecaller-workspace-shell nav.workspace-bottom-nav .workspace-bottom-nav-item.active {
     min-height: 54px !important;
-    height: 54px !important;
-    padding: 1px 2px 4px !important;
+    height: auto !important;
+    padding: 3px 2px 4px !important;
     color: #fff !important;
   }
 

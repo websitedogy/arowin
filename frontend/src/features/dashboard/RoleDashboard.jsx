@@ -489,11 +489,10 @@ function WorkspaceBottomNav({ isTeamLeader, currentPath, onNavigate, unlockSales
     ]
     : [
       { label: 'Home', path: '/telecaller', icon: 'home' },
-      { label: 'Today Sales', path: '/telecaller/sales', icon: 'chart', requiresEmergencyCompletion: true },
-      { label: 'Today Leads Entry', path: '/telecaller/leads', icon: 'userPlus' },
-      { label: 'My Team', path: '/telecaller/team-achievers', icon: 'users' },
-      { label: 'My Income', path: '/telecaller/income', icon: 'wallet' },
+      { label: 'Emergency Sales', path: '/telecaller/emergency-sales', icon: 'zap' },
       { label: 'PPT', path: '/telecaller/ppt', icon: 'plus', isPpt: true },
+      { label: 'Sales', path: '/telecaller/sales', icon: 'chart', requiresEmergencyCompletion: true },
+      { label: 'My Income', path: '/telecaller/income', icon: 'wallet' },
     ]
 
   return (

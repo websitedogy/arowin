@@ -1460,9 +1460,6 @@ function TelecallerContent({
   salesData,
   isLoadingSales,
   salesError,
-  earnedIncentives,
-  isLoadingIncentives,
-  incentiveError,
   onMonthChange,
 }) {
   const [leads, setLeads] = useState([])
@@ -1619,36 +1616,8 @@ function TelecallerContent({
     return <PptPage user={user} />
   }
 
-  const actualSales = (salesData?.dailySales || []).reduce((total, sale) => total + Number(sale.amount), 0)
   const approvedSalesCount = (salesData?.dailySales || []).length
   const todayLeadsCount = leads.filter((l) => l.createdAt?.slice(0, 10) === todayStr).length
-
-  const metrics = [
-    {
-      label: 'Emergency Sales',
-      value: 'Open',
-      icon: 'zap',
-      tone: 'amber',
-      note: 'View amounts assigned to you',
-      action: () => onNavigate('/telecaller/emergency-sales'),
-    },
-    {
-      label: 'My Unlock Sales',
-      value: isLoadingSales ? '…' : formatUsdt(actualSales),
-      icon: 'trend',
-      tone: 'blue',
-      note: salesError ? 'Sales data unavailable' : `${approvedSalesCount} sales · ${formatMonth(salesData?.month || currentActivityMonth)}`,
-      action: () => onNavigate('/telecaller/sales'),
-    },
-    {
-      label: 'My Incentives',
-      value: isLoadingIncentives ? '…' : formatUsdt(earnedIncentives),
-      icon: 'gift',
-      tone: 'green',
-      note: incentiveError ? 'Unavailable' : 'Approved package sales earnings',
-      action: () => onNavigate('/telecaller/incentives'),
-    },
-  ]
 
   const checkInTimeFormatted = todayAttendance?.checkInTime
     ? formatTime(todayAttendance.checkInTime)
@@ -1668,26 +1637,6 @@ function TelecallerContent({
           <strong>{leadNotice}</strong>
         </div>
       )}
-
-      {/* 4 Hero Metric Cards with Vibrant Gradients */}
-      <div className="telecaller-metrics-grid">
-        {metrics.map((metric) => (
-          <article
-            className={`telecaller-metric-card ${metric.tone}`}
-            key={metric.label}
-            onClick={metric.action}
-          >
-            <span className="telecaller-metric-icon">
-              <Icon name={metric.icon} size={25} />
-            </span>
-            <div className="telecaller-metric-copy">
-              <strong>{metric.value}</strong>
-              <span>{metric.label}</span>
-              <small>{metric.note}</small>
-            </div>
-          </article>
-        ))}
-      </div>
 
       <StaffCoreActionsSection
         eyebrow="My Workspace"

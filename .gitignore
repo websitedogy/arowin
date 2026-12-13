@@ -5,3 +5,16 @@
 /logs/
 /storage/logs/
 /backups/
+
+# Runtime and generated files
+/storage/cache/
+/storage/ppt/
+/storage/framework/cache/
+/public/uploads/
+/frontend/node_modules/
+/frontend/dist/
+/coverage/
+*.bak
+*.bak-*
+*.backup*
+*.portal-backup-*

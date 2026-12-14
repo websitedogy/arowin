@@ -34,6 +34,7 @@ import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
 import PptPage from '../ppt/PptPage'
 import TelecallerWorkspacePage from './TelecallerWorkspacePage'
+import TelecallerLiveMapPanel from './TelecallerLiveMapPanel'
 import { formatOfficeClockTime, resolveTelecallerFloatingAction } from './telecallerFloatingAction'
 import './dashboard-2027.css'
 
@@ -1458,11 +1459,7 @@ function TelecallerContent({
   emergencyProgressError,
   isLoadingEmergencyProgress,
   onEmergencyOverviewChange,
-  salesData,
-  isLoadingSales,
-  salesError,
   todayAttendance,
-  onMonthChange,
 }) {
   const [leads, setLeads] = useState([])
   const [isLoadingLeads, setIsLoadingLeads] = useState(true)
@@ -1703,19 +1700,8 @@ function TelecallerContent({
         }}
       />
 
-      {/* Full-width Sales Trend Chart */}
-      <div className="telecaller-panels-grid">
-        <SalesTrendPanel
-          compact
-          fullWidthChart
-          performance={salesData}
-          isLoading={isLoadingSales}
-          error={salesError}
-          month={salesData?.month || currentActivityMonth}
-          onMonthChange={onMonthChange}
-          onViewSales={() => onNavigate('/telecaller/sales')}
-        />
-      </div>
+      {/* Live Location, Distance & Direction Tracker */}
+      <TelecallerLiveMapPanel userId={user.id} />
 
       {/* Quick Lead Modal */}
       <QuickLeadModal
@@ -1908,8 +1894,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
 
   useEffect(() => {
     const salesPage = isTeamLeader
-      ? ['/', '/team-leader', '/team-leader/team-sales'].includes(currentPath)
-      : ['/', '/telecaller', '/telecaller/sales'].includes(currentPath)
+      && ['/', '/team-leader', '/team-leader/team-sales'].includes(currentPath)
     if (!salesPage) return undefined
 
     const initialLoad = window.setTimeout(loadSales, 0)
@@ -2331,11 +2316,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               emergencyProgressError={emergencyProgressError}
               isLoadingEmergencyProgress={isLoadingEmergencyProgress}
               onEmergencyOverviewChange={handleEmergencyOverviewChange}
-              salesData={salesData}
-              isLoadingSales={isLoadingSales}
-              salesError={salesError}
               todayAttendance={telecallerAttendance}
-              onMonthChange={handleSalesMonthChange}
             />
           )}
         </section>

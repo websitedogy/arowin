@@ -4040,3 +4040,394 @@ body,
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   TELECALLER LIVE LOCATION, MAP & KILOMETER TRACKER
+   ========================================================================== */
+
+.telecaller-live-map-panel {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid #dbe7f7;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #ffffff 0%, #f7faff 100%);
+  box-shadow: 0 12px 30px rgba(24, 62, 118, 0.07), inset 0 1px 0 #ffffff;
+}
+
+.live-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.live-map-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.live-map-title-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: #1d4ed8;
+}
+
+.live-map-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.live-map-title-row h2 {
+  margin: 0;
+  color: #13233d;
+  font-size: 1.06rem;
+  font-weight: 820;
+  letter-spacing: -0.02em;
+}
+
+.live-map-title p {
+  margin: 3px 0 0;
+  color: #64748b;
+  font-size: 0.77rem;
+}
+
+.live-map-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 0.69rem;
+  font-weight: 780;
+}
+
+.live-map-status-pill.is-live {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.live-map-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.live-map-status-pill.is-live .live-map-dot {
+  animation: liveMapPulse 1.5s infinite ease-in-out;
+}
+
+.live-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 35px;
+  padding: 6px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 760;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.live-map-btn:hover {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.live-map-btn.is-primary {
+  border-color: rgba(37, 99, 235, 0.25);
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  color: #ffffff;
+}
+
+.live-map-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+
+.live-map-alert button {
+  padding: 5px 11px;
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #92400e;
+  font: inherit;
+  font-size: 0.73rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.live-map-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.live-telemetry-card {
+  display: grid;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.live-telemetry-card > span {
+  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 780;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.live-telemetry-card > strong {
+  color: #0f172a;
+  font-size: 1.08rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.live-telemetry-card > small {
+  color: #64748b;
+  font-size: 0.71rem;
+  line-height: 1.3;
+}
+
+.live-telemetry-card.tone-distance {
+  border-color: #bfdbfe;
+  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 100%);
+}
+
+.live-telemetry-card.tone-direction {
+  border-color: #a7f3d0;
+  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 100%);
+}
+
+.live-direction-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-direction-compass-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #059669;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 900;
+  transition: transform 0.25s ease;
+}
+
+.live-map-stage {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid #cbd5e1;
+  background:
+    linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+    #e8eff8;
+  background-size: 32px 32px;
+}
+
+.live-map-tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.live-map-tiles img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 256px;
+  height: 256px;
+  user-select: none;
+}
+
+.live-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.live-map-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: liveMapPulse 2s infinite ease-out;
+}
+
+.live-map-compass-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 52px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.live-map-compass-north {
+  color: #64748b;
+  font-size: 0.58rem;
+  font-weight: 850;
+}
+
+.live-map-compass-needle {
+  color: #1d4ed8;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.live-map-compass-badge small {
+  color: #0f172a;
+  font-size: 0.64rem;
+  font-weight: 820;
+}
+
+.live-map-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  gap: 6px;
+}
+
+.live-map-controls button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.live-map-controls button:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #60a5fa;
+}
+
+.live-map-controls button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.live-map-waiting-banner {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 28px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(191, 219, 254, 0.95);
+  background: rgba(255, 255, 255, 0.95);
+  color: #1e3a8a;
+  font-size: 0.75rem;
+  font-weight: 720;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+.live-map-attribution {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #475569;
+  font-size: 0.64rem;
+  text-decoration: none;
+}
+
+@keyframes liveMapPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.22); }
+}
+
+@media (max-width: 960px) {
+  .live-map-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .telecaller-live-map-panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .live-map-telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .live-map-stage {
+    height: 290px;
+  }
+}

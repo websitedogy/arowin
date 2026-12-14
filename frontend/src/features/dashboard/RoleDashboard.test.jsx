@@ -93,6 +93,56 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).toContain('Daily Activities')
     expect(container.textContent).not.toContain("Today's Calling Operations Tracker")
     expect(container.textContent).not.toContain('Duty & Attendance')
+    expect(container.textContent).not.toContain('My Sales Trend')
+    expect(container.textContent).toContain('Live Location & Route Tracker')
+    expect(container.textContent).toContain('0.00 km')
+  })
+
+  it('tracks live GPS kilometers and movement direction on the Telecaller map', async () => {
+    window.localStorage.clear()
+    let watchSuccess = null
+    Object.defineProperty(navigator, 'geolocation', {
+      value: {
+        watchPosition: vi.fn((onSuccess) => {
+          watchSuccess = onSuccess
+          return 1
+        }),
+        clearWatch: vi.fn(),
+      },
+      configurable: true,
+    })
+
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(typeof watchSuccess).toBe('function')
+
+    await act(async () => {
+      watchSuccess({
+        coords: { latitude: 17.385, longitude: 78.4867, accuracy: 10, heading: null, speed: 1.5 },
+        timestamp: 1000,
+      })
+    })
+    await act(async () => {
+      watchSuccess({
+        coords: { latitude: 17.395, longitude: 78.4867, accuracy: 10, heading: 0, speed: 4.2 },
+        timestamp: 2000,
+      })
+    })
+
+    expect(container.textContent).toContain('1.11 km')
+    expect(container.textContent).toContain('N · 0°')
+    expect(container.textContent).toContain('North')
   })
 
   it('shows Attendance during morning check-in, Daily Activities after check-in, and hides after check-out', async () => {

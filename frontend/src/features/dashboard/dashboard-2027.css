@@ -3935,3 +3935,108 @@ body,
     padding: 14px 15px;
   }
 }
+
+/* ==========================================================================
+   TELECALLER FLOATING BOTTOM-RIGHT ATTENDANCE / DAILY ACTIVITIES BUTTON
+   ========================================================================== */
+
+.telecaller-floating-action {
+  position: fixed;
+  z-index: 32;
+  right: 24px;
+  bottom: 114px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 7px 15px 7px 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border-radius: 999px;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.telecaller-floating-action:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.telecaller-floating-action:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.36);
+  outline-offset: 3px;
+}
+
+.telecaller-floating-action.tone-check-in {
+  background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+}
+
+.telecaller-floating-action.tone-check-out {
+  background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+}
+
+.telecaller-floating-action.tone-daily-activities {
+  background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+}
+
+.telecaller-floating-action-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+}
+
+.telecaller-floating-action-copy {
+  display: grid;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.telecaller-floating-action-copy strong {
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.telecaller-floating-action-copy small {
+  font-size: 0.66rem;
+  font-weight: 700;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .telecaller-floating-action {
+    right: 16px;
+    bottom: calc(98px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 700px) {
+  .telecaller-floating-action {
+    right: 14px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding: 6px 12px 6px 6px;
+  }
+
+  .telecaller-floating-action-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}
+
+@media print {
+  .telecaller-floating-action {
+    display: none !important;
+  }
+}

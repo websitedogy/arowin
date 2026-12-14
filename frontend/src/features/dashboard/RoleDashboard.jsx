@@ -34,6 +34,7 @@ import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
 import PptPage from '../ppt/PptPage'
 import TelecallerWorkspacePage from './TelecallerWorkspacePage'
+import { formatOfficeClockTime, resolveTelecallerFloatingAction } from './telecallerFloatingAction'
 import './dashboard-2027.css'
 
 const teamLeaderNavigationGroups = [
@@ -653,7 +654,7 @@ function ProfilePhoto({ profileImage, name, className, onError }) {
     }
   }, [onError, profileImage])
 
-  if (loadedImage?.fileName === profileImage) {
+  if (profileImage && loadedImage?.fileName === profileImage) {
     return <img className={`${className} has-image`} src={loadedImage.url} alt={`${name || 'Employee'} profile`} />
   }
   return <span className={className}>{name?.trim()?.[0]?.toUpperCase() || 'E'}</span>
@@ -1460,11 +1461,11 @@ function TelecallerContent({
   salesData,
   isLoadingSales,
   salesError,
+  todayAttendance,
   onMonthChange,
 }) {
   const [leads, setLeads] = useState([])
   const [isLoadingLeads, setIsLoadingLeads] = useState(true)
-  const [todayAttendance, setTodayAttendance] = useState(null)
   const [kycStatus, setKycStatus] = useState('')
   const [dailyActivityCount, setDailyActivityCount] = useState(null)
   const [achieversCount, setAchieversCount] = useState(0)
@@ -1483,12 +1484,6 @@ function TelecallerContent({
       .finally(() => {
         if (active) setIsLoadingLeads(false)
       })
-
-    apiRequest('/attendance/me')
-      .then((res) => {
-        if (active) setTodayAttendance(res.attendance)
-      })
-      .catch(() => {})
 
     apiRequest('/sales/team-achievements')
       .then((res) => {
@@ -1585,11 +1580,12 @@ function TelecallerContent({
 
   const todayLeadsCount = leads.filter((l) => l.createdAt?.slice(0, 10) === todayStr).length
 
-  const checkInTimeFormatted = todayAttendance?.checkInTime
-    ? formatTime(todayAttendance.checkInTime)
+  const checkedInTimestamp = todayAttendance?.today?.checkedInAt || todayAttendance?.checkInTime || null
+  const checkInTimeFormatted = checkedInTimestamp
+    ? formatTime(checkedInTimestamp)
     : null
 
-  const isCheckedIn = Boolean(todayAttendance?.checkInTime)
+  const isCheckedIn = Boolean(checkedInTimestamp)
 
   return (
     <div className="telecaller-dashboard">
@@ -1757,8 +1753,19 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
   const [emergencyProgress, setEmergencyProgress] = useState(null)
   const [emergencyProgressError, setEmergencyProgressError] = useState('')
   const [isLoadingEmergencyProgress, setIsLoadingEmergencyProgress] = useState(true)
+  const [telecallerAttendance, setTelecallerAttendance] = useState(null)
+  const [attendanceServerClock, setAttendanceServerClock] = useState(null)
+  const [attendanceClockTick, setAttendanceClockTick] = useState(() => Date.now())
   const notificationRef = useRef(null)
   const salesRequestId = useRef(0)
+  const handleTelecallerAttendanceChange = useCallback((nextAttendance) => {
+    if (!nextAttendance) return
+    setTelecallerAttendance(nextAttendance)
+    setAttendanceServerClock({
+      serverTime: nextAttendance.serverTime,
+      syncedAt: Date.now(),
+    })
+  }, [])
   const loadEmergencyProgress = useCallback(async () => {
     const result = await apiRequest('/sales/emergency/me')
     return result.overview
@@ -1995,6 +2002,45 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
 
     return () => { active = false }
   }, [currentPath, isTeamLeader, selectedActivityMonth, user.id])
+
+  useEffect(() => {
+    if (isTeamLeader) return undefined
+
+    const timer = window.setInterval(() => {
+      setAttendanceClockTick(Date.now())
+    }, 1000)
+
+    return () => window.clearInterval(timer)
+  }, [isTeamLeader])
+
+  useEffect(() => {
+    if (isTeamLeader) return undefined
+
+    let active = true
+    const loadTelecallerAttendance = () => {
+      apiRequest('/attendance/me')
+        .then((result) => {
+          if (active && result?.attendance) {
+            handleTelecallerAttendanceChange(result.attendance)
+          }
+        })
+        .catch(() => {})
+    }
+
+    loadTelecallerAttendance()
+    const refreshTimer = window.setInterval(loadTelecallerAttendance, 30000)
+    return () => {
+      active = false
+      window.clearInterval(refreshTimer)
+    }
+  }, [currentPath, handleTelecallerAttendanceChange, isTeamLeader, user.id])
+
+  const telecallerOfficeTime = isTeamLeader
+    ? ''
+    : formatOfficeClockTime(attendanceServerClock, attendanceClockTick)
+  const telecallerFloatingAction = isTeamLeader
+    ? null
+    : resolveTelecallerFloatingAction(telecallerAttendance, telecallerOfficeTime)
 
   return (
     <div className={`dashboard-shell role-workspace-shell${isTeamLeader ? '' : ' telecaller-workspace-shell'}${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
@@ -2272,7 +2318,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
             <>
               <span className="mini-label">Telecaller Workspace</span>
               <h1>Attendance</h1>
-              <AttendancePanel />
+              <AttendancePanel onAttendanceChange={handleTelecallerAttendanceChange} />
             </>
           ) : (
             <TelecallerContent
@@ -2288,12 +2334,30 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               salesData={salesData}
               isLoadingSales={isLoadingSales}
               salesError={salesError}
+              todayAttendance={telecallerAttendance}
               onMonthChange={handleSalesMonthChange}
             />
           )}
         </section>
         )}
       </main>
+      {!isTeamLeader && telecallerFloatingAction && currentPath !== telecallerFloatingAction.path && (
+        <button
+          type="button"
+          className={`telecaller-floating-action tone-${telecallerFloatingAction.mode}`}
+          aria-label={telecallerFloatingAction.ariaLabel}
+          title={telecallerFloatingAction.ariaLabel}
+          onClick={() => onNavigate(telecallerFloatingAction.path)}
+        >
+          <span className="telecaller-floating-action-icon">
+            <Icon name={telecallerFloatingAction.icon} size={20} />
+          </span>
+          <span className="telecaller-floating-action-copy">
+            <strong>{telecallerFloatingAction.label}</strong>
+            <small>{telecallerFloatingAction.hint}</small>
+          </span>
+        </button>
+      )}
       {!isStateLeadsPage && (
         <WorkspaceBottomNav
           isTeamLeader={isTeamLeader}

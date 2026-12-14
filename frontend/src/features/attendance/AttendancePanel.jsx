@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../../api'
 import AttendanceSelfieModal from './AttendanceSelfieModal'
 import AttendanceHistory from './AttendanceHistory'
@@ -38,7 +38,12 @@ function getCurrentPosition() {
   })
 }
 
-export default function AttendancePanel({ compact = false, heading = 'Attendance & Salary', subtitle = 'Check-in: 12:00 AM–10:30 AM · Check-out: 5:30 PM · IST' }) {
+export default function AttendancePanel({
+  compact = false,
+  heading = 'Attendance & Salary',
+  subtitle = 'Check-in: 12:00 AM–10:30 AM · Check-out: 5:30 PM · IST',
+  onAttendanceChange = undefined,
+}) {
   const [attendance, setAttendance] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -49,6 +54,11 @@ export default function AttendancePanel({ compact = false, heading = 'Attendance
   const [historyRefresh, setHistoryRefresh] = useState(0)
   const [serverClock, setServerClock] = useState(null)
   const [clockTick, setClockTick] = useState(() => Date.now())
+  const onAttendanceChangeRef = useRef(onAttendanceChange)
+
+  useEffect(() => {
+    onAttendanceChangeRef.current = onAttendanceChange
+  }, [onAttendanceChange])
 
   useEffect(() => {
     const timer = window.setInterval(() => setClockTick(Date.now()), 1000)
@@ -64,6 +74,7 @@ export default function AttendancePanel({ compact = false, heading = 'Attendance
             setAttendance(result.attendance)
             setServerClock({ serverTime: result.attendance.serverTime, syncedAt: Date.now() })
             setError('')
+            onAttendanceChangeRef.current?.(result.attendance)
           }
         })
         .catch((requestError) => {
@@ -121,6 +132,7 @@ export default function AttendancePanel({ compact = false, heading = 'Attendance
     })
     setAttendance(result.attendance)
     setServerClock({ serverTime: result.attendance.serverTime, syncedAt: Date.now() })
+    onAttendanceChangeRef.current?.(result.attendance)
     setHistoryRefresh((value) => value + 1)
     setAction('')
     setPosition(null)

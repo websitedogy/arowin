@@ -4570,10 +4570,138 @@ body,
   letter-spacing: 0.06em;
 }
 
+.telecaller-incentive-banner {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #1d4ed8;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 58%, #ecfdf5 100%);
+  color: #0f172a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.telecaller-incentive-banner:hover {
+  transform: translateY(-1px);
+  border-color: #60a5fa;
+  box-shadow: 0 10px 22px rgba(29, 78, 216, 0.14);
+}
+
+.telecaller-incentive-banner:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.28);
+  outline-offset: 2px;
+}
+
+.telecaller-incentive-banner-title {
+  color: #0f172a;
+  font-size: 0.94rem;
+  font-weight: 820;
+  letter-spacing: -0.01em;
+}
+
+.telecaller-incentive-banner-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.telecaller-incentive-amount {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.telecaller-incentive-cta {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 760;
+}
+
 .telecaller-two-col-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+.telecaller-grid-card {
+  padding: 13px 15px;
+  border-radius: 12px;
+  border-left: 3.5px solid var(--core-accent);
+  min-height: 54px;
+}
+
+.telecaller-grid-card .staff-core-card-title-row {
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.telecaller-workspace-rect-tab {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #334155;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  color: #0f172a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.telecaller-workspace-rect-tab:hover {
+  transform: translateY(-1px);
+  border-color: #64748b;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.1);
+}
+
+.telecaller-workspace-rect-tab:focus-visible {
+  outline: 3px solid rgba(51, 65, 85, 0.25);
+  outline-offset: 2px;
+}
+
+.telecaller-workspace-rect-title {
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.telecaller-workspace-rect-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.7rem;
+  font-weight: 740;
+  white-space: nowrap;
 }
 
 .staff-core-card.tone-ppt {
@@ -4623,45 +4751,62 @@ body,
 }
 
 @media (max-width: 680px) {
+  .telecaller-incentive-banner {
+    padding: 11px 13px;
+  }
+
+  .telecaller-incentive-banner-title {
+    font-size: 0.88rem;
+  }
+
+  .telecaller-incentive-amount {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+  }
+
+  .telecaller-incentive-cta {
+    font-size: 0.68rem;
+    padding: 3px 8px;
+  }
+
   .telecaller-two-col-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
 
   .telecaller-grid-card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 12px 11px !important;
-  }
-
-  .telecaller-grid-card .staff-core-card-icon {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
-    border-radius: 10px;
+    min-height: 64px;
+    align-items: stretch;
+    padding: 11px 12px !important;
   }
 
   .telecaller-grid-card .staff-core-card-title-row {
-    gap: 5px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
   }
 
   .telecaller-grid-card .staff-core-card-title-row strong {
-    font-size: 0.8rem;
-    line-height: 1.2;
+    font-size: 0.82rem;
+    line-height: 1.25;
   }
 
   .telecaller-grid-card .staff-core-card-badge {
-    font-size: 0.62rem;
-    padding: 2px 7px;
+    font-size: 0.64rem;
+    padding: 2px 8px;
   }
 
-  .telecaller-grid-card .staff-core-card-copy small {
-    font-size: 0.68rem;
-    line-height: 1.32;
+  .telecaller-workspace-rect-tab {
+    padding: 11px 13px;
   }
 
-  .telecaller-grid-card .staff-core-card-arrow {
-    display: none;
+  .telecaller-workspace-rect-title {
+    font-size: 0.86rem;
+  }
+
+  .telecaller-workspace-rect-badge {
+    font-size: 0.65rem;
+    padding: 2px 8px;
   }
 }

@@ -16,7 +16,6 @@ export default function RoleProfileMenu({
   actionLabel,
   actionIcon,
   actionPath,
-  workspacePath,
   joiningLetterPath,
   leavePath,
   supportPath,
@@ -146,18 +145,6 @@ export default function RoleProfileMenu({
             <Icon name="lock" size={17} />
             <span>Update Password</span>
           </button>
-          {workspacePath && (
-            <button
-              type="button"
-              onClick={() => {
-                onOpenChange(false)
-                onNavigate(workspacePath)
-              }}
-            >
-              <Icon name="briefcase" size={17} />
-              <span>Workspace</span>
-            </button>
-          )}
           {joiningLetterPath && (
             <button
               type="button"

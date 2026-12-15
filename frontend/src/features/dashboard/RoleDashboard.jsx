@@ -5,17 +5,7 @@ import Icon from './components/Icon'
 import RoleProfileMenu from './components/RoleProfileMenu'
 import StaffCoreActionsSection from './components/StaffCoreActionsSection'
 import formatDashboardDate from './formatDashboardDate'
-import formatDateTime from '../../utils/formatDateTime'
 import AttendancePanel from '../attendance/AttendancePanel'
-
-const formatTime = (dateTime) => {
-  if (!dateTime) return '—'
-  return formatDateTime(dateTime, 'en-IN', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  }, { fallback: '—', assumedOffset: '+05:30' })
-}
 import SalesTrendPanel from '../sales/SalesTrendPanel'
 import UnlockSalesPage from '../sales/UnlockSalesPage'
 import MyIncentivesPage from '../sales/MyIncentivesPage'
@@ -1247,6 +1237,7 @@ function TelecallerContent({
   emergencyProgressError,
   isLoadingEmergencyProgress,
   onEmergencyOverviewChange,
+  earnedIncentives = '0.00',
   todayAttendance,
   isAttendanceDue = false,
   attendanceActionMode = null,
@@ -1346,9 +1337,6 @@ function TelecallerContent({
 
   const checkedInTimestamp = todayAttendance?.today?.checkedInAt || todayAttendance?.checkInTime || null
   const checkedOutTimestamp = todayAttendance?.today?.checkedOutAt || null
-  const checkInTimeFormatted = checkedInTimestamp
-    ? formatTime(checkedInTimestamp)
-    : null
 
   const isCheckedIn = Boolean(checkedInTimestamp)
   const isCheckedOut = Boolean(checkedOutTimestamp)
@@ -1357,25 +1345,16 @@ function TelecallerContent({
     [
       {
         title: 'Employee KYC',
-        description: 'Submit or update your profile, bank, and identity details.',
         badge: kycStatus === 'verified'
           ? 'Verified'
           : kycStatus && kycStatus !== 'not_submitted'
             ? 'Submitted'
             : 'Update',
-        icon: 'shield',
         tone: 'kyc',
         path: '/telecaller/kyc',
       },
       {
         title: 'Attendance',
-        description: isCheckedOut
-          ? 'Attendance completed for today.'
-          : attendanceActionMode === 'check-out'
-            ? 'Evening check-out is open now. Tap to log out.'
-            : isCheckedIn
-              ? `Checked in today at ${checkInTimeFormatted}`
-              : 'Check in from office location and view attendance history.',
         badge: isCheckedOut
           ? 'Shift Done'
           : attendanceActionMode === 'check-out'
@@ -1383,7 +1362,6 @@ function TelecallerContent({
             : isCheckedIn
               ? 'Checked In'
               : 'Check In',
-        icon: 'calendar',
         tone: 'attendance',
         path: '/telecaller/attendance',
         isBlinking: isAttendanceDue,
@@ -1392,19 +1370,15 @@ function TelecallerContent({
     [
       {
         title: 'PPT Presentations',
-        description: 'View or download the latest company presentation slides.',
         badge: 'Slides',
-        icon: 'presentation',
         tone: 'ppt',
         path: '/telecaller/ppt',
       },
       {
         title: 'Daily Activities',
-        description: 'Upload today’s platform screenshots or Shorts and check verification.',
         badge: dailyActivityCount !== null
           ? `${dailyActivityCount} ${dailyActivityCount === 1 ? 'submission' : 'submissions'}`
           : 'Today task',
-        icon: 'file',
         tone: 'activities',
         path: '/telecaller/daily-activities',
       },
@@ -1412,17 +1386,13 @@ function TelecallerContent({
     [
       {
         title: 'Team Achievers',
-        description: 'Colleagues celebrating approved package sales.',
         badge: `${achieversCount} ${achieversCount === 1 ? 'achiever' : 'achievers'}`,
-        icon: 'trophy',
         tone: 'achievers',
         path: '/telecaller/team-achievers',
       },
       {
         title: 'My Income',
-        description: 'Salary, attendance bonuses, and incentive breakdown.',
         badge: 'Earnings',
-        icon: 'wallet',
         tone: 'income',
         path: '/telecaller/income',
       },
@@ -1446,6 +1416,19 @@ function TelecallerContent({
           </div>
         </header>
 
+        <button
+          type="button"
+          className="telecaller-incentive-banner"
+          onClick={() => onNavigate('/telecaller/incentives')}
+          aria-label="Open My Incentive"
+        >
+          <span className="telecaller-incentive-banner-title">My Incentive</span>
+          <span className="telecaller-incentive-banner-meta">
+            <span className="telecaller-incentive-amount">{formatUsdt(earnedIncentives)}</span>
+            <span className="telecaller-incentive-cta">View</span>
+          </span>
+        </button>
+
         {telecallerActionRows.map((row, rowIndex) => (
           <div className="telecaller-two-col-grid" key={rowIndex}>
             {row.map((item) => (
@@ -1456,23 +1439,24 @@ function TelecallerContent({
                 onClick={() => onNavigate(item.path)}
                 aria-label={`Open ${item.title}`}
               >
-                <span className="staff-core-card-icon">
-                  <Icon name={item.icon} size={21} />
-                </span>
-                <span className="staff-core-card-copy">
-                  <span className="staff-core-card-title-row">
-                    <strong>{item.title}</strong>
-                    {item.badge && <span className="staff-core-card-badge">{item.badge}</span>}
-                  </span>
-                  <small>{item.description}</small>
-                </span>
-                <span className="staff-core-card-arrow">
-                  <Icon name="arrow" size={16} />
+                <span className="staff-core-card-title-row">
+                  <strong>{item.title}</strong>
+                  {item.badge && <span className="staff-core-card-badge">{item.badge}</span>}
                 </span>
               </button>
             ))}
           </div>
         ))}
+
+        <button
+          type="button"
+          className="telecaller-workspace-rect-tab"
+          onClick={() => onNavigate('/telecaller/workspace')}
+          aria-label="Open Workspace"
+        >
+          <span className="telecaller-workspace-rect-title">Workspace</span>
+          <span className="telecaller-workspace-rect-badge">Documents &amp; Policies</span>
+        </button>
       </section>
 
       {/* Live Location, Distance & Direction Tracker */}
@@ -1991,7 +1975,6 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               actionLabel="My profile"
               actionIcon="user"
               actionPath={isTeamLeader ? '/team-leader/profile' : '/telecaller/profile'}
-              workspacePath={isTeamLeader ? null : '/telecaller/workspace'}
               leavePath={isTeamLeader ? '/team-leader/leave' : '/telecaller/leave'}
               isOpen={showProfileMenu}
               onOpenChange={setShowProfileMenu}
@@ -2083,6 +2066,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               emergencyProgressError={emergencyProgressError}
               isLoadingEmergencyProgress={isLoadingEmergencyProgress}
               onEmergencyOverviewChange={handleEmergencyOverviewChange}
+              earnedIncentives={earnedIncentives}
               todayAttendance={telecallerAttendance}
               isAttendanceDue={telecallerFloatingAction?.kind === 'attendance'}
               attendanceActionMode={telecallerFloatingAction?.mode || null}

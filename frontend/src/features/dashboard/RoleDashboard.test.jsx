@@ -95,11 +95,12 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).toContain('Daily Activities')
     expect(container.textContent).toContain('Team Achievers')
     expect(container.textContent).toContain('My Income')
-    expect(container.textContent).toContain('Customer Leads')
+    expect(container.textContent).not.toContain('Customer Leads')
     expect(container.textContent).not.toContain("Today's Calling Operations Tracker")
     expect(container.textContent).not.toContain('Duty & Attendance')
     expect(container.textContent).not.toContain('My Sales Trend')
     expect(container.textContent).toContain('Live Location & Route Tracker')
+    expect(container.textContent).not.toContain('Real-time map position, movement direction, and total kilometers covered today')
     expect(container.textContent).toContain('0.00 km')
 
     const sidebarText = container.querySelector('#telecaller-sidebar')?.textContent || ''

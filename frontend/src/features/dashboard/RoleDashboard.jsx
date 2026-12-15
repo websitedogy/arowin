@@ -232,208 +232,6 @@ const telecallerActivityCards = [
   { label: 'State', detail: 'View assigned states, districts, and lead entries', icon: 'mapPin', path: '/team-leader/state', tone: 'cyan' },
 ]
 
-function QuickLeadModal({ isOpen, onClose, onLeadCreated }) {
-  const [form, setForm] = useState({
-    customerName: '',
-    mobileNumber: '',
-    stateCode: '',
-    district: '',
-    email: '',
-    address: '',
-    dateOfBirth: '',
-    gender: '',
-    note: '',
-  })
-  const [states, setStates] = useState([])
-  const [territoryError, setTerritoryError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!isOpen) return undefined
-    let active = true
-    apiRequest('/territories')
-      .then((result) => {
-        if (active) {
-          setStates(result.states)
-          setTerritoryError('')
-        }
-      })
-      .catch((requestError) => {
-        if (active) setTerritoryError(requestError.message)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [isOpen])
-
-  const selectedState = states.find((state) => state.code === form.stateCode)
-
-  if (!isOpen) return null
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setError('')
-    try {
-      const response = await apiRequest('/leads', {
-        method: 'POST',
-        body: form,
-      })
-      onLeadCreated?.(response.lead)
-      setForm({
-        customerName: '',
-        mobileNumber: '',
-        stateCode: '',
-        district: '',
-        email: '',
-        address: '',
-        dateOfBirth: '',
-        gender: '',
-        note: '',
-      })
-      onClose()
-    } catch (err) {
-      setError(err.message || 'Could not save lead.')
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
-  return (
-    <div className="quick-lead-modal-backdrop" role="presentation" onMouseDown={(e) => {
-      if (e.target === e.currentTarget && !isSubmitting) onClose()
-    }}>
-      <div className="quick-lead-modal-card" role="dialog" aria-modal="true" aria-labelledby="quick-lead-title">
-        <div className="quick-lead-modal-header">
-          <div>
-            <span className="mini-label">Direct Customer Capture</span>
-            <h2 id="quick-lead-title">Add New Customer Lead</h2>
-            <p>Save customer details to your active telecalling pipeline.</p>
-          </div>
-          <button type="button" className="modal-close-icon-btn" onClick={onClose} disabled={isSubmitting} aria-label="Close modal">
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-
-        {error && <p className="dashboard-data-error" role="alert">{error}</p>}
-
-        <form className="leads-entry-form" onSubmit={handleSubmit}>
-          <label>
-            <span>Customer Name</span>
-            <input
-              type="text"
-              placeholder="e.g. Ramesh Kumar"
-              value={form.customerName}
-              onChange={(e) => setForm({ ...form, customerName: e.target.value })}
-              maxLength={120}
-              autoComplete="name"
-              required
-            />
-          </label>
-          <label>
-            <span>Mobile Phone</span>
-            <input
-              type="tel"
-              placeholder="+91 98765 43210"
-              value={form.mobileNumber}
-              onChange={(e) => setForm({ ...form, mobileNumber: e.target.value })}
-              maxLength={25}
-              autoComplete="tel"
-              required
-            />
-          </label>
-          <label>
-            <span>State / Union Territory</span>
-            <select
-              value={form.stateCode}
-              onChange={(e) => setForm({ ...form, stateCode: e.target.value, district: '' })}
-              required
-            >
-              <option value="">Select a state</option>
-              {states.map((state) => <option key={state.code} value={state.code}>{state.name}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>District</span>
-            <select
-              value={form.district}
-              onChange={(e) => setForm({ ...form, district: e.target.value })}
-              disabled={!selectedState}
-              required
-            >
-              <option value="">Select a district</option>
-              {(selectedState?.districts || []).map((district) => <option key={district} value={district}>{district}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>Email</span>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              maxLength={180}
-              autoComplete="email"
-              required
-            />
-          </label>
-          <label>
-            <span>Address</span>
-            <textarea
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-              maxLength={500}
-              rows={3}
-              autoComplete="street-address"
-              required
-            />
-          </label>
-          <label>
-            <span>Date of Birth</span>
-            <input
-              type="date"
-              value={form.dateOfBirth}
-              onChange={(e) => setForm({ ...form, dateOfBirth: e.target.value })}
-              required
-            />
-          </label>
-          <label>
-            <span>Gender</span>
-            <select value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} required>
-              <option value="">Select gender</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-            </select>
-          </label>
-          <label>
-            <span>Customer Notes <small>(Optional)</small></span>
-            <textarea
-              placeholder="Customer requirements, preferred call time, interested package..."
-              value={form.note}
-              onChange={(e) => setForm({ ...form, note: e.target.value })}
-              maxLength={500}
-              rows={3}
-            />
-          </label>
-          <p className="territory-attribution">
-            District data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
-          </p>
-          {territoryError && <p className="dashboard-data-error" role="alert">{territoryError}</p>}
-          <div className="leads-form-actions" style={{ marginTop: '14px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-            <button type="button" className="leads-cancel-button" onClick={onClose} disabled={isSubmitting}>
-              Cancel
-            </button>
-            <button type="submit" className="leads-add-button" disabled={isSubmitting || !states.length} style={{ background: 'linear-gradient(135deg, #0284c7, #2563eb)' }}>
-              {isSubmitting ? 'Saving Lead…' : 'Save Lead Entry'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
-
 function RoleActivitySection({ title, eyebrow, icon, items, values = {}, counts = {}, className = '' }) {
   return (
     <section className={`role-activity-section ${className}`}>
@@ -1453,27 +1251,12 @@ function TelecallerContent({
   isAttendanceDue = false,
   attendanceActionMode = null,
 }) {
-  const [leads, setLeads] = useState([])
-  const [isLoadingLeads, setIsLoadingLeads] = useState(true)
   const [kycStatus, setKycStatus] = useState('')
   const [dailyActivityCount, setDailyActivityCount] = useState(null)
   const [achieversCount, setAchieversCount] = useState(0)
-  const [isQuickLeadOpen, setIsQuickLeadOpen] = useState(false)
-  const [leadNotice, setLeadNotice] = useState('')
-
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10))
 
   useEffect(() => {
     let active = true
-    apiRequest('/leads')
-      .then((res) => {
-        if (active) setLeads(res.leads || [])
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (active) setIsLoadingLeads(false)
-      })
-
     apiRequest('/sales/team-achievements')
       .then((res) => {
         if (active) setAchieversCount(res.result?.achievements?.length || 0)
@@ -1496,12 +1279,6 @@ function TelecallerContent({
       active = false
     }
   }, [])
-
-  const handleLeadCreated = (newLead) => {
-    setLeads((prev) => [newLead, ...prev])
-    setLeadNotice(`Lead for "${newLead.customerName}" captured successfully!`)
-    setTimeout(() => setLeadNotice(''), 4500)
-  }
 
   if (currentPath === '/telecaller/sales') {
     return unlockSalesUnlocked
@@ -1566,8 +1343,6 @@ function TelecallerContent({
   if (currentPath === '/telecaller/ppt') {
     return <PptPage user={user} />
   }
-
-  const todayLeadsCount = leads.filter((l) => l.createdAt?.slice(0, 10) === todayStr).length
 
   const checkedInTimestamp = todayAttendance?.today?.checkedInAt || todayAttendance?.checkInTime || null
   const checkedOutTimestamp = todayAttendance?.today?.checkedOutAt || null
@@ -1660,13 +1435,6 @@ function TelecallerContent({
         <h1>Welcome, {user.name}</h1>
       </header>
 
-      {leadNotice && (
-        <div className="leads-entry-notice" role="status" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Icon name="check" size={18} />
-          <strong>{leadNotice}</strong>
-        </div>
-      )}
-
       <section className="staff-core-section telecaller-workspace-hub" aria-label="My Workspace">
         <header className="staff-core-heading telecaller-workspace-header">
           <div>
@@ -1705,56 +1473,10 @@ function TelecallerContent({
             ))}
           </div>
         ))}
-
-        <article className="telecaller-spotlight-card tone-leads">
-          <div className="telecaller-spotlight-top">
-            <span className="telecaller-spotlight-icon">
-              <Icon name="userPlus" size={21} />
-            </span>
-            <div className="telecaller-spotlight-title">
-              <div className="telecaller-spotlight-title-row">
-                <h3>Customer Leads</h3>
-                <span className="telecaller-spotlight-badge">
-                  {todayLeadsCount} added today
-                </span>
-              </div>
-              <p>Capture inquiries and manage your calling pipeline</p>
-            </div>
-          </div>
-          <div className="telecaller-spotlight-bottom">
-            <div className="telecaller-spotlight-stat">
-              <strong>{isLoadingLeads ? '…' : leads.length}</strong>
-              <span>Total Leads</span>
-            </div>
-            <div className="telecaller-spotlight-actions">
-              <button
-                type="button"
-                className="telecaller-spotlight-primary"
-                onClick={() => setIsQuickLeadOpen(true)}
-              >
-                <Icon name="plus" size={14} /> Add Lead
-              </button>
-              <button
-                type="button"
-                className="telecaller-spotlight-secondary"
-                onClick={() => onNavigate('/telecaller/leads')}
-              >
-                View All <Icon name="arrow" size={14} />
-              </button>
-            </div>
-          </div>
-        </article>
       </section>
 
       {/* Live Location, Distance & Direction Tracker */}
       <TelecallerLiveMapPanel userId={user.id} />
-
-      {/* Quick Lead Modal */}
-      <QuickLeadModal
-        isOpen={isQuickLeadOpen}
-        onClose={() => setIsQuickLeadOpen(false)}
-        onLeadCreated={handleLeadCreated}
-      />
     </div>
   )
 }

@@ -232,7 +232,6 @@ export default function TelecallerLiveMapPanel({ userId }) {
                 {isTracking ? (hasLiveFix ? 'Live Tracking' : 'Acquiring GPS') : 'Paused'}
               </span>
             </div>
-            <p>Real-time map position, movement direction, and total kilometers covered today</p>
           </div>
         </div>
 

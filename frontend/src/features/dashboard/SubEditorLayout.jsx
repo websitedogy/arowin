@@ -30,6 +30,7 @@ const navigationGroups = [
       { label: 'Total Sales', icon: 'chart', path: '/sales/total' },
       { label: 'Unlock Sales Review', icon: 'file', path: '/sales/unlocks/review' },
       { label: 'Emergency Sales', icon: 'zap', path: '/sales/emergency' },
+      { label: 'Emergency Target Assign', icon: 'target', path: '/sales/emergency/assign' },
       { label: "This Week's Sales", icon: 'chart', path: '/sales/weekly' },
       { label: "Last Month's Sales", icon: 'chart', path: '/sales/monthly' },
       { label: 'Target Setup', icon: 'settings', path: '/targets' },
@@ -53,7 +54,7 @@ const navigationGroups = [
 function isNavigationActive(path, currentPath) {
   if (path === '/') return currentPath === '/'
   if (path === '/employees/all' || path === '/staff') return currentPath === path
-  if (path === '/sales/emergency') return currentPath === path || currentPath === '/sales/emergency/assign'
+  if (path === '/sales/emergency') return currentPath === path
   if (path === '/reports') return currentPath === '/reports'
   if (path === '/settings') return currentPath === '/settings'
   return currentPath === path

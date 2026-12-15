@@ -17,6 +17,12 @@ const setupOptions = [
     icon: 'chart',
     path: '/targets/sales',
   },
+  {
+    title: 'Emergency Target Assign',
+    description: 'Assign emergency sales targets ($) with expiry dates to Team Leaders and Telecallers.',
+    icon: 'zap',
+    path: '/sales/emergency/assign',
+  },
 ]
 
 function currentMonthValue() {

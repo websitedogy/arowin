@@ -2270,7 +2270,6 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               actionIcon="user"
               actionPath={isTeamLeader ? '/team-leader/profile' : '/telecaller/profile'}
               workspacePath={isTeamLeader ? null : '/telecaller/workspace'}
-              joiningLetterPath={isTeamLeader ? null : '/telecaller/joining-letter'}
               leavePath={isTeamLeader ? '/team-leader/leave' : '/telecaller/leave'}
               isOpen={showProfileMenu}
               onOpenChange={setShowProfileMenu}

@@ -61,8 +61,10 @@ export default function TelecallerLiveMapPanel({ userId }) {
       : 'Live GPS tracking is not supported in this browser.'
   ))
   const [zoom, setZoom] = useState(16)
+  const [copiedCoords, setCopiedCoords] = useState(false)
   const [viewportSize, setViewportSize] = useState({ width: 720, height: 340 })
   const stageRef = useRef(null)
+  const copyTimerRef = useRef(null)
 
   useEffect(() => {
     const node = stageRef.current
@@ -217,6 +219,27 @@ export default function TelecallerLiveMapPanel({ userId }) {
     setTrackingSession((value) => value + 1)
   }
 
+  const handleFocusMap = () => {
+    setZoom(16)
+    stageRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' })
+  }
+
+  const handleCopyCoords = () => {
+    if (!currentPosition || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      return
+    }
+    const text = `${Number(currentPosition.latitude).toFixed(5)}, ${Number(currentPosition.longitude).toFixed(5)}`
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedCoords(true)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopiedCoords(false), 1500)
+    }).catch(() => {})
+  }
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+  }, [])
+
   return (
     <article className="telecaller-live-map-panel" aria-label="Live location and distance tracker">
       <header className="live-map-header">
@@ -270,15 +293,30 @@ export default function TelecallerLiveMapPanel({ userId }) {
         </div>
       )}
 
-      <div className="live-map-telemetry-grid">
-        <div className="live-telemetry-card tone-distance">
-          <span>Distance Traveled</span>
+      <div className="live-map-telemetry-grid" role="group" aria-label="Live telemetry summary">
+        <button
+          type="button"
+          className="live-telemetry-btn tone-distance"
+          onClick={handleFocusMap}
+          title={`${Math.round(trip.totalMeters)} m · ${trip.points.length} track points`}
+        >
+          <span className="live-telemetry-btn-top">
+            <span className="live-telemetry-label">Distance</span>
+            <small>{trip.points.length} pts</small>
+          </span>
           <strong>{formatDistanceKm(trip.totalMeters)}</strong>
-          <small>{Math.round(trip.totalMeters)} m · {trip.points.length} track points</small>
-        </div>
+        </button>
 
-        <div className="live-telemetry-card tone-direction">
-          <span>Moving Direction</span>
+        <button
+          type="button"
+          className="live-telemetry-btn tone-direction"
+          onClick={handleFocusMap}
+          title={`Moving direction: ${direction.label}`}
+        >
+          <span className="live-telemetry-btn-top">
+            <span className="live-telemetry-label">Direction</span>
+            <small>{direction.label}</small>
+          </span>
           <strong className="live-direction-value">
             <span
               className="live-direction-compass-arrow"
@@ -291,28 +329,47 @@ export default function TelecallerLiveMapPanel({ userId }) {
               {headingDegrees !== null ? `${direction.code} · ${Math.round(headingDegrees)}°` : 'Waiting'}
             </span>
           </strong>
-          <small>{direction.label}</small>
-        </div>
+        </button>
 
-        <div className="live-telemetry-card tone-speed">
-          <span>Movement &amp; Speed</span>
+        <button
+          type="button"
+          className="live-telemetry-btn tone-speed"
+          onClick={handleFocusMap}
+          title={isMoving ? 'Active movement detected' : hasLiveFix ? 'Stationary / slow walk' : 'Waiting for GPS fix'}
+        >
+          <span className="live-telemetry-btn-top">
+            <span className="live-telemetry-label">Speed</span>
+            <small>{isMoving ? 'Moving' : hasLiveFix ? 'Idle' : 'Waiting'}</small>
+          </span>
           <strong>{speedKmh !== null && speedKmh !== undefined ? `${speedKmh.toFixed(1)} km/h` : isMoving ? 'Moving' : 'Ready'}</strong>
-          <small>{isMoving ? 'Active movement detected' : hasLiveFix ? 'Stationary / slow walk' : 'Waiting for GPS fix'}</small>
-        </div>
+        </button>
 
-        <div className="live-telemetry-card tone-coords">
-          <span>Live Coordinates</span>
-          <strong>
+        <button
+          type="button"
+          className="live-telemetry-btn tone-coords"
+          onClick={handleCopyCoords}
+          title={
+            trip.lastFix?.accuracy !== null && trip.lastFix?.accuracy !== undefined
+              ? `GPS accuracy ±${Math.round(trip.lastFix.accuracy)} m — tap to copy`
+              : 'Enable precise GPS for best trail'
+          }
+        >
+          <span className="live-telemetry-btn-top">
+            <span className="live-telemetry-label">Coords</span>
+            <small>
+              {copiedCoords
+                ? 'Copied'
+                : trip.lastFix?.accuracy !== null && trip.lastFix?.accuracy !== undefined
+                  ? `±${Math.round(trip.lastFix.accuracy)} m`
+                  : 'GPS'}
+            </small>
+          </span>
+          <strong className="live-coords-value">
             {currentPosition
               ? `${Number(currentPosition.latitude).toFixed(5)}, ${Number(currentPosition.longitude).toFixed(5)}`
               : 'Locating…'}
           </strong>
-          <small>
-            {trip.lastFix?.accuracy !== null && trip.lastFix?.accuracy !== undefined
-              ? `GPS accuracy ±${Math.round(trip.lastFix.accuracy)} m`
-              : 'Enable precise GPS for best trail'}
-          </small>
-        </div>
+        </button>
       </div>
 
       <div className="live-map-stage" ref={stageRef}>

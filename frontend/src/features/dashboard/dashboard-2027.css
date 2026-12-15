@@ -4037,6 +4037,21 @@ body,
    TELECALLER LIVE LOCATION, MAP & KILOMETER TRACKER
    ========================================================================== */
 
+.telecaller-workspace-shell .telecaller-home-content {
+  --telecaller-page-gutter: clamp(18px, 2.4vw, 34px);
+  padding-left: var(--telecaller-page-gutter);
+  padding-right: var(--telecaller-page-gutter);
+  overflow-x: clip;
+}
+
+@media (max-width: 1024px) {
+  .telecaller-workspace-shell .telecaller-home-content {
+    --telecaller-page-gutter: 14px;
+    padding-left: var(--telecaller-page-gutter);
+    padding-right: var(--telecaller-page-gutter);
+  }
+}
+
 .telecaller-live-map-panel {
   display: grid;
   gap: 14px;
@@ -4192,7 +4207,7 @@ body,
 
 .live-map-telemetry-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -4293,17 +4308,55 @@ body,
   transition: transform 0.25s ease;
 }
 
+.live-telemetry-btn.is-coords-row {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 8px 12px;
+  gap: 10px;
+}
+
+.live-coords-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .live-coords-value {
+  color: #0f172a;
   font-size: 0.78rem !important;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-coords-accuracy {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .live-map-stage {
   position: relative;
-  width: 100%;
-  height: 350px;
+  width: auto;
+  margin-left: calc(-1 * var(--telecaller-page-gutter, 14px));
+  margin-right: calc(-1 * var(--telecaller-page-gutter, 14px));
+  height: 360px;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid #cbd5e1;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
   background:
     linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
     linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
@@ -4323,6 +4376,8 @@ body,
   left: 0;
   width: 256px;
   height: 256px;
+  max-width: none;
+  max-height: none;
   user-select: none;
 }
 

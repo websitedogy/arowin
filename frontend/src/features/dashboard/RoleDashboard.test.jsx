@@ -120,7 +120,9 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).toContain('Live Location & Route Tracker')
     expect(container.textContent).not.toContain('Real-time map position, movement direction, and total kilometers covered today')
     expect(container.textContent).toContain('0.00 km')
-    expect(container.querySelectorAll('.live-telemetry-btn')).toHaveLength(4)
+    expect(container.querySelectorAll('.live-telemetry-btn')).toHaveLength(3)
+    expect(container.querySelector('.live-telemetry-btn.is-coords-row')?.textContent).toContain('Coordinates')
+    expect(container.textContent).not.toContain('Speed')
     expect(container.textContent).not.toContain('Pause')
     expect(container.textContent).not.toContain('Reset KM')
 

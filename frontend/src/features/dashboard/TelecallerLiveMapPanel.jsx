@@ -161,8 +161,6 @@ export default function TelecallerLiveMapPanel({ userId }) {
   const hasLiveFix = Boolean(currentPosition)
   const headingDegrees = trip.heading
   const direction = compassDirection(headingDegrees)
-  const speedKmh = trip.lastFix?.speedKmh
-  const isMoving = speedKmh !== null && speedKmh !== undefined ? speedKmh >= 1.2 : false
 
   const { tiles, projectPoint } = useMemo(
     () => buildOsmTileViewport(
@@ -297,20 +295,7 @@ export default function TelecallerLiveMapPanel({ userId }) {
 
         <button
           type="button"
-          className="live-telemetry-btn tone-speed"
-          onClick={handleFocusMap}
-          title={isMoving ? 'Active movement detected' : hasLiveFix ? 'Stationary / slow walk' : 'Waiting for GPS fix'}
-        >
-          <span className="live-telemetry-btn-top">
-            <span className="live-telemetry-label">Speed</span>
-            <small>{isMoving ? 'Moving' : hasLiveFix ? 'Idle' : 'Waiting'}</small>
-          </span>
-          <strong>{speedKmh !== null && speedKmh !== undefined ? `${speedKmh.toFixed(1)} km/h` : isMoving ? 'Moving' : 'Ready'}</strong>
-        </button>
-
-        <button
-          type="button"
-          className="live-telemetry-btn tone-coords"
+          className="live-telemetry-btn tone-coords is-coords-row"
           onClick={handleCopyCoords}
           title={
             trip.lastFix?.accuracy !== null && trip.lastFix?.accuracy !== undefined
@@ -318,9 +303,14 @@ export default function TelecallerLiveMapPanel({ userId }) {
               : 'Enable precise GPS for best trail'
           }
         >
-          <span className="live-telemetry-btn-top">
-            <span className="live-telemetry-label">Coords</span>
-            <small>
+          <span className="live-telemetry-label">Coordinates</span>
+          <span className="live-coords-meta">
+            <strong className="live-coords-value">
+              {currentPosition
+                ? `${Number(currentPosition.latitude).toFixed(5)}, ${Number(currentPosition.longitude).toFixed(5)}`
+                : 'Locating…'}
+            </strong>
+            <small className="live-coords-accuracy">
               {copiedCoords
                 ? 'Copied'
                 : trip.lastFix?.accuracy !== null && trip.lastFix?.accuracy !== undefined
@@ -328,11 +318,6 @@ export default function TelecallerLiveMapPanel({ userId }) {
                   : 'GPS'}
             </small>
           </span>
-          <strong className="live-coords-value">
-            {currentPosition
-              ? `${Number(currentPosition.latitude).toFixed(5)}, ${Number(currentPosition.longitude).toFixed(5)}`
-              : 'Locating…'}
-          </strong>
         </button>
       </div>
 

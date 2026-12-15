@@ -4872,15 +4872,18 @@ body,
   --ppt-tint: #eef5ff;
   --ppt-border: #bfdbfe;
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 14px;
+  min-height: 42px;
+  padding: 8px 12px;
   border: 1px solid var(--ppt-border);
   border-left: 3.5px solid var(--ppt-accent);
-  border-radius: 12px;
+  border-radius: 10px;
   background: linear-gradient(135deg, #ffffff 0%, var(--ppt-tint) 100%);
-  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
 }
 
 .telecaller-ppt-stat-tab.tone-dues {
@@ -4890,25 +4893,20 @@ body,
 }
 
 .telecaller-ppt-stat-label {
-  color: #475569;
-  font-size: 0.74rem;
+  color: #334155;
+  font-size: 0.72rem;
   font-weight: 780;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .telecaller-ppt-stat-value {
   color: #0f172a;
-  font-size: 1.35rem;
+  font-size: 1.05rem;
   font-weight: 860;
-  line-height: 1.15;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-}
-
-.telecaller-ppt-stat-meta {
-  color: #64748b;
-  font-size: 0.7rem;
-  font-weight: 650;
 }
 
 .telecaller-ppt-table {
@@ -5004,49 +5002,6 @@ body,
 .telecaller-ppt-add-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
-}
-
-.telecaller-ppt-add-row-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  width: 100%;
-}
-
-.telecaller-ppt-add-row-form input[type="date"] {
-  min-height: 36px;
-  padding: 5px 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #0f172a;
-  font: inherit;
-  font-size: 0.82rem;
-}
-
-.telecaller-ppt-add-confirm-btn,
-.telecaller-ppt-add-cancel-btn {
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 9px;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 760;
-  cursor: pointer;
-}
-
-.telecaller-ppt-add-confirm-btn {
-  border: 1px solid rgba(37, 99, 235, 0.25);
-  background: #1d4ed8;
-  color: #ffffff;
-}
-
-.telecaller-ppt-add-cancel-btn {
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #475569;
 }
 
 .telecaller-ppt-modal-backdrop {

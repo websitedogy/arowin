@@ -52,6 +52,8 @@ describe('TelecallerPptTracker', () => {
     const rows = container.querySelectorAll('.telecaller-ppt-table tbody tr')
     expect(rows).toHaveLength(4)
     expect(container.querySelectorAll('.telecaller-ppt-unlock-btn')).toHaveLength(4)
+    const dates = Array.from(rows).map((row) => row.querySelector('.telecaller-ppt-date-cell strong')?.textContent)
+    expect(new Set(dates).size).toBe(1)
   })
 
   it('opens the unlock popup, captures GPS location, enforces 5 images max, and persists submission', async () => {
@@ -121,7 +123,7 @@ describe('TelecallerPptTracker', () => {
     expect(container.querySelector('.telecaller-ppt-stat-tab.tone-dues')?.textContent).toContain('3')
   })
 
-  it('adds a new Date and Unlock row when clicking the plus button below the table', async () => {
+  it('automatically adds a new Date and Unlock row immediately when clicking the plus button', async () => {
     root = createRoot(container)
     await act(async () => {
       root.render(<TelecallerPptTracker user={{ id: 7, role: 'telecaller' }} />)
@@ -133,13 +135,7 @@ describe('TelecallerPptTracker', () => {
       addBtn.click()
     })
 
-    const dateInput = container.querySelector('.telecaller-ppt-add-row-form input[type="date"]')
-    expect(dateInput).not.toBeNull()
-    const addForm = container.querySelector('.telecaller-ppt-add-row-form')
-    await act(async () => {
-      addForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
-    })
-
+    expect(container.querySelector('input[type="date"]')).toBeNull()
     expect(container.querySelectorAll('.telecaller-ppt-table tbody tr')).toHaveLength(5)
     expect(container.querySelector('.telecaller-ppt-stat-tab.tone-dues')?.textContent).toContain('5')
   })

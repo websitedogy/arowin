@@ -6,7 +6,7 @@ const MAX_IMAGES = 5
 const DEFAULT_DAY_COUNT = 4
 
 function getStorageKey(userId) {
-  return `arowin_telecaller_ppt_tracker_v1_${userId || 'guest'}`
+  return `arowin_telecaller_ppt_tracker_v2_${userId || 'guest'}`
 }
 
 function getTodayIsoDate() {
@@ -18,12 +18,6 @@ function getTodayIsoDate() {
   }).formatToParts(new Date())
   const map = Object.fromEntries(parts.map((part) => [part.type, part.value]))
   return `${map.year}-${map.month}-${map.day}`
-}
-
-function addDaysIso(isoDate, offsetDays) {
-  const [year, month, day] = String(isoDate).split('-').map(Number)
-  const utc = Date.UTC(year, (month || 1) - 1, (day || 1) + offsetDays)
-  return new Date(utc).toISOString().slice(0, 10)
 }
 
 function formatDisplayDate(isoDate) {
@@ -38,26 +32,30 @@ function formatDisplayDate(isoDate) {
   }).format(parsed)
 }
 
-function createDefaultEntries() {
-  const today = getTodayIsoDate()
+function createDailyDefaultEntries(isoDate) {
   return Array.from({ length: DEFAULT_DAY_COUNT }, (_, index) => ({
-    id: `ppt-default-${index + 1}`,
-    date: addDaysIso(today, index),
+    id: `ppt-${isoDate}-${index + 1}`,
+    date: isoDate,
     submission: null,
   }))
 }
 
 function loadSavedEntries(storageKey) {
+  const today = getTodayIsoDate()
   try {
     const raw = window.localStorage.getItem(storageKey)
-    if (!raw) return createDefaultEntries()
+    if (!raw) return createDailyDefaultEntries(today)
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed) || parsed.length === 0) {
-      return createDefaultEntries()
+      return createDailyDefaultEntries(today)
+    }
+    const hasTodayRows = parsed.some((entry) => entry?.date === today)
+    if (!hasTodayRows) {
+      return [...createDailyDefaultEntries(today), ...parsed.filter((entry) => Boolean(entry?.submission))]
     }
     return parsed
   } catch {
-    return createDefaultEntries()
+    return createDailyDefaultEntries(today)
   }
 }
 
@@ -159,8 +157,6 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
   const [formError, setFormError] = useState('')
   const [isLocating, setIsLocating] = useState(false)
   const [locationHint, setLocationHint] = useState('')
-  const [isAddingRow, setIsAddingRow] = useState(false)
-  const [newRowDate, setNewRowDate] = useState('')
   const imageInputRef = useRef(null)
 
   const activeEntry = useMemo(
@@ -310,24 +306,16 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
     closeUnlockModal()
   }
 
-  const handleOpenAddRow = () => {
-    const lastDate = entries[entries.length - 1]?.date || getTodayIsoDate()
-    setNewRowDate(addDaysIso(lastDate, 1))
-    setIsAddingRow(true)
-  }
-
-  const handleConfirmAddRow = (event) => {
-    event.preventDefault()
-    const chosenDate = newRowDate || getTodayIsoDate()
+  const handleAddTodayRow = () => {
+    const today = getTodayIsoDate()
     const nextEntry = {
-      id: `ppt-${chosenDate}-${Date.now()}`,
-      date: chosenDate,
+      id: `ppt-${today}-${Date.now()}-${entries.length + 1}`,
+      date: today,
       submission: null,
     }
     const nextEntries = [...entries, nextEntry]
     setEntries(nextEntries)
     saveEntries(storageKey, nextEntries)
-    setIsAddingRow(false)
   }
 
   return (
@@ -352,12 +340,10 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
         <div className="telecaller-ppt-stat-tab tone-total">
           <span className="telecaller-ppt-stat-label">Total PPTs</span>
           <strong className="telecaller-ppt-stat-value">{submittedCount}</strong>
-          <small className="telecaller-ppt-stat-meta">{entries.length} days scheduled</small>
         </div>
         <div className="telecaller-ppt-stat-tab tone-dues">
           <span className="telecaller-ppt-stat-label">Dues</span>
           <strong className="telecaller-ppt-stat-value">{dueCount}</strong>
-          <small className="telecaller-ppt-stat-meta">{dueCount === 0 ? 'All unlocked' : 'Pending unlock'}</small>
         </div>
       </div>
 
@@ -400,35 +386,15 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
       </table>
 
       <div className="telecaller-ppt-table-footer">
-        {isAddingRow ? (
-          <form className="telecaller-ppt-add-row-form" onSubmit={handleConfirmAddRow}>
-            <input
-              type="date"
-              value={newRowDate}
-              onChange={(event) => setNewRowDate(event.target.value)}
-              aria-label="New PPT date"
-              required
-            />
-            <button type="submit" className="telecaller-ppt-add-confirm-btn">Add</button>
-            <button
-              type="button"
-              className="telecaller-ppt-add-cancel-btn"
-              onClick={() => setIsAddingRow(false)}
-            >
-              Cancel
-            </button>
-          </form>
-        ) : (
-          <button
-            type="button"
-            className="telecaller-ppt-add-btn"
-            onClick={handleOpenAddRow}
-            aria-label="Add date and unlock row"
-            title="Add Date & Unlock"
-          >
-            <Icon name="plus" size={20} />
-          </button>
-        )}
+        <button
+          type="button"
+          className="telecaller-ppt-add-btn"
+          onClick={handleAddTodayRow}
+          aria-label="Add unlock row"
+          title="Add another Unlock row"
+        >
+          <Icon name="plus" size={20} />
+        </button>
       </div>
 
       {activeEntry && createPortal(

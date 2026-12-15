@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../../api'
 import formatDateTime from '../../utils/formatDateTime'
 import Icon from '../dashboard/components/Icon'
+import TelecallerPptTracker from './TelecallerPptTracker'
 
 const MAX_PPT_BYTES = 26_214_400
 const ALLOWED_EXTENSIONS = ['pdf', 'ppt', 'pptx']
@@ -28,6 +29,7 @@ function getFileExtension(name = '') {
 
 export default function PptPage({ user }) {
   const isSubEditor = user?.role === 'sub_editor'
+  const isTelecaller = user?.role === 'telecaller'
   const [ppt, setPpt] = useState(null)
   const [history, setHistory] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -39,6 +41,7 @@ export default function PptPage({ user }) {
   const [previewUrl, setPreviewUrl] = useState('')
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const [previewError, setPreviewError] = useState('')
+  const [showCompanySlides, setShowCompanySlides] = useState(false)
   const fileInputRef = useRef(null)
   const stageRef = useRef(null)
   const previewRequestId = useRef(0)
@@ -188,6 +191,55 @@ export default function PptPage({ user }) {
     : user?.role === 'team_leader'
       ? 'Team Leader Workspace'
       : 'Telecaller Workspace'
+
+  if (isTelecaller) {
+    return (
+      <section className="ppt-workspace-page telecaller-ppt-page">
+        <TelecallerPptTracker
+          key={user?.id || 'guest'}
+          user={user}
+          companyPpt={ppt}
+          showSlides={showCompanySlides}
+          onToggleSlides={() => setShowCompanySlides((value) => !value)}
+        />
+        {showCompanySlides && ppt && (
+          <article className="dashboard-panel ppt-viewer-panel">
+            <div className="ppt-file-meta">
+              <div className="ppt-file-title">
+                <span className="ppt-file-badge">{(ppt.extension || 'pdf').toUpperCase()}</span>
+                <div>
+                  <strong>{ppt.originalName}</strong>
+                  <small>
+                    {formatFileSize(ppt.size)} · Updated {formatUploadedAt(ppt.uploadedAt)}
+                  </small>
+                </div>
+              </div>
+              <div className="ppt-workspace-actions">
+                <button
+                  type="button"
+                  className="budget-primary-button"
+                  onClick={handleDownload}
+                  disabled={isDownloading}
+                >
+                  {isDownloading ? 'Preparing…' : 'Download PPT'}
+                </button>
+              </div>
+            </div>
+
+            {ppt.canPreviewInline && previewUrl ? (
+              <div className="ppt-preview-stage" ref={stageRef}>
+                <iframe
+                  className="ppt-preview-frame"
+                  src={`${previewUrl}#toolbar=0&navpanes=0&scrollbar=1`}
+                  title={ppt.originalName || 'Presentation preview'}
+                />
+              </div>
+            ) : null}
+          </article>
+        )}
+      </section>
+    )
+  }
 
   return (
     <section className="ppt-workspace-page">

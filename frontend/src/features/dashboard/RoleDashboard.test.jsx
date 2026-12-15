@@ -86,6 +86,7 @@ describe('RoleDashboard (telecaller)', () => {
     })
 
     expect(container.textContent).toContain('Welcome, Ramesh')
+    expect(container.querySelector('.telecaller-home-content.is-telecaller-home')).not.toBeNull()
     expect(container.textContent).toContain('My Employee ID:')
     expect(container.textContent).toContain('609108')
     expect(container.textContent).toContain('My Incentive')

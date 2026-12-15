@@ -1,21 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../../api'
 import formatDateTime from '../../utils/formatDateTime'
-import { formatCurrency, formatUsdt } from '../../utils/formatters'
-import { getExactPackageIdCount } from './packageTargetMath'
+import { formatUsdt } from '../../utils/formatters'
+import Icon from '../dashboard/components/Icon'
 import VerifiedSaleSubmissionModal from './VerifiedSaleSubmissionModal'
 
-const INR_PER_USDT = 100
+const STATUS_TABS = [
+  { key: 'pending', label: 'Pending' },
+  { key: 'approved', label: 'Approved' },
+  { key: 'rejected', label: 'Rejected' },
+]
 
-function OverviewCard({ label, value, detail, status, highlight = false }) {
-  return (
-    <article className={`dashboard-panel emergency-sales-overview-card${status ? ` is-${status}` : ''}${highlight ? ' is-highlighted' : ''}`}>
-      <span>{label}</span>
-      <strong>{value}</strong>
-      {detail && <small>{detail}</small>}
-    </article>
-  )
-}
+const EMERGENCY_SALE_OPTIONS = [
+  { key: 'business_package', label: 'Business Package' },
+  { key: 'coins_buy', label: 'Coins Buy' },
+]
 
 function displayDate(value) {
   return formatDateTime(value, undefined, {
@@ -28,77 +27,92 @@ function displayDate(value) {
 
 export default function EmergencySalesPage({ user, onOverviewChange }) {
   const [assignments, setAssignments] = useState([])
-  const [packages, setPackages] = useState([])
-  const [packageError, setPackageError] = useState('')
-  const [isLoadingPackages, setIsLoadingPackages] = useState(true)
   const [overview, setOverview] = useState(null)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
-  const [isSubmissionOpen, setIsSubmissionOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('pending')
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const menuRef = useRef(null)
+
+  const applyEmergencyPayload = useCallback((result) => {
+    setAssignments(result.assignments)
+    setOverview(result.overview)
+    onOverviewChange?.(result.overview)
+    setError('')
+  }, [onOverviewChange])
 
   const loadEmergencySales = useCallback(async () => {
     try {
       const result = await apiRequest('/sales/emergency/me')
-      setAssignments(result.assignments)
-      setOverview(result.overview)
-      onOverviewChange?.(result.overview)
-      setError('')
+      applyEmergencyPayload(result)
       return result
     } catch (requestError) {
       setError(requestError.message)
       throw requestError
     }
-  }, [onOverviewChange])
+  }, [applyEmergencyPayload])
 
   useEffect(() => {
     let active = true
-    apiRequest('/sales/packages')
-      .then((result) => {
-        if (active) setPackages(result.packages)
-      })
-      .catch((requestError) => {
-        if (active) setPackageError(requestError.message)
-      })
-      .finally(() => {
-        if (active) setIsLoadingPackages(false)
-      })
-
-    return () => {
-      active = false
+    const fetchInitial = () => {
+      apiRequest('/sales/emergency/me')
+        .then((result) => {
+          if (active) applyEmergencyPayload(result)
+        })
+        .catch((requestError) => {
+          if (active) setError(requestError.message)
+        })
+        .finally(() => {
+          if (active) setIsLoading(false)
+        })
     }
-  }, [])
 
-  useEffect(() => {
-    let active = true
-    loadEmergencySales()
-      .catch(() => {})
-      .finally(() => {
-        if (active) setIsLoading(false)
-      })
-    const refreshTimer = window.setInterval(() => {
-      loadEmergencySales().catch(() => {})
-    }, 30000)
+    fetchInitial()
+    const refreshTimer = window.setInterval(fetchInitial, 30000)
 
     return () => {
       active = false
       window.clearInterval(refreshTimer)
     }
-  }, [loadEmergencySales])
+  }, [applyEmergencyPayload])
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined
+    const handleOutsideClick = (event) => {
+      if (!menuRef.current?.contains(event.target)) {
+        setIsMenuOpen(false)
+      }
+    }
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setIsMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', handleOutsideClick)
+    window.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [isMenuOpen])
 
   const currentAssignment = assignments.find((assignment) => assignment.status === 'active')
     || assignments.reduce((mostRecent, assignment) => (
       !mostRecent || assignment.assignedAt > mostRecent.assignedAt ? assignment : mostRecent
     ), null)
-  const annualSalaryInr = overview?.monthlySalaryInr == null
-    ? null
-    : Number(overview.monthlySalaryInr) * 12
-  const unavailableValue = isLoading ? 'Loading…' : error ? '—' : 'Unavailable'
   const emergencyAssignment = overview?.emergencyAssignment
   const approvedEmergencyAmount = Number(overview?.approvedEmergencySalesAmount || 0)
-  const emergencyTargetAmount = Number(emergencyAssignment?.packageAmount || 0)
+  const emergencyTargetAmount = Number(emergencyAssignment?.packageAmount || currentAssignment?.packageAmount || 0)
   const emergencyProgressPercent = emergencyTargetAmount > 0
-    ? Math.min(100, approvedEmergencyAmount / emergencyTargetAmount * 100)
+    ? Math.min(100, (approvedEmergencyAmount / emergencyTargetAmount) * 100)
     : 0
+
+  const tabCounts = {
+    pending: overview?.pendingSales?.count ?? 0,
+    approved: overview?.approvedSales?.count ?? 0,
+    rejected: overview?.rejectedSales?.count ?? 0,
+  }
+
+  const filteredSales = (overview?.emergencySales || []).filter((sale) => sale.status === activeTab)
 
   return (
     <section className="sub-editor-feature-page emergency-sales-employee-page">
@@ -107,198 +121,129 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
           <span className="mini-label">{user?.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace</span>
           <h1>Emergency Sales</h1>
         </div>
-        {overview?.canSubmitEmergencySale && (
+        <div className="emergency-sales-dropdown-wrap" ref={menuRef}>
           <button
             type="button"
             className="emergency-sales-done-button"
-            onClick={() => setIsSubmissionOpen(true)}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+            onClick={() => setIsMenuOpen((open) => !open)}
           >
-            <span aria-hidden="true">$</span>
-            Emergency Sales
+            <span>Emergency Sales</span>
+            <Icon name="down" size={15} />
           </button>
-        )}
-      </header>
-      {error && <p className="dashboard-data-error" role="alert">Emergency sales could not be loaded: {error}</p>}
-
-      <div className="emergency-sales-overview-grid" role="group" aria-label="Emergency sales overview">
-        <OverviewCard
-          label="Annual Scale (INR)"
-          value={overview
-            ? annualSalaryInr === null ? 'Salary not set' : formatCurrency(annualSalaryInr)
-            : unavailableValue}
-        />
-        <OverviewCard
-          label="Annual Scale (USDT)"
-          value={overview
-            ? annualSalaryInr === null ? 'Salary not set' : formatUsdt(annualSalaryInr / INR_PER_USDT)
-            : unavailableValue}
-          detail={overview && annualSalaryInr !== null ? `₹${INR_PER_USDT} per USDT` : undefined}
-        />
-        <OverviewCard
-          label="Emergency Sales Expiry"
-          value={currentAssignment ? displayDate(currentAssignment.expiresAt) : isLoading || error ? unavailableValue : 'Not assigned'}
-          detail={currentAssignment?.status === 'active' ? 'Current assignment' : currentAssignment ? 'Most recent assignment' : undefined}
-        />
-        <OverviewCard
-          label="Emergency Sales Amount"
-          value={currentAssignment
-            ? formatUsdt(Number(currentAssignment.packageAmount))
-            : isLoading || error ? unavailableValue : 'Not assigned'}
-          detail={currentAssignment?.status === 'active' ? 'Current assignment' : currentAssignment ? 'Most recent assignment' : undefined}
-          highlight
-        />
-        <OverviewCard
-          label="Pending Sales"
-          value={overview ? `${overview.pendingSales.count} sales` : unavailableValue}
-          detail={overview ? `Total ${formatUsdt(overview.pendingSales.amount)}` : undefined}
-          status="pending"
-        />
-        <OverviewCard
-          label="Approved Sales"
-          value={overview ? `${overview.approvedSales.count} sales` : unavailableValue}
-          detail={overview ? `Total ${formatUsdt(overview.approvedSales.amount)}` : undefined}
-          status="approved"
-        />
-        <OverviewCard
-          label="Rejected Sales"
-          value={overview ? `${overview.rejectedSales.count} sales` : unavailableValue}
-          detail={overview ? `Total ${formatUsdt(overview.rejectedSales.amount)}` : undefined}
-          status="rejected"
-        />
-      </div>
-
-      <section className="dashboard-panel emergency-package-count-panel" aria-labelledby="emergency-package-count-title">
-        <div className="emergency-package-count-heading">
-          <div>
-            <h2 id="emergency-package-count-title">Customer IDs by Package</h2>
-            <p>
-              {emergencyTargetAmount > 0
-                ? `Target: ${formatUsdt(emergencyTargetAmount)} · Counts are shown only when one package size matches the target exactly.`
-                : 'An emergency sales target is required to calculate package ID counts.'}
-            </p>
-          </div>
-        </div>
-        {packageError && <p className="dashboard-data-error" role="alert">Package options could not be loaded: {packageError}</p>}
-        {isLoadingPackages ? (
-          <p className="sub-editor-feature-empty" role="status">Loading package options…</p>
-        ) : packageError ? null : (
-          packages.length ? (
-            <div className="emergency-package-count-grid">
-              {packages.map((item) => {
-                const idCount = emergencyTargetAmount > 0
-                  ? getExactPackageIdCount(emergencyTargetAmount, item.packageAmount)
-                  : null
-
-                return (
-                  <article className={`emergency-package-count-card${idCount === null ? ' is-unavailable' : ''}`} key={item.packageAmount}>
-                    <span>{formatUsdt(item.packageAmount)} package</span>
-                    <strong>
-                      {emergencyTargetAmount <= 0
-                        ? 'Target not set'
-                        : idCount === null
-                          ? 'No exact match'
-                          : `${idCount} ${idCount === 1 ? 'ID' : 'IDs'}`}
-                    </strong>
-                    {idCount !== null && <small>Total: {formatUsdt(idCount * Number(item.packageAmount))}</small>}
-                    {emergencyTargetAmount > 0 && idCount === null && <small>Package amount does not divide the target evenly.</small>}
-                  </article>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="sub-editor-feature-empty" role="status">No package sizes are configured.</p>
-          )
-        )}
-      </section>
-
-      {emergencyAssignment ? (
-        <article className="dashboard-panel emergency-sales-progress-panel">
-          <div className="panel-title">
-            <div>
-              <h2>Emergency Sales Completion</h2>
-              <p>Pending sales do not count. The target completes after Sub Editor approval.</p>
-            </div>
-            <span className={`sales-status-badge is-${overview.unlockSalesUnlocked ? 'approved' : emergencyAssignment.status}`}>
-              {overview.unlockSalesUnlocked ? 'complete' : emergencyAssignment.status}
-            </span>
-          </div>
-          <div className="emergency-sales-progress-copy">
-            <strong>{formatUsdt(approvedEmergencyAmount)} <span>of {formatUsdt(emergencyTargetAmount)}</span></strong>
-            <span>{overview.unlockSalesUnlocked
-              ? 'Emergency sales complete. My Unlock Sales is now available.'
-              : `${formatUsdt(overview.remainingEmergencySalesAmount)} remaining`}</span>
-          </div>
-          <div
-            className="emergency-sales-progress-track"
-            role="progressbar"
-            aria-label="Approved emergency sales progress"
-            aria-valuemin={0}
-            aria-valuemax={emergencyTargetAmount}
-            aria-valuenow={Math.min(approvedEmergencyAmount, emergencyTargetAmount)}
-          >
-            <span style={{ width: `${emergencyProgressPercent}%` }} />
-          </div>
-          {!overview.unlockSalesUnlocked && emergencyAssignment.status === 'expired' && (
-            <div className="emergency-sales-progress-actions">
-              <p>The expiry date has passed, but the amount must still be completed and approved to unlock My Unlock Sales.</p>
+          {isMenuOpen && (
+            <div className="emergency-sales-dropdown-menu" role="menu" aria-label="Emergency sales options">
+              {EMERGENCY_SALE_OPTIONS.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setIsMenuOpen(false)
+                    setSelectedCategory(option.label)
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           )}
-        </article>
-      ) : (
-        <article className="dashboard-panel emergency-sales-progress-panel">
-          <h2>No Emergency Sales Assigned</h2>
-          <p>My Unlock Sales stays locked until a Sub Editor assigns and approves your emergency sales target.</p>
-        </article>
-      )}
+        </div>
+      </header>
 
-      <article className="dashboard-panel emergency-assignment-panel">
-        <div className="panel-title">
-          <h2>Emergency Assignments</h2>
-          <span className="unlock-sales-record-count">{isLoading ? 'Loading…' : `${assignments.length} records`}</span>
+      {error && <p className="dashboard-data-error" role="alert">Emergency sales could not be loaded: {error}</p>}
+
+      <article className="emergency-target-banner" aria-label="Emergency Sales Target">
+        <div className="emergency-target-banner-top">
+          <div className="emergency-target-copy">
+            <span className="emergency-target-label">Emergency Sales Target</span>
+            <strong className="emergency-target-amount">
+              {isLoading
+                ? 'Loading…'
+                : currentAssignment || emergencyAssignment
+                  ? formatUsdt(emergencyTargetAmount)
+                  : 'Not assigned'}
+            </strong>
+          </div>
+          <small className="emergency-target-expiry-pill">
+            {currentAssignment || emergencyAssignment
+              ? `Expiry: ${displayDate((emergencyAssignment || currentAssignment).expiresAt)}`
+              : 'No expiry'}
+          </small>
         </div>
-        <div className="employee-table-wrap">
-          <table className="employee-table emergency-assignment-table">
-            <thead>
-              <tr><th>Sales Amount</th><th>Assigned Date</th><th>Expiry Date</th><th>Days Left</th><th>Note</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr><td colSpan="6" className="sub-editor-feature-empty">Loading emergency sales…</td></tr>
-              ) : error ? (
-                <tr><td colSpan="6" className="sub-editor-feature-empty">Emergency sales are unavailable.</td></tr>
-              ) : assignments.length ? assignments.map((assignment) => (
-                <tr key={assignment.id}>
-                  <td>{formatUsdt(assignment.packageAmount)}</td>
-                  <td>{displayDate(assignment.assignedAt)}</td>
-                  <td>{displayDate(assignment.expiresAt)}</td>
-                  <td>{assignment.daysLeft}</td>
-                  <td>{assignment.note || '—'}</td>
-                  <td><span className={`sales-status-badge is-${assignment.status}`}>{assignment.status}</span></td>
-                </tr>
-              )) : (
-                <tr><td colSpan="6" className="sub-editor-feature-empty">No emergency sales have been assigned to you.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+
+        {(emergencyAssignment || currentAssignment) ? (
+          <>
+            <div
+              className="emergency-sales-progress-track"
+              role="progressbar"
+              aria-label="Approved emergency sales progress"
+              aria-valuemin={0}
+              aria-valuemax={emergencyTargetAmount}
+              aria-valuenow={Math.min(approvedEmergencyAmount, emergencyTargetAmount)}
+            >
+              <span style={{ width: `${emergencyProgressPercent}%` }} />
+            </div>
+            <div className="emergency-target-meta">
+              <span>{formatUsdt(approvedEmergencyAmount)} approved</span>
+              <span>
+                {overview?.unlockSalesUnlocked
+                  ? 'Target completed'
+                  : `${formatUsdt(overview?.remainingEmergencySalesAmount ?? emergencyTargetAmount)} remaining`}
+              </span>
+            </div>
+          </>
+        ) : !isLoading && (
+          <p className="emergency-target-empty-note">
+            No emergency target assigned yet.
+          </p>
+        )}
       </article>
+
+      <div className="emergency-status-tabs" role="tablist" aria-label="Emergency sales status filter">
+        {STATUS_TABS.map((tab) => {
+          const isSelected = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`emergency-status-tab tone-${tab.key}${isSelected ? ' is-active' : ''}`}
+              onClick={() => setActiveTab(tab.key)}
+            >
+              <span className="emergency-status-tab-label">{tab.label}</span>
+              <strong className="emergency-status-tab-count">{tabCounts[tab.key]}</strong>
+            </button>
+          )
+        })}
+      </div>
 
       <article className="dashboard-panel emergency-assignment-panel emergency-submission-history">
         <div className="panel-title">
-          <h2>Emergency Sale Submissions</h2>
-          <span className="unlock-sales-record-count">{overview?.emergencySales?.length ?? 0} records</span>
+          <h2>{STATUS_TABS.find((tab) => tab.key === activeTab)?.label} Sales</h2>
+          <span className="unlock-sales-record-count">
+            {isLoading ? 'Loading…' : `${filteredSales.length} records`}
+          </span>
         </div>
         <div className="employee-table-wrap">
           <table className="employee-table emergency-assignment-table">
             <thead>
-              <tr><th>Submitted</th><th>Customer Reference</th><th>Package</th><th>Status</th><th>Review Note</th></tr>
+              <tr>
+                <th>Submitted</th>
+                <th>Customer ID</th>
+                <th>Package</th>
+                <th>Status</th>
+                <th>Note</th>
+              </tr>
             </thead>
             <tbody>
               {isLoading ? (
-                <tr><td colSpan="5" className="sub-editor-feature-empty">Loading emergency sale submissions…</td></tr>
+                <tr><td colSpan="5" className="sub-editor-feature-empty">Loading emergency sales…</td></tr>
               ) : error ? (
-                <tr><td colSpan="5" className="sub-editor-feature-empty">Emergency sale submissions are unavailable.</td></tr>
-              ) : overview?.emergencySales?.length ? overview.emergencySales.map((sale) => (
+                <tr><td colSpan="5" className="sub-editor-feature-empty">Emergency sales are unavailable.</td></tr>
+              ) : filteredSales.length ? filteredSales.map((sale) => (
                 <tr key={sale.id}>
                   <td>{displayDate(sale.createdAt)}</td>
                   <td>{sale.customerReference}</td>
@@ -307,18 +252,23 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
                   <td>{sale.rejectionReason || (sale.status === 'pending' ? 'Awaiting Sub Editor review' : '—')}</td>
                 </tr>
               )) : (
-                <tr><td colSpan="5" className="sub-editor-feature-empty">No emergency sales submitted yet.</td></tr>
+                <tr>
+                  <td colSpan="5" className="sub-editor-feature-empty">
+                    No {activeTab} emergency sales yet.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
       </article>
 
-      {isSubmissionOpen && (
+      {selectedCategory && (
         <VerifiedSaleSubmissionModal
           user={user}
           mode="emergency"
-          onClose={() => setIsSubmissionOpen(false)}
+          saleCategory={selectedCategory}
+          onClose={() => setSelectedCategory('')}
           onSubmitted={() => loadEmergencySales().catch(() => {})}
         />
       )}

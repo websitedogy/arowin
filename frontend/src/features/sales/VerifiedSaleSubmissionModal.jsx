@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../../api'
 import Icon from '../dashboard/components/Icon'
 import { formatUsdt } from '../../utils/formatters'
 
-export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', onClose, onSubmitted }) {
+export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', saleCategory = '', onClose, onSubmitted }) {
   const isEmergencySale = mode === 'emergency'
   const [customerId, setCustomerId] = useState('')
   const [customer, setCustomer] = useState(null)
@@ -16,43 +16,56 @@ export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', onC
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedback, setFeedback] = useState({ type: '', message: '' })
+  const lookupRequestId = useRef(0)
 
-  useEffect(() => {
-    const lookupId = customerId.trim()
+  const performCustomerLookup = useCallback(async (rawId) => {
+    const lookupId = String(rawId || '').trim()
+    const requestId = lookupRequestId.current + 1
+    lookupRequestId.current = requestId
+
     if (!lookupId) {
       setCustomer(null)
       setLookupError('')
       setIsLookingUp(false)
-      return undefined
+      return
     }
 
-    let active = true
-    const timeoutId = window.setTimeout(() => {
-      setIsLookingUp(true)
-      setLookupError('')
-      apiRequest(isEmergencySale ? '/sales/emergency/me/customer' : '/sales/unlocks/customer', {
+    setIsLookingUp(true)
+    setLookupError('')
+    try {
+      const result = await apiRequest(isEmergencySale ? '/sales/emergency/me/customer' : '/sales/unlocks/customer', {
         method: 'POST',
         body: { customerId: lookupId },
       })
-        .then((result) => {
-          if (active) setCustomer(result.customer)
-        })
-        .catch((error) => {
-          if (active) {
-            setCustomer(null)
-            setLookupError(error.message)
-          }
-        })
-        .finally(() => {
-          if (active) setIsLookingUp(false)
-        })
+      if (requestId === lookupRequestId.current) {
+        setCustomer(result.customer)
+      }
+    } catch (error) {
+      if (requestId === lookupRequestId.current) {
+        setCustomer(null)
+        setLookupError(error.message)
+      }
+    } finally {
+      if (requestId === lookupRequestId.current) {
+        setIsLookingUp(false)
+      }
+    }
+  }, [isEmergencySale])
+
+  useEffect(() => {
+    const lookupId = customerId.trim()
+    if (!lookupId) {
+      return undefined
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      performCustomerLookup(lookupId)
     }, 350)
 
     return () => {
-      active = false
       window.clearTimeout(timeoutId)
     }
-  }, [customerId, isEmergencySale])
+  }, [customerId, performCustomerLookup])
 
   const close = () => {
     setCustomerId('')
@@ -125,6 +138,13 @@ export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', onC
     }
   }
 
+  const hasCheckedId = Boolean(customerId.trim()) && !isLookingUp && (Boolean(customer) || Boolean(lookupError))
+  const isIdVerified = Boolean(
+    customer
+    && customer.canSubmit
+    && (!isEmergencySale || customer.isEmployeeCredited),
+  )
+
   return (
     <div className="modal-backdrop assignment-modal-backdrop" onClick={close}>
       <section
@@ -136,11 +156,15 @@ export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', onC
       >
         <header className="assignment-modal-heading">
           <div>
-            <span className="mini-label">{isEmergencySale ? 'Emergency Sales' : 'Arowin Global lookup'}</span>
-            <h2 id="unlock-token-modal-title">{isEmergencySale ? 'Submit Emergency Sale' : 'Customer Purchase'}</h2>
+            <span className="mini-label">
+              {isEmergencySale
+                ? `Emergency Sales${saleCategory ? ` · ${saleCategory}` : ''}`
+                : 'Arowin Global lookup'}
+            </span>
+            <h2 id="unlock-token-modal-title">{isEmergencySale ? (saleCategory || 'Submit Emergency Sale') : 'Customer Purchase'}</h2>
             <p>
               {isEmergencySale
-                ? 'Look up the customer and submit their activated package toward your assigned emergency amount.'
+                ? 'Enter the ID below to verify whether it is Verified or Not Verified before submitting.'
                 : 'Search the customer in Arowin Global to load their name and activated package.'}
             </p>
           </div>
@@ -150,23 +174,48 @@ export default function VerifiedSaleSubmissionModal({ user, mode = 'unlock', onC
         <form className="unlock-token-form" onSubmit={submitSale}>
           <label>
             <span>Customer ID</span>
-            <input
-              type="text"
-              value={customerId}
-              onChange={(event) => {
-                setCustomerId(event.target.value)
-                setCustomer(null)
-                setLookupError('')
-                setOtp('')
-                setIsOtpSent(false)
-                setIsOtpVerified(false)
-                setFeedback({ type: '', message: '' })
-              }}
-              placeholder="Enter Arowin Global customer ID"
-              maxLength={60}
-              required
-            />
+            <div className="unlock-id-check-row">
+              <input
+                type="text"
+                value={customerId}
+                onChange={(event) => {
+                  const nextVal = event.target.value
+                  setCustomerId(nextVal)
+                  setCustomer(null)
+                  setLookupError('')
+                  setIsLookingUp(false)
+                  setOtp('')
+                  setIsOtpSent(false)
+                  setIsOtpVerified(false)
+                  setFeedback({ type: '', message: '' })
+                }}
+                placeholder="Enter customer ID"
+                maxLength={60}
+                required
+              />
+              <button
+                type="button"
+                className="unlock-check-id-button"
+                onClick={() => performCustomerLookup(customerId)}
+                disabled={!customerId.trim() || isLookingUp}
+              >
+                {isLookingUp ? 'Checking…' : 'Check ID'}
+              </button>
+            </div>
           </label>
+
+          {hasCheckedId && (
+            <div className={`unlock-id-verification-status ${isIdVerified ? 'is-verified' : 'is-not-verified'}`} role="status">
+              <span className="unlock-id-status-pill">{isIdVerified ? 'Verified' : 'Not Verified'}</span>
+              <small>
+                {isIdVerified
+                  ? `${customer.customerName} · ${formatUsdt(customer.packageAmount)}`
+                  : lookupError || (isEmergencySale && customer && !customer.isEmployeeCredited
+                    ? 'This purchase is not credited to your employee account and cannot complete emergency sales.'
+                    : customer?.message)}
+              </small>
+            </div>
+          )}
 
           <label>
             <span>Customer Name</span>

@@ -103,6 +103,8 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).not.toContain('Real-time map position, movement direction, and total kilometers covered today')
     expect(container.textContent).toContain('0.00 km')
     expect(container.querySelectorAll('.live-telemetry-btn')).toHaveLength(4)
+    expect(container.textContent).not.toContain('Pause')
+    expect(container.textContent).not.toContain('Reset KM')
 
     const sidebarText = container.querySelector('#telecaller-sidebar')?.textContent || ''
     expect(sidebarText).toContain('Dashboard')

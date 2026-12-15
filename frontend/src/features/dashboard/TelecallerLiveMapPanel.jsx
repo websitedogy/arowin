@@ -53,7 +53,6 @@ export default function TelecallerLiveMapPanel({ userId }) {
     heading: null,
     lastFix: null,
   })
-  const [isTracking, setIsTracking] = useState(true)
   const [trackingSession, setTrackingSession] = useState(0)
   const [gpsError, setGpsError] = useState(() => (
     typeof navigator !== 'undefined' && navigator.geolocation
@@ -88,7 +87,7 @@ export default function TelecallerLiveMapPanel({ userId }) {
   }, [])
 
   useEffect(() => {
-    if (!isTracking || typeof navigator === 'undefined' || !navigator.geolocation) {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
       return undefined
     }
 
@@ -153,7 +152,7 @@ export default function TelecallerLiveMapPanel({ userId }) {
       active = false
       navigator.geolocation.clearWatch(watchId)
     }
-  }, [isTracking, storageKey, trackingSession])
+  }, [storageKey, trackingSession])
 
   const currentPosition = trip.lastFix
     || trip.points[trip.points.length - 1]
@@ -193,29 +192,8 @@ export default function TelecallerLiveMapPanel({ userId }) {
     ? projectPoint(currentPosition.latitude, currentPosition.longitude)
     : null
 
-  const handleResetTrip = () => {
-    setTrip((previous) => {
-      const anchor = previous.lastFix
-        ? [{
-            latitude: previous.lastFix.latitude,
-            longitude: previous.lastFix.longitude,
-            timestamp: previous.lastFix.timestamp,
-          }]
-        : []
-      const reset = {
-        totalMeters: 0,
-        points: anchor,
-        heading: previous.heading,
-        lastFix: previous.lastFix,
-      }
-      saveTrip(storageKey, reset)
-      return reset
-    })
-  }
-
   const handleRetryLocation = () => {
     setGpsError('')
-    setIsTracking(true)
     setTrackingSession((value) => value + 1)
   }
 
@@ -250,30 +228,16 @@ export default function TelecallerLiveMapPanel({ userId }) {
           <div>
             <div className="live-map-title-row">
               <h2>Live Location &amp; Route Tracker</h2>
-              <span className={`live-map-status-pill${isTracking && !gpsError ? ' is-live' : ''}`}>
+              <span className={`live-map-status-pill${!gpsError ? ' is-live' : ''}`}>
                 <span className="live-map-dot" />
-                {isTracking ? (hasLiveFix ? 'Live Tracking' : 'Acquiring GPS') : 'Paused'}
+                {hasLiveFix ? 'Live Tracking' : 'Acquiring GPS'}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="live-map-actions">
-          <button
-            type="button"
-            className="live-map-btn"
-            onClick={() => setIsTracking((value) => !value)}
-          >
-            {isTracking ? 'Pause' : 'Resume'}
-          </button>
-          <button
-            type="button"
-            className="live-map-btn"
-            onClick={handleResetTrip}
-          >
-            Reset KM
-          </button>
-          {currentPosition && (
+        {currentPosition && (
+          <div className="live-map-actions">
             <a
               className="live-map-btn is-primary"
               href={`https://www.google.com/maps?q=${currentPosition.latitude},${currentPosition.longitude}`}
@@ -282,8 +246,8 @@ export default function TelecallerLiveMapPanel({ userId }) {
             >
               Google Maps <Icon name="arrow" size={14} />
             </a>
-          )}
-        </div>
+          </div>
+        )}
       </header>
 
       {gpsError && (

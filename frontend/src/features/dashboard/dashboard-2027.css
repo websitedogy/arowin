@@ -3705,7 +3705,8 @@ body,
 
 @media (max-width: 980px) {
   .workspace-boxes-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .workspace-id-stage,
@@ -3716,7 +3717,52 @@ body,
 
 @media (max-width: 640px) {
   .workspace-boxes-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .workspace-box-card {
+    min-height: 112px;
+    padding: 11px 8px;
+    gap: 8px;
+    border-radius: 14px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .workspace-box-top {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .workspace-box-icon {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    border-radius: 10px;
+  }
+
+  .workspace-box-num {
+    min-width: 24px;
+    height: 20px;
+    padding: 0 6px;
+    font-size: 0.6rem;
+  }
+
+  .workspace-box-body {
+    gap: 0;
+  }
+
+  .workspace-box-body h2 {
+    font-size: 0.72rem;
+    line-height: 1.24;
+    word-break: break-word;
+  }
+
+  .workspace-box-body p,
+  .workspace-box-footer {
+    display: none;
   }
 
   .workspace-docs-hero,

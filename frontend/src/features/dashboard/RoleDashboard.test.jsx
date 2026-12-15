@@ -270,4 +270,26 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.querySelector('.telecaller-floating-action')).toBeNull()
     expect(container.querySelector('.telecaller-grid-card.tone-attendance')?.classList.contains('is-attendance-blinking')).toBe(false)
   })
+
+  it('renders the 9 Telecaller Workspace documents as clean two-column icon-free tabs', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/workspace"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    const cards = container.querySelectorAll('.workspace-boxes-grid .workspace-box-card')
+    expect(cards).toHaveLength(9)
+    expect(container.querySelectorAll('.workspace-box-icon')).toHaveLength(0)
+    expect(cards[8].classList.contains('is-full-row')).toBe(true)
+    expect(cards[8].textContent).toContain('Confidentiality Agreement')
+    expect(container.textContent).not.toContain('Official offer & employment record')
+  })
 })

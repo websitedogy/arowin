@@ -136,28 +136,18 @@ export default function TelecallerWorkspacePage({ user, onNavigate }) {
 
       {!activeSection ? (
         <div className="workspace-boxes-grid" aria-label="Workspace documents">
-          {WORKSPACE_SECTIONS.map((section) => (
+          {WORKSPACE_SECTIONS.map((section, index) => (
             <button
               key={section.id}
               type="button"
-              className={`workspace-box-card tone-${section.tone}`}
+              className={`workspace-box-card tone-${section.tone}${index === WORKSPACE_SECTIONS.length - 1 ? ' is-full-row' : ''}`}
               onClick={() => setActiveId(section.id)}
+              aria-label={`Open ${section.title}`}
             >
-              <div className="workspace-box-top">
-                <span className="workspace-box-icon">
-                  <Icon name={section.icon} size={24} />
-                </span>
-                <span className="workspace-box-num">{section.number}</span>
-              </div>
-              <div className="workspace-box-body">
-                <h2>{section.title}</h2>
-                <p>{section.subtitle}</p>
-              </div>
-              <div className="workspace-box-footer">
-                <span className="workspace-box-action">
-                  Open Document <Icon name="arrow" size={14} />
-                </span>
-              </div>
+              <span className="workspace-box-row">
+                <strong className="workspace-box-title">{section.title}</strong>
+                <span className="workspace-box-badge">{section.number} · Open</span>
+              </span>
             </button>
           ))}
         </div>

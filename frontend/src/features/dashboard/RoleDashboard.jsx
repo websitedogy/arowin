@@ -88,25 +88,6 @@ const telecallerNavigationGroups = [
   {
     items: [
       { label: 'Dashboard', path: '/telecaller', icon: 'home', available: true },
-    ],
-  },
-  {
-    label: 'My Work',
-    items: [
-      { label: 'Employee KYC', path: '/telecaller/kyc', icon: 'file', available: true },
-      { label: 'My Attendance', path: '/telecaller/attendance', icon: 'calendar', available: true },
-      { label: 'My Income', path: '/telecaller/income', icon: 'wallet', available: true },
-      { label: 'Daily Activities', path: '/telecaller/daily-activities', icon: 'file', available: true },
-      { label: 'PPT', path: '/telecaller/ppt', icon: 'presentation', available: true },
-    ],
-  },
-  {
-    label: 'Sales & Performance',
-    items: [
-      { label: 'My Unlock Sales', path: '/telecaller/sales', icon: 'trend', available: true },
-      { label: 'Emergency Sales', path: '/telecaller/emergency-sales', icon: 'zap', available: true },
-      { label: 'My Incentives', path: '/telecaller/incentives', icon: 'gift', available: true },
-      { label: 'Our Team Achievers', path: '/telecaller/team-achievers', icon: 'trophy', available: true },
       { label: 'Leads Entry', path: '/telecaller/leads', icon: 'userPlus', available: true },
     ],
   },
@@ -114,6 +95,15 @@ const telecallerNavigationGroups = [
 
 const telecallerNavItems = [
   ...telecallerNavigationGroups.flatMap((group) => group.items),
+  { label: 'Employee KYC', path: '/telecaller/kyc', icon: 'file', available: true },
+  { label: 'My Attendance', path: '/telecaller/attendance', icon: 'calendar', available: true },
+  { label: 'My Income', path: '/telecaller/income', icon: 'wallet', available: true },
+  { label: 'Daily Activities', path: '/telecaller/daily-activities', icon: 'file', available: true },
+  { label: 'PPT', path: '/telecaller/ppt', icon: 'presentation', available: true },
+  { label: 'My Unlock Sales', path: '/telecaller/sales', icon: 'trend', available: true },
+  { label: 'Emergency Sales', path: '/telecaller/emergency-sales', icon: 'zap', available: true },
+  { label: 'My Incentives', path: '/telecaller/incentives', icon: 'gift', available: true },
+  { label: 'Our Team Achievers', path: '/telecaller/team-achievers', icon: 'trophy', available: true },
   { label: 'Support', path: '/telecaller/support', icon: 'headset', available: true },
   { label: 'Profile', path: '/telecaller/profile', icon: 'user', available: true },
   { label: 'Workspace', path: '/telecaller/workspace', icon: 'briefcase', available: true },
@@ -1460,6 +1450,8 @@ function TelecallerContent({
   isLoadingEmergencyProgress,
   onEmergencyOverviewChange,
   todayAttendance,
+  isAttendanceDue = false,
+  attendanceActionMode = null,
 }) {
   const [leads, setLeads] = useState([])
   const [isLoadingLeads, setIsLoadingLeads] = useState(true)
@@ -1578,11 +1570,89 @@ function TelecallerContent({
   const todayLeadsCount = leads.filter((l) => l.createdAt?.slice(0, 10) === todayStr).length
 
   const checkedInTimestamp = todayAttendance?.today?.checkedInAt || todayAttendance?.checkInTime || null
+  const checkedOutTimestamp = todayAttendance?.today?.checkedOutAt || null
   const checkInTimeFormatted = checkedInTimestamp
     ? formatTime(checkedInTimestamp)
     : null
 
   const isCheckedIn = Boolean(checkedInTimestamp)
+  const isCheckedOut = Boolean(checkedOutTimestamp)
+
+  const telecallerActionRows = [
+    [
+      {
+        title: 'Employee KYC',
+        description: 'Submit or update your profile, bank, and identity details.',
+        badge: kycStatus === 'verified'
+          ? 'Verified'
+          : kycStatus && kycStatus !== 'not_submitted'
+            ? 'Submitted'
+            : 'Update',
+        icon: 'shield',
+        tone: 'kyc',
+        path: '/telecaller/kyc',
+      },
+      {
+        title: 'Attendance',
+        description: isCheckedOut
+          ? 'Attendance completed for today.'
+          : attendanceActionMode === 'check-out'
+            ? 'Evening check-out is open now. Tap to log out.'
+            : isCheckedIn
+              ? `Checked in today at ${checkInTimeFormatted}`
+              : 'Check in from office location and view attendance history.',
+        badge: isCheckedOut
+          ? 'Shift Done'
+          : attendanceActionMode === 'check-out'
+            ? 'Check Out'
+            : isCheckedIn
+              ? 'Checked In'
+              : 'Check In',
+        icon: 'calendar',
+        tone: 'attendance',
+        path: '/telecaller/attendance',
+        isBlinking: isAttendanceDue,
+      },
+    ],
+    [
+      {
+        title: 'PPT Presentations',
+        description: 'View or download the latest company presentation slides.',
+        badge: 'Slides',
+        icon: 'presentation',
+        tone: 'ppt',
+        path: '/telecaller/ppt',
+      },
+      {
+        title: 'Daily Activities',
+        description: 'Upload today’s platform screenshots or Shorts and check verification.',
+        badge: dailyActivityCount !== null
+          ? `${dailyActivityCount} ${dailyActivityCount === 1 ? 'submission' : 'submissions'}`
+          : 'Today task',
+        icon: 'file',
+        tone: 'activities',
+        path: '/telecaller/daily-activities',
+      },
+    ],
+    [
+      {
+        title: 'Team Achievers',
+        description: 'Colleagues celebrating approved package sales.',
+        badge: `${achieversCount} ${achieversCount === 1 ? 'achiever' : 'achievers'}`,
+        icon: 'trophy',
+        tone: 'achievers',
+        path: '/telecaller/team-achievers',
+      },
+      {
+        title: 'My Income',
+        description: 'Salary, attendance bonuses, and incentive breakdown.',
+        badge: 'Earnings',
+        icon: 'wallet',
+        tone: 'income',
+        path: '/telecaller/income',
+      },
+    ],
+  ]
 
   return (
     <div className="telecaller-dashboard">
@@ -1597,108 +1667,84 @@ function TelecallerContent({
         </div>
       )}
 
-      <StaffCoreActionsSection
-        eyebrow="My Workspace"
-        title="Leads, Team Achievers, KYC, Attendance & Daily Activities"
-        topContent={(
-          <div className="telecaller-spotlight-grid">
-            <article className="telecaller-spotlight-card tone-leads">
-              <div className="telecaller-spotlight-top">
-                <span className="telecaller-spotlight-icon">
-                  <Icon name="userPlus" size={21} />
-                </span>
-                <div className="telecaller-spotlight-title">
-                  <div className="telecaller-spotlight-title-row">
-                    <h3>Customer Leads</h3>
-                    <span className="telecaller-spotlight-badge">
-                      {todayLeadsCount} added today
-                    </span>
-                  </div>
-                  <p>Capture inquiries and manage your calling pipeline</p>
-                </div>
-              </div>
-              <div className="telecaller-spotlight-bottom">
-                <div className="telecaller-spotlight-stat">
-                  <strong>{isLoadingLeads ? '…' : leads.length}</strong>
-                  <span>Total Leads</span>
-                </div>
-                <div className="telecaller-spotlight-actions">
-                  <button
-                    type="button"
-                    className="telecaller-spotlight-primary"
-                    onClick={() => setIsQuickLeadOpen(true)}
-                  >
-                    <Icon name="plus" size={14} /> Add Lead
-                  </button>
-                  <button
-                    type="button"
-                    className="telecaller-spotlight-secondary"
-                    onClick={() => onNavigate('/telecaller/leads')}
-                  >
-                    View All <Icon name="arrow" size={14} />
-                  </button>
-                </div>
-              </div>
-            </article>
-
-            <article className="telecaller-spotlight-card tone-achievers">
-              <div className="telecaller-spotlight-top">
-                <span className="telecaller-spotlight-icon">
-                  <Icon name="trophy" size={21} />
-                </span>
-                <div className="telecaller-spotlight-title">
-                  <div className="telecaller-spotlight-title-row">
-                    <h3>Team Achievers</h3>
-                    <span className="telecaller-spotlight-badge">Live Board</span>
-                  </div>
-                  <p>Colleagues celebrating approved package sales</p>
-                </div>
-              </div>
-              <div className="telecaller-spotlight-bottom">
-                <div className="telecaller-spotlight-stat">
-                  <strong>{achieversCount}</strong>
-                  <span>Achievers</span>
-                </div>
-                <div className="telecaller-spotlight-actions">
-                  <button
-                    type="button"
-                    className="telecaller-spotlight-secondary"
-                    onClick={() => onNavigate('/telecaller/team-achievers')}
-                  >
-                    View Achievers <Icon name="arrow" size={14} />
-                  </button>
-                </div>
-              </div>
-            </article>
+      <section className="staff-core-section telecaller-workspace-hub" aria-label="My Workspace">
+        <header className="staff-core-heading telecaller-workspace-header">
+          <div>
+            <span className="mini-label">My Workspace</span>
+            <div className="telecaller-employee-id-pill">
+              <span>My Employee ID:</span>
+              <strong>{user.employeeId || 'Pending'}</strong>
+            </div>
           </div>
-        )}
-        kyc={{
-          title: 'Employee KYC',
-          description: 'Submit or update your profile, bank, and identity details.',
-          badge: kycStatus === 'verified'
-            ? 'Verified'
-            : kycStatus && kycStatus !== 'not_submitted'
-              ? 'Submitted'
-              : 'Update',
-          onClick: () => onNavigate('/telecaller/kyc'),
-        }}
-        attendance={{
-          title: 'Attendance',
-          description: isCheckedIn
-            ? `Checked in today at ${checkInTimeFormatted}`
-            : 'Check in from office location and view attendance history.',
-          badge: isCheckedIn ? 'Checked In' : 'Check In',
-          onClick: () => onNavigate('/telecaller/attendance'),
-        }}
-        dailyActivities={{
-          title: 'Daily Activities',
-          description: 'Upload today’s platform screenshots or Shorts and check verification.',
-          badge: dailyActivityCount !== null
-            ? `${dailyActivityCount} ${dailyActivityCount === 1 ? 'submission' : 'submissions'}`
-            : 'Today task',
-          onClick: () => onNavigate('/telecaller/daily-activities'),
-        }}
-      />
+        </header>
+
+        {telecallerActionRows.map((row, rowIndex) => (
+          <div className="telecaller-two-col-grid" key={rowIndex}>
+            {row.map((item) => (
+              <button
+                key={item.title}
+                type="button"
+                className={`staff-core-card telecaller-grid-card tone-${item.tone}${item.isBlinking ? ' is-attendance-blinking' : ''}`}
+                onClick={() => onNavigate(item.path)}
+                aria-label={`Open ${item.title}`}
+              >
+                <span className="staff-core-card-icon">
+                  <Icon name={item.icon} size={21} />
+                </span>
+                <span className="staff-core-card-copy">
+                  <span className="staff-core-card-title-row">
+                    <strong>{item.title}</strong>
+                    {item.badge && <span className="staff-core-card-badge">{item.badge}</span>}
+                  </span>
+                  <small>{item.description}</small>
+                </span>
+                <span className="staff-core-card-arrow">
+                  <Icon name="arrow" size={16} />
+                </span>
+              </button>
+            ))}
+          </div>
+        ))}
+
+        <article className="telecaller-spotlight-card tone-leads">
+          <div className="telecaller-spotlight-top">
+            <span className="telecaller-spotlight-icon">
+              <Icon name="userPlus" size={21} />
+            </span>
+            <div className="telecaller-spotlight-title">
+              <div className="telecaller-spotlight-title-row">
+                <h3>Customer Leads</h3>
+                <span className="telecaller-spotlight-badge">
+                  {todayLeadsCount} added today
+                </span>
+              </div>
+              <p>Capture inquiries and manage your calling pipeline</p>
+            </div>
+          </div>
+          <div className="telecaller-spotlight-bottom">
+            <div className="telecaller-spotlight-stat">
+              <strong>{isLoadingLeads ? '…' : leads.length}</strong>
+              <span>Total Leads</span>
+            </div>
+            <div className="telecaller-spotlight-actions">
+              <button
+                type="button"
+                className="telecaller-spotlight-primary"
+                onClick={() => setIsQuickLeadOpen(true)}
+              >
+                <Icon name="plus" size={14} /> Add Lead
+              </button>
+              <button
+                type="button"
+                className="telecaller-spotlight-secondary"
+                onClick={() => onNavigate('/telecaller/leads')}
+              >
+                View All <Icon name="arrow" size={14} />
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
 
       {/* Live Location, Distance & Direction Tracker */}
       <TelecallerLiveMapPanel userId={user.id} />
@@ -2317,6 +2363,8 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
               isLoadingEmergencyProgress={isLoadingEmergencyProgress}
               onEmergencyOverviewChange={handleEmergencyOverviewChange}
               todayAttendance={telecallerAttendance}
+              isAttendanceDue={telecallerFloatingAction?.kind === 'attendance'}
+              attendanceActionMode={telecallerFloatingAction?.mode || null}
             />
           )}
         </section>

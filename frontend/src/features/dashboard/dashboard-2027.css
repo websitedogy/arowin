@@ -4431,3 +4431,135 @@ body,
     height: 290px;
   }
 }
+
+/* ==========================================================================
+   TELECALLER WORKSPACE HUB, EMPLOYEE ID, 2-COL MOBILE ROWS & BLINKING ATTENDANCE
+   ========================================================================== */
+
+.telecaller-workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.telecaller-employee-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 5px 12px;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font-size: 0.78rem;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08);
+}
+
+.telecaller-employee-id-pill span {
+  color: #475569;
+  font-weight: 680;
+}
+
+.telecaller-employee-id-pill strong {
+  color: #1d4ed8;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+}
+
+.telecaller-two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.staff-core-card.tone-ppt {
+  --core-accent: #4f46e5;
+  --core-tint: #eef2ff;
+  --core-border: #c7d2fe;
+}
+
+.staff-core-card.tone-achievers {
+  --core-accent: #b45309;
+  --core-tint: #fffbeb;
+  --core-border: #fde68a;
+}
+
+.staff-core-card.tone-income {
+  --core-accent: #059669;
+  --core-tint: #ecfdf5;
+  --core-border: #a7f3d0;
+}
+
+.staff-core-card.is-attendance-blinking {
+  border-color: #0284c7 !important;
+  animation: telecallerAttendanceBlink 1.15s ease-in-out infinite;
+}
+
+.staff-core-card.is-attendance-blinking .staff-core-card-badge {
+  background: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+  animation: telecallerBadgeBlink 1.15s ease-in-out infinite;
+}
+
+@keyframes telecallerAttendanceBlink {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(2, 132, 199, 0.2), 0 0 0 0 rgba(2, 132, 199, 0.45);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 12px 26px rgba(2, 132, 199, 0.36), 0 0 0 6px rgba(2, 132, 199, 0);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes telecallerBadgeBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (max-width: 680px) {
+  .telecaller-two-col-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .telecaller-grid-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px 11px !important;
+  }
+
+  .telecaller-grid-card .staff-core-card-icon {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border-radius: 10px;
+  }
+
+  .telecaller-grid-card .staff-core-card-title-row {
+    gap: 5px;
+  }
+
+  .telecaller-grid-card .staff-core-card-title-row strong {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .telecaller-grid-card .staff-core-card-badge {
+    font-size: 0.62rem;
+    padding: 2px 7px;
+  }
+
+  .telecaller-grid-card .staff-core-card-copy small {
+    font-size: 0.68rem;
+    line-height: 1.32;
+  }
+
+  .telecaller-grid-card .staff-core-card-arrow {
+    display: none;
+  }
+}

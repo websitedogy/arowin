@@ -86,16 +86,28 @@ describe('RoleDashboard (telecaller)', () => {
     })
 
     expect(container.textContent).toContain('Welcome, Ramesh')
-    expect(container.textContent).toContain('Customer Leads')
-    expect(container.textContent).toContain('Team Achievers')
+    expect(container.textContent).toContain('My Employee ID:')
+    expect(container.textContent).toContain('609108')
+    expect(container.textContent).not.toContain('Leads, Team Achievers, KYC, Attendance & Daily Activities')
     expect(container.textContent).toContain('Employee KYC')
     expect(container.textContent).toContain('Attendance')
+    expect(container.textContent).toContain('PPT Presentations')
     expect(container.textContent).toContain('Daily Activities')
+    expect(container.textContent).toContain('Team Achievers')
+    expect(container.textContent).toContain('My Income')
+    expect(container.textContent).toContain('Customer Leads')
     expect(container.textContent).not.toContain("Today's Calling Operations Tracker")
     expect(container.textContent).not.toContain('Duty & Attendance')
     expect(container.textContent).not.toContain('My Sales Trend')
     expect(container.textContent).toContain('Live Location & Route Tracker')
     expect(container.textContent).toContain('0.00 km')
+
+    const sidebarText = container.querySelector('#telecaller-sidebar')?.textContent || ''
+    expect(sidebarText).toContain('Dashboard')
+    expect(sidebarText).toContain('Leads Entry')
+    expect(sidebarText).not.toContain('My Work')
+    expect(sidebarText).not.toContain('Sales & Performance')
+    expect(sidebarText).not.toContain('My Unlock Sales')
   })
 
   it('tracks live GPS kilometers and movement direction on the Telecaller map', async () => {
@@ -201,6 +213,7 @@ describe('RoleDashboard (telecaller)', () => {
       today: null,
     })
     expect(container.querySelector('.telecaller-floating-action')?.textContent).toContain('Check In')
+    expect(container.querySelector('.telecaller-grid-card.tone-attendance')?.classList.contains('is-attendance-blinking')).toBe(true)
     await act(async () => { root.unmount() })
 
     await renderWithAttendance({
@@ -211,6 +224,7 @@ describe('RoleDashboard (telecaller)', () => {
       today: { checkedInAt: '2026-12-14 09:15:00', checkedOutAt: null },
     })
     expect(container.querySelector('.telecaller-floating-action')?.textContent).toContain('Daily Activities')
+    expect(container.querySelector('.telecaller-grid-card.tone-attendance')?.classList.contains('is-attendance-blinking')).toBe(false)
     await act(async () => { root.unmount() })
 
     await renderWithAttendance({
@@ -221,6 +235,7 @@ describe('RoleDashboard (telecaller)', () => {
       today: { checkedInAt: '2026-12-14 09:15:00', checkedOutAt: null },
     })
     expect(container.querySelector('.telecaller-floating-action')?.textContent).toContain('Check Out')
+    expect(container.querySelector('.telecaller-grid-card.tone-attendance')?.classList.contains('is-attendance-blinking')).toBe(true)
     await act(async () => { root.unmount() })
 
     await renderWithAttendance({
@@ -231,5 +246,6 @@ describe('RoleDashboard (telecaller)', () => {
       today: { checkedInAt: '2026-12-14 09:15:00', checkedOutAt: '2026-12-14 17:50:00' },
     })
     expect(container.querySelector('.telecaller-floating-action')).toBeNull()
+    expect(container.querySelector('.telecaller-grid-card.tone-attendance')?.classList.contains('is-attendance-blinking')).toBe(false)
   })
 })

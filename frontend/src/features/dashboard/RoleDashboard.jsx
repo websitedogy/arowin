@@ -79,7 +79,7 @@ const telecallerNavigationGroups = [
   {
     items: [
       { label: 'Dashboard', path: '/telecaller', icon: 'home', available: true },
-      { label: 'Leads Entry', path: '/telecaller/leads', icon: 'userPlus', available: true },
+      { label: 'Guest List', path: '/telecaller/leads', icon: 'userPlus', available: true },
     ],
   },
 ]
@@ -1297,8 +1297,8 @@ function TelecallerContent({
     return <TeamAchieversPanel />
   }
 
-  if (currentPath === '/telecaller/leads') {
-    return <LeadsEntryPage />
+  if (currentPath === '/telecaller/leads' || currentPath === '/telecaller/guest-list') {
+    return <LeadsEntryPage user={user} />
   }
 
   if (currentPath === '/telecaller/profile') {

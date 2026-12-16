@@ -3,19 +3,18 @@ import { apiRequest } from '../../api'
 import formatDateTime from '../../utils/formatDateTime'
 
 const platforms = [
-  'Instagram',
-  'Facebook',
-  'WhatsApp Status',
-  'LinkedIn',
-  'YouTube',
-  'X (Twitter)',
-  'Telegram',
-  'Snapchat',
-  'Pinterest',
-  'Threads',
-  'Reddit',
-  'Other',
+  { value: 'Instagram', label: 'Instagram' },
+  { value: 'WhatsApp Status', label: 'WhatsApp Status' },
+  { value: 'Facebook', label: 'Facebook' },
+  { value: 'X (Twitter)', label: 'X' },
+  { value: 'Other', label: 'Other' },
 ]
+
+function formatPlatformLabel(value) {
+  if (value === 'X (Twitter)') return 'X'
+  if (value === 'YouTube') return 'YouTube Shorts'
+  return value
+}
 const PAGE_SIZE = 12
 const statusFilters = ['all', 'pending', 'verified', 'rejected']
 const statusLabels = { all: 'All', pending: 'Pending', verified: 'Accepted', rejected: 'Rejected' }
@@ -112,7 +111,7 @@ function PrivateVideo({ activityId, video }) {
 export default function DailyActivitiesPage({ user }) {
   const isSubEditor = user.role === 'sub_editor'
   const [activities, setActivities] = useState([])
-  const [platform, setPlatform] = useState(platforms[0])
+  const [platform, setPlatform] = useState(platforms[0].value)
   const [files, setFiles] = useState([])
   const [fileInputKey, setFileInputKey] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
@@ -322,7 +321,7 @@ export default function DailyActivitiesPage({ user }) {
           {activities.map((activity) => (
             <tr key={activity.id}>
               <td><time dateTime={`${activity.submittedAt.replace(' ', 'T')}+05:30`}>{formatTimestamp(activity.submittedAt)}</time></td>
-              <td><strong>{activity.platform}</strong></td>
+              <td><strong>{formatPlatformLabel(activity.platform)}</strong></td>
               <td>
                 <div className="daily-activity-table-screenshots">
                   {activity.videos.map((video) => (
@@ -461,7 +460,7 @@ export default function DailyActivitiesPage({ user }) {
                         <strong>{activity.employeeName}</strong>
                         <span>{roleLabels[activity.role] || activity.role} · ID {activity.employeeId}</span>
                       </td>
-                      <td><strong>{activity.platform === 'YouTube' ? 'YouTube Shorts' : activity.platform}</strong></td>
+                      <td><strong>{formatPlatformLabel(activity.platform)}</strong></td>
                       <td>
                         <time dateTime={`${activity.submittedAt.replace(' ', 'T')}+05:30`}>
                           {formatTimestamp(activity.submittedAt)}
@@ -653,7 +652,7 @@ export default function DailyActivitiesPage({ user }) {
               <label>
                 <span>Platform</span>
                 <select value={platform} onChange={(event) => changePlatform(event.target.value)} required>
-                  {platforms.map((item) => <option key={item} value={item}>{item}</option>)}
+                  {platforms.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
                 </select>
               </label>
               <label className="daily-activity-upload">

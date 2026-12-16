@@ -3,6 +3,20 @@ import { apiRequest } from '../../api'
 import formatDateTime from '../../utils/formatDateTime'
 import Icon from '../dashboard/components/Icon'
 
+const GUEST_TABS = [
+  { key: 'all', label: 'List' },
+  { key: 'interested', label: 'Interest Persons' },
+  { key: 'not_interested', label: 'Not Interested Persons' },
+  { key: 'purchased', label: 'Purchased' },
+]
+
+const STATUS_OPTIONS = [
+  { key: 'list', label: 'List' },
+  { key: 'interested', label: 'Interest Person' },
+  { key: 'not_interested', label: 'Not Interested' },
+  { key: 'purchased', label: 'Purchased' },
+]
+
 const initialForm = {
   customerName: '',
   mobileNumber: '',
@@ -13,6 +27,30 @@ const initialForm = {
   dateOfBirth: '',
   gender: '',
   note: '',
+  guestStatus: 'interested',
+}
+
+function getStatusStorageKey(userId) {
+  return `arowin_telecaller_guest_statuses_v1_${userId || 'guest'}`
+}
+
+function loadStatusMap(storageKey) {
+  try {
+    const raw = window.localStorage.getItem(storageKey)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw)
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function saveStatusMap(storageKey, map) {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(map))
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 function displayDate(value) {
@@ -26,8 +64,11 @@ function displayDate(value) {
   }, { assumedOffset: '+05:30' })
 }
 
-export default function LeadsEntryPage() {
+export default function LeadsEntryPage({ user }) {
+  const statusStorageKey = getStatusStorageKey(user?.id)
   const [leads, setLeads] = useState([])
+  const [statusMap, setStatusMap] = useState(() => loadStatusMap(statusStorageKey))
+  const [activeTab, setActiveTab] = useState('all')
   const [states, setStates] = useState([])
   const [form, setForm] = useState(initialForm)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -63,6 +104,16 @@ export default function LeadsEntryPage() {
     }
   }, [])
 
+  const getLeadStatus = (lead) => statusMap[lead.id] || 'list'
+
+  const updateLeadStatus = (leadId, nextStatus) => {
+    setStatusMap((current) => {
+      const updated = { ...current, [leadId]: nextStatus }
+      saveStatusMap(statusStorageKey, updated)
+      return updated
+    })
+  }
+
   const closeModal = () => {
     if (isSubmitting) return
     setIsModalOpen(false)
@@ -76,14 +127,18 @@ export default function LeadsEntryPage() {
     setError('')
     setNotice('')
     try {
+      const { guestStatus, ...leadPayload } = form
       const response = await apiRequest('/leads', {
         method: 'POST',
-        body: form,
+        body: leadPayload,
       })
       setLeads((currentLeads) => [response.lead, ...currentLeads])
+      if (response.lead?.id) {
+        updateLeadStatus(response.lead.id, guestStatus || 'list')
+      }
       setIsModalOpen(false)
       setForm(initialForm)
-      setNotice('Lead entry added successfully.')
+      setNotice('Guest added successfully.')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -92,13 +147,22 @@ export default function LeadsEntryPage() {
   }
 
   const selectedState = states.find((state) => state.code === form.stateCode)
+  const counts = {
+    all: leads.length,
+    interested: leads.filter((lead) => getLeadStatus(lead) === 'interested').length,
+    not_interested: leads.filter((lead) => getLeadStatus(lead) === 'not_interested').length,
+    purchased: leads.filter((lead) => getLeadStatus(lead) === 'purchased').length,
+  }
+  const filteredLeads = activeTab === 'all'
+    ? leads
+    : leads.filter((lead) => getLeadStatus(lead) === activeTab)
 
   return (
     <section className="leads-entry-page">
       <header className="leads-entry-heading">
         <div>
           <span className="mini-label">Telecaller Workspace</span>
-          <h1>Leads Entry</h1>
+          <h1>Guest List</h1>
         </div>
         <button type="button" className="leads-add-button" onClick={() => {
           setNotice('')
@@ -106,25 +170,46 @@ export default function LeadsEntryPage() {
           setIsModalOpen(true)
         }}>
           <Icon name="plus" size={18} />
-          Add Entry
+          Add Guest
         </button>
       </header>
 
       {notice && <p className="leads-entry-notice" role="status">{notice}</p>}
       {error && !isModalOpen && <p className="dashboard-data-error" role="alert">{error}</p>}
 
+      <div className="guest-list-tabs" role="tablist" aria-label="Guest list categories">
+        {GUEST_TABS.map((tab) => {
+          const isSelected = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`guest-list-tab tone-${tab.key}${isSelected ? ' is-active' : ''}`}
+              onClick={() => setActiveTab(tab.key)}
+            >
+              <span className="guest-list-tab-label">{tab.label}</span>
+              <strong className="guest-list-tab-count">{counts[tab.key]}</strong>
+            </button>
+          )
+        })}
+      </div>
+
       <article className="dashboard-panel leads-table-panel">
         <div className="leads-table-heading">
           <div>
-            <h2>Customer Leads</h2>
-            <p>{leads.length} entr{leads.length === 1 ? 'y' : 'ies'}</p>
+            <h2>{GUEST_TABS.find((tab) => tab.key === activeTab)?.label || 'Guest List'}</h2>
+            <p>{filteredLeads.length} guest{filteredLeads.length === 1 ? '' : 's'}</p>
           </div>
         </div>
         <div className="employee-table-wrap">
           <table className="employee-table leads-table">
             <thead>
               <tr>
-                <th>Customer Name</th>
+                <th>Guest Name</th>
+                <th>Status</th>
+                <th>Call</th>
                 <th>Mobile Number</th>
                 <th>Lead ID</th>
                 <th>State</th>
@@ -138,24 +223,56 @@ export default function LeadsEntryPage() {
             </thead>
             <tbody>
               {isLoading ? (
-                <tr><td colSpan="10" className="sub-editor-feature-empty">Loading leads…</td></tr>
+                <tr><td colSpan="12" className="sub-editor-feature-empty">Loading guests…</td></tr>
               ) : error && !leads.length ? (
-                <tr><td colSpan="10" className="sub-editor-feature-empty">Leads could not be loaded.</td></tr>
-              ) : leads.length ? leads.map((lead) => (
-                <tr key={lead.id}>
-                  <td>{lead.customerName}</td>
-                  <td>{lead.mobileNumber}</td>
-                  <td>{lead.leadId}</td>
-                  <td>{lead.stateName || '—'}</td>
-                  <td>{lead.district}</td>
-                  <td>{lead.email || '—'}</td>
-                  <td>{lead.age ?? '—'}</td>
-                  <td>{lead.gender ? `${lead.gender[0].toUpperCase()}${lead.gender.slice(1)}` : '—'}</td>
-                  <td>{lead.note || '—'}</td>
-                  <td>{displayDate(lead.createdAt)}</td>
+                <tr><td colSpan="12" className="sub-editor-feature-empty">Guest list could not be loaded.</td></tr>
+              ) : filteredLeads.length ? filteredLeads.map((lead) => {
+                const leadStatus = getLeadStatus(lead)
+                const cleanPhone = String(lead.mobileNumber || '').replace(/\s+/g, '')
+                return (
+                  <tr key={lead.id}>
+                    <td>{lead.customerName}</td>
+                    <td>
+                      <select
+                        className={`guest-status-select tone-${leadStatus}`}
+                        value={leadStatus}
+                        aria-label={`Status for ${lead.customerName}`}
+                        onChange={(event) => updateLeadStatus(lead.id, event.target.value)}
+                      >
+                        {STATUS_OPTIONS.map((option) => (
+                          <option key={option.key} value={option.key}>{option.label}</option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      {leadStatus === 'interested' && cleanPhone ? (
+                        <a
+                          href={`tel:${cleanPhone}`}
+                          className="guest-call-button"
+                          aria-label={`Call ${lead.customerName}`}
+                        >
+                          <Icon name="phone" size={14} />
+                          <span>Call</span>
+                        </a>
+                      ) : '—'}
+                    </td>
+                    <td>{lead.mobileNumber}</td>
+                    <td>{lead.leadId}</td>
+                    <td>{lead.stateName || '—'}</td>
+                    <td>{lead.district}</td>
+                    <td>{lead.email || '—'}</td>
+                    <td>{lead.age ?? '—'}</td>
+                    <td>{lead.gender ? `${lead.gender[0].toUpperCase()}${lead.gender.slice(1)}` : '—'}</td>
+                    <td>{lead.note || '—'}</td>
+                    <td>{displayDate(lead.createdAt)}</td>
+                  </tr>
+                )
+              }) : (
+                <tr>
+                  <td colSpan="12" className="sub-editor-feature-empty">
+                    No guests in this category yet. Select <strong>Add Guest</strong> or update a guest status.
+                  </td>
                 </tr>
-              )) : (
-                <tr><td colSpan="10" className="sub-editor-feature-empty">No leads yet. Select <strong>Add Entry</strong> to add your first lead.</td></tr>
               )}
             </tbody>
           </table>
@@ -174,16 +291,16 @@ export default function LeadsEntryPage() {
           >
             <header className="assignment-modal-heading">
               <div>
-                <span className="mini-label">New lead</span>
-                <h2 id="leads-entry-modal-title">Add Lead Entry</h2>
-                <p>Enter the customer and location details below.</p>
+                <span className="mini-label">New guest</span>
+                <h2 id="leads-entry-modal-title">Add Guest</h2>
+                <p>Enter the guest and location details below.</p>
               </div>
               <button type="button" className="close-btn" aria-label="Close" onClick={closeModal}>×</button>
             </header>
 
             <form className="leads-entry-form" onSubmit={submitLead}>
               <label>
-                <span>Customer Name</span>
+                <span>Guest Name</span>
                 <input
                   type="text"
                   value={form.customerName}
@@ -203,6 +320,18 @@ export default function LeadsEntryPage() {
                   autoComplete="tel"
                   required
                 />
+              </label>
+              <label>
+                <span>Guest Category</span>
+                <select
+                  value={form.guestStatus}
+                  onChange={(event) => setForm({ ...form, guestStatus: event.target.value })}
+                  required
+                >
+                  {STATUS_OPTIONS.map((option) => (
+                    <option key={option.key} value={option.key}>{option.label}</option>
+                  ))}
+                </select>
               </label>
               <label>
                 <span>State / Union Territory</span>

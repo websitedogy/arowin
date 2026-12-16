@@ -129,7 +129,7 @@ describe('RoleDashboard (telecaller)', () => {
 
     const sidebarText = container.querySelector('#telecaller-sidebar')?.textContent || ''
     expect(sidebarText).toContain('Dashboard')
-    expect(sidebarText).toContain('Leads Entry')
+    expect(sidebarText).toContain('Guest List')
     expect(sidebarText).not.toContain('My Work')
     expect(sidebarText).not.toContain('Sales & Performance')
     expect(sidebarText).not.toContain('My Unlock Sales')

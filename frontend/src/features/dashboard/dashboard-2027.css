@@ -5905,3 +5905,239 @@ body,
     font-size: 0.82rem;
   }
 }
+
+/* ==========================================================================
+   PPT PRESENTATIONS (NAME + VIEW LIST & UPLOADED DETAILS TABLE)
+   ========================================================================== */
+
+.telecaller-ppt-presentations-page {
+  display: grid;
+  gap: 14px;
+}
+
+.telecaller-ppt-presentations-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.telecaller-ppt-presentations-header h1,
+.telecaller-ppt-presentations-top h1 {
+  margin: 2px 0 0;
+  color: #0f172a;
+  font-size: 1.4rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.telecaller-ppt-presentations-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ppt-presentation-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.ppt-presentations-count {
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.ppt-presentations-empty {
+  padding: 20px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.ppt-presentations-table-wrap,
+.ppt-presentation-detail-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.ppt-presentations-list-table,
+.ppt-presentation-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ppt-presentations-list-table th,
+.ppt-presentations-list-table td,
+.ppt-presentation-detail-table th,
+.ppt-presentation-detail-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.84rem;
+}
+
+.ppt-presentations-list-table thead th,
+.ppt-presentation-detail-table thead th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ppt-presentations-list-table thead th:last-child,
+.ppt-presentations-list-table tbody td:last-child {
+  width: 96px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.ppt-presentations-list-table tbody tr:last-child td,
+.ppt-presentation-detail-table tbody tr:last-child th,
+.ppt-presentation-detail-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.ppt-presentation-name-cell {
+  display: grid;
+  gap: 2px;
+}
+
+.ppt-presentation-name-cell strong {
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 780;
+}
+
+.ppt-presentation-name-cell small {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 620;
+}
+
+.ppt-presentation-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 14px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.ppt-presentation-view-btn:hover {
+  background: #0f172a;
+}
+
+.ppt-presentation-detail-table tbody th {
+  width: 34%;
+  max-width: 150px;
+  color: #475569;
+  font-size: 0.74rem;
+  font-weight: 780;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: #f8fafc;
+}
+
+.ppt-presentation-detail-table tbody td {
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.ppt-detail-link,
+.ppt-detail-map-link {
+  color: #1d4ed8;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.ppt-detail-location-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ppt-detail-muted {
+  color: #64748b;
+}
+
+.ppt-detail-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+
+.ppt-detail-image-card {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.ppt-detail-image-card img {
+  display: block;
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.ppt-detail-image-fallback {
+  display: grid;
+  place-items: center;
+  height: 76px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.ppt-detail-image-card figcaption {
+  color: #475569;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1024px) {
+  .telecaller-ppt-presentations-header,
+  .telecaller-ppt-presentations-top {
+    padding-left: 36px;
+  }
+}

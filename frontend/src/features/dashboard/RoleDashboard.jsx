@@ -23,6 +23,8 @@ import EmergencySalesPage from '../sales/EmergencySalesPage'
 import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
 import PptPage from '../ppt/PptPage'
+import TelecallerPptPresentationsPage from '../ppt/TelecallerPptPresentationsPage'
+import { loadSubmittedPptEntries, PPT_UPDATED_EVENT } from '../ppt/pptStorage'
 import TelecallerWorkspacePage from './TelecallerWorkspacePage'
 import TelecallerHistoryPage from './TelecallerHistoryPage'
 import TelecallerLiveMapPanel from './TelecallerLiveMapPanel'
@@ -91,6 +93,7 @@ const telecallerNavItems = [
   { label: 'My Income', path: '/telecaller/income', icon: 'wallet', available: true },
   { label: 'Daily Activities', path: '/telecaller/daily-activities', icon: 'file', available: true },
   { label: 'PPT', path: '/telecaller/ppt', icon: 'presentation', available: true },
+  { label: 'PPT Presentations', path: '/telecaller/ppt-presentations', icon: 'presentation', available: true },
   { label: 'My Unlock Sales', path: '/telecaller/sales', icon: 'trend', available: true },
   { label: 'Emergency Sales', path: '/telecaller/emergency-sales', icon: 'zap', available: true },
   { label: 'My Incentives', path: '/telecaller/incentives', icon: 'gift', available: true },
@@ -1247,6 +1250,19 @@ function TelecallerContent({
   const [kycStatus, setKycStatus] = useState('')
   const [dailyActivityCount, setDailyActivityCount] = useState(null)
   const [achieversCount, setAchieversCount] = useState(0)
+  const [pptPresentationsCount, setPptPresentationsCount] = useState(() => loadSubmittedPptEntries(user?.id).length)
+
+  useEffect(() => {
+    const syncPptCount = () => {
+      setPptPresentationsCount(loadSubmittedPptEntries(user?.id).length)
+    }
+    window.addEventListener(PPT_UPDATED_EVENT, syncPptCount)
+    window.addEventListener('storage', syncPptCount)
+    return () => {
+      window.removeEventListener(PPT_UPDATED_EVENT, syncPptCount)
+      window.removeEventListener('storage', syncPptCount)
+    }
+  }, [user?.id])
 
   useEffect(() => {
     let active = true
@@ -1337,6 +1353,10 @@ function TelecallerContent({
     return <PptPage user={user} />
   }
 
+  if (currentPath === '/telecaller/ppt-presentations') {
+    return <TelecallerPptPresentationsPage key={user?.id || 'guest'} user={user} />
+  }
+
   if (currentPath === '/telecaller/history') {
     return <TelecallerHistoryPage user={user} />
   }
@@ -1376,9 +1396,11 @@ function TelecallerContent({
     [
       {
         title: 'PPT Presentations',
-        badge: 'Slides',
+        badge: pptPresentationsCount > 0
+          ? `${pptPresentationsCount} ${pptPresentationsCount === 1 ? 'record' : 'records'}`
+          : 'View',
         tone: 'ppt',
-        path: '/telecaller/ppt',
+        path: '/telecaller/ppt-presentations',
       },
       {
         title: 'Daily Activities',

@@ -1,24 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from '../dashboard/components/Icon'
+import {
+  getPptStorageKey,
+  getTodayIstIsoDate,
+  loadSavedPptEntries,
+  savePptEntries,
+} from './pptStorage'
 
 const MAX_IMAGES = 5
-const DEFAULT_DAY_COUNT = 4
-
-function getStorageKey(userId) {
-  return `arowin_telecaller_ppt_tracker_v2_${userId || 'guest'}`
-}
-
-function getTodayIsoDate() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date())
-  const map = Object.fromEntries(parts.map((part) => [part.type, part.value]))
-  return `${map.year}-${map.month}-${map.day}`
-}
 
 function formatDisplayDate(isoDate) {
   if (!isoDate) return '—'
@@ -30,63 +20,6 @@ function formatDisplayDate(isoDate) {
     year: 'numeric',
     timeZone: 'Asia/Kolkata',
   }).format(parsed)
-}
-
-function createDailyDefaultEntries(isoDate) {
-  return Array.from({ length: DEFAULT_DAY_COUNT }, (_, index) => ({
-    id: `ppt-${isoDate}-${index + 1}`,
-    date: isoDate,
-    submission: null,
-  }))
-}
-
-function loadSavedEntries(storageKey) {
-  const today = getTodayIsoDate()
-  try {
-    const raw = window.localStorage.getItem(storageKey)
-    if (!raw) return createDailyDefaultEntries(today)
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return createDailyDefaultEntries(today)
-    }
-    const hasTodayRows = parsed.some((entry) => entry?.date === today)
-    if (!hasTodayRows) {
-      return [...createDailyDefaultEntries(today), ...parsed.filter((entry) => Boolean(entry?.submission))]
-    }
-    return parsed
-  } catch {
-    return createDailyDefaultEntries(today)
-  }
-}
-
-function saveEntries(storageKey, entries) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(entries))
-    return true
-  } catch {
-    // Strip heavy image previews if localStorage quota is tight so submission metadata still persists
-    try {
-      const compact = entries.map((entry) => (
-        entry.submission
-          ? {
-              ...entry,
-              submission: {
-                ...entry.submission,
-                images: (entry.submission.images || []).map((img) => ({
-                  id: img.id,
-                  name: img.name,
-                  dataUrl: '',
-                })),
-              },
-            }
-          : entry
-      ))
-      window.localStorage.setItem(storageKey, JSON.stringify(compact))
-      return true
-    } catch {
-      return false
-    }
-  }
 }
 
 function readFileAsDataUrl(file) {
@@ -147,8 +80,8 @@ async function compressImagePreview(file) {
 }
 
 export default function TelecallerPptTracker({ user, companyPpt = null, onToggleSlides = null, showSlides = false }) {
-  const storageKey = useMemo(() => getStorageKey(user?.id), [user?.id])
-  const [entries, setEntries] = useState(() => loadSavedEntries(storageKey))
+  const storageKey = useMemo(() => getPptStorageKey(user?.id), [user?.id])
+  const [entries, setEntries] = useState(() => loadSavedPptEntries(storageKey))
   const [activeEntryId, setActiveEntryId] = useState(null)
   const [formName, setFormName] = useState('')
   const [formMobile, setFormMobile] = useState('')
@@ -302,12 +235,12 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
     ))
 
     setEntries(nextEntries)
-    saveEntries(storageKey, nextEntries)
+    savePptEntries(storageKey, nextEntries)
     closeUnlockModal()
   }
 
   const handleAddTodayRow = () => {
-    const today = getTodayIsoDate()
+    const today = getTodayIstIsoDate()
     const nextEntry = {
       id: `ppt-${today}-${Date.now()}-${entries.length + 1}`,
       date: today,
@@ -315,7 +248,7 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
     }
     const nextEntries = [...entries, nextEntry]
     setEntries(nextEntries)
-    saveEntries(storageKey, nextEntries)
+    savePptEntries(storageKey, nextEntries)
   }
 
   return (

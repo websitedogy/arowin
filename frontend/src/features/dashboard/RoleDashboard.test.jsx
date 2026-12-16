@@ -72,6 +72,7 @@ describe('RoleDashboard (telecaller)', () => {
   })
 
   it('renders the telecaller home dashboard without crashing', async () => {
+    const onNavigate = vi.fn()
     root = createRoot(container)
     await act(async () => {
       root.render(
@@ -80,7 +81,7 @@ describe('RoleDashboard (telecaller)', () => {
           onUserUpdate={vi.fn()}
           onLogout={vi.fn()}
           currentPath="/telecaller"
-          onNavigate={vi.fn()}
+          onNavigate={onNavigate}
         />,
       )
     })
@@ -137,6 +138,16 @@ describe('RoleDashboard (telecaller)', () => {
     const bottomNavText = container.querySelector('.workspace-bottom-nav')?.textContent || ''
     expect(bottomNavText).toContain('History')
     expect(bottomNavText).not.toContain('My Income')
+
+    await act(async () => {
+      container.querySelector('.telecaller-grid-card.tone-ppt')?.click()
+    })
+    expect(onNavigate).toHaveBeenCalledWith('/telecaller/ppt-presentations')
+
+    await act(async () => {
+      container.querySelector('.workspace-bottom-nav-item.is-ppt')?.click()
+    })
+    expect(onNavigate).toHaveBeenCalledWith('/telecaller/ppt')
   })
 
   it('tracks live GPS kilometers and movement direction on the Telecaller map', async () => {
@@ -153,6 +164,7 @@ describe('RoleDashboard (telecaller)', () => {
       configurable: true,
     })
 
+    const onNavigate = vi.fn()
     root = createRoot(container)
     await act(async () => {
       root.render(
@@ -161,7 +173,7 @@ describe('RoleDashboard (telecaller)', () => {
           onUserUpdate={vi.fn()}
           onLogout={vi.fn()}
           currentPath="/telecaller"
-          onNavigate={vi.fn()}
+          onNavigate={onNavigate}
         />,
       )
     })

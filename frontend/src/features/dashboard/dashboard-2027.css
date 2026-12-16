@@ -5514,3 +5514,218 @@ body,
     font-size: 0.84rem;
   }
 }
+
+/* ==========================================================================
+   TELECALLER UNIFIED HISTORY PAGE & BOTTOM NAV HISTORY ICON
+   ========================================================================== */
+
+.workspace-bottom-nav-item.tone-clock {
+  --nav-accent: #2563eb;
+}
+
+.telecaller-history-page {
+  display: grid;
+  gap: 14px;
+}
+
+.telecaller-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.telecaller-history-header h1 {
+  margin: 2px 0 0;
+  color: #0f172a;
+  font-size: 1.45rem;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+.telecaller-history-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e3a8a;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.telecaller-history-refresh-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.telecaller-history-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.telecaller-history-filter-field,
+.telecaller-history-search-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.telecaller-history-filter-field > span,
+.telecaller-history-search-field > span {
+  color: #475569;
+  font-size: 0.7rem;
+  font-weight: 780;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.telecaller-history-filter-field select,
+.telecaller-history-search-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.telecaller-history-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.telecaller-history-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 740;
+  cursor: pointer;
+}
+
+.telecaller-history-pill strong {
+  color: #0f172a;
+  font-size: 0.74rem;
+  font-weight: 840;
+}
+
+.telecaller-history-pill.is-active {
+  border-color: #1d4ed8;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.telecaller-history-pill.is-active strong {
+  color: #1d4ed8;
+}
+
+.telecaller-history-list {
+  display: grid;
+  gap: 10px;
+}
+
+.telecaller-history-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-left: 3.5px solid #2563eb;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.telecaller-history-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.telecaller-history-cat {
+  color: #1d4ed8;
+  font-size: 0.68rem;
+  font-weight: 820;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.telecaller-history-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 0.66rem;
+  font-weight: 780;
+  text-transform: capitalize;
+}
+
+.telecaller-history-status.is-approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.telecaller-history-status.is-pending {
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.telecaller-history-status.is-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.telecaller-history-card-title {
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 780;
+}
+
+.telecaller-history-card-detail {
+  margin: 0;
+  color: #475569;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.telecaller-history-card-date {
+  color: #64748b;
+  font-size: 0.71rem;
+  font-weight: 650;
+}
+
+.telecaller-history-empty {
+  margin: 0;
+  padding: 18px 12px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 680px) {
+  .telecaller-history-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .telecaller-history-search-field {
+    grid-column: 1 / -1;
+  }
+}

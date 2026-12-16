@@ -24,6 +24,7 @@ import TeamLeaderStatesPage from './TeamLeaderStatesPage'
 import TeamLeaderDistrictLeadsPage from './TeamLeaderDistrictLeadsPage'
 import PptPage from '../ppt/PptPage'
 import TelecallerWorkspacePage from './TelecallerWorkspacePage'
+import TelecallerHistoryPage from './TelecallerHistoryPage'
 import TelecallerLiveMapPanel from './TelecallerLiveMapPanel'
 import { formatOfficeClockTime, resolveTelecallerFloatingAction } from './telecallerFloatingAction'
 import './dashboard-2027.css'
@@ -99,6 +100,7 @@ const telecallerNavItems = [
   { label: 'Workspace', path: '/telecaller/workspace', icon: 'briefcase', available: true },
   { label: 'Joining Letter', path: '/telecaller/joining-letter', icon: 'file', available: true },
   { label: 'Leave', path: '/telecaller/leave', icon: 'calendar', available: true },
+  { label: 'History', path: '/telecaller/history', icon: 'clock', available: true },
 ]
 
 const activityMonthOptions = Array.from({ length: 12 }, (_, offset) => {
@@ -274,7 +276,7 @@ function WorkspaceBottomNav({ isTeamLeader, currentPath, onNavigate, unlockSales
       { label: 'Emergency Sales', path: '/telecaller/emergency-sales', icon: 'zap' },
       { label: 'PPT', path: '/telecaller/ppt', icon: 'plus', isPpt: true },
       { label: 'Sales', path: '/telecaller/sales', icon: 'chart', requiresEmergencyCompletion: true },
-      { label: 'My Income', path: '/telecaller/income', icon: 'wallet' },
+      { label: 'History', path: '/telecaller/history', icon: 'clock' },
     ]
 
   return (
@@ -1333,6 +1335,10 @@ function TelecallerContent({
 
   if (currentPath === '/telecaller/ppt') {
     return <PptPage user={user} />
+  }
+
+  if (currentPath === '/telecaller/history') {
+    return <TelecallerHistoryPage user={user} />
   }
 
   const checkedInTimestamp = todayAttendance?.today?.checkedInAt || todayAttendance?.checkInTime || null

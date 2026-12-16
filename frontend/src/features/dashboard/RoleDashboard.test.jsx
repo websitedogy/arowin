@@ -133,6 +133,10 @@ describe('RoleDashboard (telecaller)', () => {
     expect(sidebarText).not.toContain('My Work')
     expect(sidebarText).not.toContain('Sales & Performance')
     expect(sidebarText).not.toContain('My Unlock Sales')
+
+    const bottomNavText = container.querySelector('.workspace-bottom-nav')?.textContent || ''
+    expect(bottomNavText).toContain('History')
+    expect(bottomNavText).not.toContain('My Income')
   })
 
   it('tracks live GPS kilometers and movement direction on the Telecaller map', async () => {

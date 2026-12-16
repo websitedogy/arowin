@@ -113,6 +113,7 @@ export default function TelecallerHistoryPage({ user }) {
   const [selectedMonth, setSelectedMonth] = useState(() => getCurrentIstMonth())
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [refreshTick, setRefreshTick] = useState(0)
   const [historyState, setHistoryState] = useState({
     loadedKey: '',
@@ -318,20 +319,39 @@ export default function TelecallerHistoryPage({ user }) {
   return (
     <section className="telecaller-history-page" aria-label="Telecaller history">
       <header className="telecaller-history-header">
-        <div>
+        <div className="telecaller-history-title-copy">
           <span className="mini-label">Telecaller Workspace</span>
           <h1>History</h1>
         </div>
-        <button
-          type="button"
-          className="telecaller-history-refresh-btn"
-          onClick={() => setRefreshTick((value) => value + 1)}
-          disabled={isLoading}
-          aria-label="Refresh history"
-        >
-          <Icon name="refresh" size={15} />
-          <span>Refresh</span>
-        </button>
+        <div className="telecaller-history-header-actions">
+          <button
+            type="button"
+            className={`telecaller-history-search-toggle${isSearchOpen ? ' is-active' : ''}`}
+            onClick={() => {
+              if (isSearchOpen) {
+                setSearchQuery('')
+                setIsSearchOpen(false)
+              } else {
+                setIsSearchOpen(true)
+              }
+            }}
+            aria-label={isSearchOpen ? 'Close history search' : 'Search history'}
+            aria-expanded={isSearchOpen}
+            title="Search history"
+          >
+            <Icon name={isSearchOpen ? 'close' : 'search'} size={16} />
+          </button>
+          <button
+            type="button"
+            className="telecaller-history-refresh-btn"
+            onClick={() => setRefreshTick((value) => value + 1)}
+            disabled={isLoading}
+            aria-label="Refresh history"
+          >
+            <Icon name="refresh" size={15} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </header>
 
       <div className="telecaller-history-controls">
@@ -362,37 +382,31 @@ export default function TelecallerHistoryPage({ user }) {
             ))}
           </select>
         </label>
+      </div>
 
-        <label className="telecaller-history-search-field">
-          <span>Search</span>
+      {isSearchOpen && (
+        <div className="telecaller-history-search-bar">
+          <Icon name="search" size={15} />
           <input
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
             placeholder="Search ID, name, status…"
             aria-label="Search history records"
+            autoFocus
           />
-        </label>
-      </div>
-
-      <div className="telecaller-history-pills" role="tablist" aria-label="History category tabs">
-        {HISTORY_CATEGORIES.map((cat) => {
-          const active = selectedCategory === cat.key
-          return (
+          {searchQuery && (
             <button
-              key={cat.key}
               type="button"
-              role="tab"
-              aria-selected={active}
-              className={`telecaller-history-pill${active ? ' is-active' : ''}`}
-              onClick={() => setSelectedCategory(cat.key)}
+              className="telecaller-history-search-clear"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
             >
-              <span>{cat.label}</span>
-              <strong>{categoryCounts[cat.key] || 0}</strong>
+              ×
             </button>
-          )
-        })}
-      </div>
+          )}
+        </div>
+      )}
 
       <div className="telecaller-history-list">
         {isLoading ? (

@@ -168,6 +168,10 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
     expect(container.textContent).toContain('casual leave')
 
+    // Duplicate outside pills are not rendered; search input stays hidden until icon clicked
+    expect(container.querySelector('.telecaller-history-pills')).toBeNull()
+    expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
+
     // Filter using dropdown to Attendance
     const select = container.querySelector('select[aria-label="Filter history by type"]')
     await act(async () => {
@@ -179,11 +183,25 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).not.toContain('ARW-EMG-1')
     expect(container.textContent).not.toContain('PPT Unlock · Suresh Kumar')
 
-    // Switch via category pill to PPT
-    const pptTab = Array.from(container.querySelectorAll('.telecaller-history-pill'))
-      .find((btn) => btn.textContent.includes('PPT'))
+    // Reset filter to All Histories, then open search box via search icon button
     await act(async () => {
-      pptTab.click()
+      select.value = 'all'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+
+    const searchBtn = container.querySelector('button[aria-label="Search history"]')
+    expect(searchBtn).not.toBeNull()
+    await act(async () => {
+      searchBtn.click()
+    })
+
+    const searchInput = container.querySelector('input[aria-label="Search history records"]')
+    expect(searchInput).not.toBeNull()
+
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+      setter.call(searchInput, 'Suresh')
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }))
     })
 
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')

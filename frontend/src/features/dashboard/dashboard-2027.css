@@ -5543,6 +5543,30 @@ body,
   letter-spacing: -0.02em;
 }
 
+.telecaller-history-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.telecaller-history-search-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1e3a8a;
+  cursor: pointer;
+}
+
+.telecaller-history-search-toggle.is-active {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
 .telecaller-history-refresh-btn {
   display: inline-flex;
   align-items: center;
@@ -5566,19 +5590,17 @@ body,
 
 .telecaller-history-controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.telecaller-history-filter-field,
-.telecaller-history-search-field {
+.telecaller-history-filter-field {
   display: grid;
   gap: 4px;
   min-width: 0;
 }
 
-.telecaller-history-filter-field > span,
-.telecaller-history-search-field > span {
+.telecaller-history-filter-field > span {
   color: #475569;
   font-size: 0.7rem;
   font-weight: 780;
@@ -5586,8 +5608,7 @@ body,
   letter-spacing: 0.04em;
 }
 
-.telecaller-history-filter-field select,
-.telecaller-history-search-field input {
+.telecaller-history-filter-field select {
   width: 100%;
   min-width: 0;
   min-height: 38px;
@@ -5600,41 +5621,40 @@ body,
   font-size: 0.82rem;
 }
 
-.telecaller-history-pills {
+.telecaller-history-search-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.telecaller-history-pill {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 11px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 10px;
   background: #ffffff;
-  color: #475569;
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 740;
-  cursor: pointer;
+  color: #64748b;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.08);
 }
 
-.telecaller-history-pill strong {
+.telecaller-history-search-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  border: none;
+  outline: none;
+  background: transparent;
   color: #0f172a;
-  font-size: 0.74rem;
-  font-weight: 840;
+  font: inherit;
+  font-size: 0.84rem;
 }
 
-.telecaller-history-pill.is-active {
-  border-color: #1d4ed8;
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-
-.telecaller-history-pill.is-active strong {
-  color: #1d4ed8;
+.telecaller-history-search-clear {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
 .telecaller-history-list {
@@ -5720,12 +5740,8 @@ body,
   font-size: 0.84rem;
 }
 
-@media (max-width: 680px) {
-  .telecaller-history-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .telecaller-history-search-field {
-    grid-column: 1 / -1;
+@media (max-width: 1024px) {
+  .telecaller-history-title-copy {
+    padding-left: 36px;
   }
 }

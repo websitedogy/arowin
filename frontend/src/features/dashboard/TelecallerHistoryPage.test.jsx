@@ -168,8 +168,9 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
     expect(container.textContent).toContain('casual leave')
 
-    // Duplicate outside pills are not rendered; search input stays hidden until icon clicked
+    // Duplicate outside pills and Refresh button are not rendered; search input stays hidden until icon clicked
     expect(container.querySelector('.telecaller-history-pills')).toBeNull()
+    expect(container.querySelector('button[aria-label="Refresh history"]')).toBeNull()
     expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
 
     // Filter using dropdown to Attendance
@@ -183,7 +184,7 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).not.toContain('ARW-EMG-1')
     expect(container.textContent).not.toContain('PPT Unlock · Suresh Kumar')
 
-    // Reset filter to All Histories, then open search box via search icon button
+    // Reset filter to All Histories, then open compact inline search box right inside header
     await act(async () => {
       select.value = 'all'
       select.dispatchEvent(new Event('change', { bubbles: true }))
@@ -195,7 +196,8 @@ describe('TelecallerHistoryPage', () => {
       searchBtn.click()
     })
 
-    const searchInput = container.querySelector('input[aria-label="Search history records"]')
+    expect(container.querySelector('.telecaller-history-search-bar')).toBeNull()
+    const searchInput = container.querySelector('.telecaller-history-header input[aria-label="Search history records"]')
     expect(searchInput).not.toBeNull()
 
     await act(async () => {
@@ -206,5 +208,12 @@ describe('TelecallerHistoryPage', () => {
 
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
     expect(container.textContent).not.toContain('Attendance · Present')
+
+    const closeSearchBtn = container.querySelector('button[aria-label="Close history search"]')
+    expect(closeSearchBtn).not.toBeNull()
+    await act(async () => {
+      closeSearchBtn.click()
+    })
+    expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
   })
 })

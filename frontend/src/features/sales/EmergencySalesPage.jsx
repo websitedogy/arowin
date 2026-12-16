@@ -112,15 +112,9 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
     rejected: overview?.rejectedSales?.count ?? 0,
   }
 
-  const filteredSales = (overview?.emergencySales || []).filter((sale) => sale.status === activeTab)
-
   return (
     <section className="sub-editor-feature-page emergency-sales-employee-page">
-      <header className="emergency-sales-page-heading">
-        <div>
-          <span className="mini-label">{user?.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace</span>
-          <h1>Emergency Sales</h1>
-        </div>
+      <div className="emergency-sales-page-heading is-actions-only">
         <div className="emergency-sales-dropdown-wrap" ref={menuRef}>
           <button
             type="button"
@@ -130,7 +124,7 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
             onClick={() => setIsMenuOpen((open) => !open)}
           >
             <span>Emergency Sales</span>
-            <Icon name="down" size={15} />
+            <Icon name="down" size={14} />
           </button>
           {isMenuOpen && (
             <div className="emergency-sales-dropdown-menu" role="menu" aria-label="Emergency sales options">
@@ -150,7 +144,7 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
             </div>
           )}
         </div>
-      </header>
+      </div>
 
       {error && <p className="dashboard-data-error" role="alert">Emergency sales could not be loaded: {error}</p>}
 
@@ -219,49 +213,6 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
           )
         })}
       </div>
-
-      <article className="dashboard-panel emergency-assignment-panel emergency-submission-history">
-        <div className="panel-title">
-          <h2>{STATUS_TABS.find((tab) => tab.key === activeTab)?.label} Sales</h2>
-          <span className="unlock-sales-record-count">
-            {isLoading ? 'Loading…' : `${filteredSales.length} records`}
-          </span>
-        </div>
-        <div className="employee-table-wrap">
-          <table className="employee-table emergency-assignment-table">
-            <thead>
-              <tr>
-                <th>Submitted</th>
-                <th>Customer ID</th>
-                <th>Package</th>
-                <th>Status</th>
-                <th>Note</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr><td colSpan="5" className="sub-editor-feature-empty">Loading emergency sales…</td></tr>
-              ) : error ? (
-                <tr><td colSpan="5" className="sub-editor-feature-empty">Emergency sales are unavailable.</td></tr>
-              ) : filteredSales.length ? filteredSales.map((sale) => (
-                <tr key={sale.id}>
-                  <td>{displayDate(sale.createdAt)}</td>
-                  <td>{sale.customerReference}</td>
-                  <td>{formatUsdt(sale.packageAmount)}</td>
-                  <td><span className={`sales-status-badge is-${sale.status}`}>{sale.status}</span></td>
-                  <td>{sale.rejectionReason || (sale.status === 'pending' ? 'Awaiting Sub Editor review' : '—')}</td>
-                </tr>
-              )) : (
-                <tr>
-                  <td colSpan="5" className="sub-editor-feature-empty">
-                    No {activeTab} emergency sales yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </article>
 
       {selectedCategory && (
         <VerifiedSaleSubmissionModal

@@ -121,6 +121,10 @@ describe('EmergencySalesPage', () => {
       )
     })
 
+    // Emergency Sales page title and Pending Sales container are omitted
+    expect(container.querySelector('h1')).toBeNull()
+    expect(container.querySelector('.emergency-submission-history')).toBeNull()
+
     const banner = container.querySelector('.emergency-target-banner')
     expect(banner?.textContent).toContain('Emergency Sales Target')
     expect(banner?.textContent).toContain('1,500 USDT')
@@ -133,17 +137,11 @@ describe('EmergencySalesPage', () => {
     expect(tabs[1].textContent).toContain('Approved')
     expect(tabs[2].textContent).toContain('Rejected')
 
-    // Pending row visible by default
-    expect(container.textContent).toContain('ARW-PEND-1')
-    expect(container.textContent).not.toContain('ARW-APP-1')
-
     // Switch to Approved tab
     await act(async () => {
       tabs[1].click()
     })
     expect(tabs[1].getAttribute('aria-selected')).toBe('true')
-    expect(container.textContent).toContain('ARW-APP-1')
-    expect(container.textContent).not.toContain('ARW-PEND-1')
 
     // Open Emergency Sales dropdown
     const dropdownTrigger = container.querySelector('.emergency-sales-done-button')

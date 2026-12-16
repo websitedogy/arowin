@@ -114,13 +114,12 @@ export default function TelecallerHistoryPage({ user }) {
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [refreshTick, setRefreshTick] = useState(0)
   const [historyState, setHistoryState] = useState({
     loadedKey: '',
     items: [],
   })
 
-  const currentKey = `${user?.id || 'guest'}::${selectedMonth}::${refreshTick}`
+  const currentKey = `${user?.id || 'guest'}::${selectedMonth}`
   const isLoading = historyState.loadedKey !== currentKey
 
   useEffect(() => {
@@ -324,33 +323,42 @@ export default function TelecallerHistoryPage({ user }) {
           <h1>History</h1>
         </div>
         <div className="telecaller-history-header-actions">
-          <button
-            type="button"
-            className={`telecaller-history-search-toggle${isSearchOpen ? ' is-active' : ''}`}
-            onClick={() => {
-              if (isSearchOpen) {
-                setSearchQuery('')
-                setIsSearchOpen(false)
-              } else {
-                setIsSearchOpen(true)
-              }
-            }}
-            aria-label={isSearchOpen ? 'Close history search' : 'Search history'}
-            aria-expanded={isSearchOpen}
-            title="Search history"
-          >
-            <Icon name={isSearchOpen ? 'close' : 'search'} size={16} />
-          </button>
-          <button
-            type="button"
-            className="telecaller-history-refresh-btn"
-            onClick={() => setRefreshTick((value) => value + 1)}
-            disabled={isLoading}
-            aria-label="Refresh history"
-          >
-            <Icon name="refresh" size={15} />
-            <span>Refresh</span>
-          </button>
+          {isSearchOpen ? (
+            <div className="telecaller-history-inline-search">
+              <Icon name="search" size={14} />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Search..."
+                aria-label="Search history records"
+                autoFocus
+              />
+              <button
+                type="button"
+                className="telecaller-history-search-close"
+                onClick={() => {
+                  setSearchQuery('')
+                  setIsSearchOpen(false)
+                }}
+                aria-label="Close history search"
+                title="Close search"
+              >
+                <Icon name="close" size={13} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="telecaller-history-search-toggle"
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search history"
+              aria-expanded={false}
+              title="Search history"
+            >
+              <Icon name="search" size={16} />
+            </button>
+          )}
         </div>
       </header>
 
@@ -383,30 +391,6 @@ export default function TelecallerHistoryPage({ user }) {
           </select>
         </label>
       </div>
-
-      {isSearchOpen && (
-        <div className="telecaller-history-search-bar">
-          <Icon name="search" size={15} />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search ID, name, status…"
-            aria-label="Search history records"
-            autoFocus
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="telecaller-history-search-clear"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-            >
-              ×
-            </button>
-          )}
-        </div>
-      )}
 
       <div className="telecaller-history-list">
         {isLoading ? (

@@ -198,10 +198,6 @@ export default function EmployeeKycPage({ user }) {
                 </button>
               ))}
             </nav>
-            <div className="employee-kyc-security">
-              <Icon name="settings" size={17} />
-              <span><strong>Private & secure</strong><small>Identity and bank numbers are encrypted. Documents are stored privately.</small></span>
-            </div>
           </aside>
 
           <form className="employee-kyc-card" onSubmit={submitKyc}>

@@ -3185,9 +3185,6 @@
 }
 
 .my-incentives-total {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
   margin-bottom: 16px;
   padding: 18px;
 }
@@ -3202,6 +3199,14 @@
 
 .my-incentives-page .my-incentives-total {
   padding: 0;
+}
+
+.my-incentives-total-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 12px;
+  white-space: nowrap;
 }
 
 .my-incentives-page .unlock-sales-panel {

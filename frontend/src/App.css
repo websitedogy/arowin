@@ -13051,6 +13051,18 @@ button.budget-card:focus-visible {
   font-size: .78rem;
 }
 
+.daily-activity-history-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.daily-activity-history-actions > span {
+  color: #64748b;
+  font-size: .78rem;
+}
+
 .daily-activity-toolbar {
   display: grid;
   gap: 11px;

@@ -359,17 +359,7 @@ export default function DailyActivitiesPage({ user }) {
           </div>
           <span className="daily-activity-total">{activities.length} submission{activities.length === 1 ? '' : 's'}</span>
         </header>
-      ) : (
-        <div className="daily-activity-top-actions">
-          <button
-            type="button"
-            className="daily-activity-today-button"
-            onClick={() => setShowTaskModal(true)}
-          >
-            Today task
-          </button>
-        </div>
-      )}
+      ) : null}
 
       {(isSubEditor || !showTaskModal) && error && <p className="daily-activity-feedback is-error" role="alert">{error}</p>}
       {(isSubEditor || !showTaskModal) && message && <p className="daily-activity-feedback is-success" role="status">{message}</p>}
@@ -380,9 +370,17 @@ export default function DailyActivitiesPage({ user }) {
             <div className="daily-activity-list-heading">
               <div>
                 <h2 id="my-activity-history-title">My activity history</h2>
-                <p>Review your submitted platforms, screenshots, and video verification status.</p>
               </div>
-              <span>{activities.length} submission{activities.length === 1 ? '' : 's'}</span>
+              <div className="daily-activity-history-actions">
+                <span>{activities.length} submission{activities.length === 1 ? '' : 's'}</span>
+                <button
+                  type="button"
+                  className="daily-activity-today-button"
+                  onClick={() => setShowTaskModal(true)}
+                >
+                  Today task
+                </button>
+              </div>
             </div>
             {isLoading ? (
               <p className="daily-activity-empty" role="status">Loading activity history…</p>

@@ -366,10 +366,10 @@ export default function DailyActivitiesPage({ user }) {
 
       {!isSubEditor && (
         <>
-          <section className="daily-activity-list-section" aria-labelledby="my-activity-history-title">
+          <section className="daily-activity-list-section daily-activity-history-section" aria-labelledby="my-activity-history-title">
             <div className="daily-activity-list-heading">
               <div>
-                <h2 id="my-activity-history-title">My activity history</h2>
+                <h2 id="my-activity-history-title">Activity history</h2>
               </div>
               <div className="daily-activity-history-actions">
                 <span>{activities.length} submission{activities.length === 1 ? '' : 's'}</span>
@@ -383,11 +383,11 @@ export default function DailyActivitiesPage({ user }) {
               </div>
             </div>
             {isLoading ? (
-              <p className="daily-activity-empty" role="status">Loading activity history…</p>
+              <p className="daily-activity-empty daily-activity-history-empty" role="status">Loading activity history…</p>
             ) : error && activities.length === 0 ? (
               <p className="daily-activity-feedback is-error" role="alert">{error}</p>
             ) : activities.length === 0 ? (
-              <p className="daily-activity-empty">You have not submitted any activities yet.</p>
+              <p className="daily-activity-empty daily-activity-history-empty">You have not submitted any activities yet.</p>
             ) : submissionsTable}
           </section>
         </>

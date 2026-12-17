@@ -45,7 +45,7 @@ describe('DailyActivitiesPage platforms', () => {
       root.render(<DailyActivitiesPage user={{ id: 2, role: 'telecaller' }} />)
     })
 
-    expect(container.querySelector('#my-activity-history-title')?.textContent).toBe('My activity history')
+    expect(container.querySelector('#my-activity-history-title')?.textContent).toBe('Activity history')
     expect(container.textContent).not.toContain('Review your submitted platforms, screenshots, and video verification status.')
 
     const todayTaskBtn = container.querySelector('.daily-activity-today-button')

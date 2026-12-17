@@ -12883,6 +12883,14 @@ button.budget-card:focus-visible {
   box-shadow: 0 5px 16px rgba(31, 83, 144, .06);
 }
 
+.daily-activity-history-section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .daily-activity-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -13061,6 +13069,12 @@ button.budget-card:focus-visible {
 .daily-activity-history-actions > span {
   color: #64748b;
   font-size: .78rem;
+}
+
+.daily-activity-history-empty {
+  padding: 18px 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .daily-activity-toolbar {
@@ -13803,6 +13817,29 @@ button.budget-card:focus-visible {
 @media (max-width: 620px) {
   .daily-activity-form {
     grid-template-columns: 1fr;
+  }
+
+  .daily-activity-history-section .daily-activity-list-heading {
+    gap: 8px;
+  }
+
+  .daily-activity-history-section .daily-activity-list-heading h2 {
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .daily-activity-history-actions {
+    gap: 8px;
+  }
+
+  .daily-activity-history-actions > span {
+    font-size: .7rem;
+  }
+
+  .daily-activity-history-actions .daily-activity-today-button {
+    min-height: 38px;
+    padding: 7px 9px;
+    font-size: .76rem;
   }
 
   .daily-activity-form-heading,

@@ -82,7 +82,7 @@ export default function LeadsEntryPage({ user }) {
     let active = true
     apiRequest('/leads')
       .then((response) => {
-        if (active) setLeads(response.leads)
+        if (active) setLeads(Array.isArray(response?.leads) ? response.leads : [])
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
@@ -93,7 +93,7 @@ export default function LeadsEntryPage({ user }) {
 
     apiRequest('/territories')
       .then((response) => {
-        if (active) setStates(response.states)
+        if (active) setStates(Array.isArray(response?.states) ? response.states : [])
       })
       .catch((requestError) => {
         if (active) setTerritoryError(requestError.message)
@@ -158,19 +158,20 @@ export default function LeadsEntryPage({ user }) {
     : leads.filter((lead) => getLeadStatus(lead) === activeTab)
 
   return (
-    <section className="leads-entry-page">
-      <header className="leads-entry-heading">
-        <div>
-          <span className="mini-label">Telecaller Workspace</span>
-          <h1>Guest List</h1>
-        </div>
-        <button type="button" className="leads-add-button" onClick={() => {
-          setNotice('')
-          setError('')
-          setIsModalOpen(true)
-        }}>
-          <Icon name="plus" size={18} />
-          Add Guest
+    <section className="leads-entry-page guest-list-page">
+      <header className="leads-entry-heading guest-list-heading">
+        <h1>Guest List</h1>
+        <button
+          type="button"
+          className="leads-add-button guest-add-button"
+          onClick={() => {
+            setNotice('')
+            setError('')
+            setIsModalOpen(true)
+          }}
+        >
+          <Icon name="plus" size={14} />
+          <span>Add Guest</span>
         </button>
       </header>
 
@@ -196,15 +197,13 @@ export default function LeadsEntryPage({ user }) {
         })}
       </div>
 
-      <article className="dashboard-panel leads-table-panel">
-        <div className="leads-table-heading">
-          <div>
-            <h2>{GUEST_TABS.find((tab) => tab.key === activeTab)?.label || 'Guest List'}</h2>
-            <p>{filteredLeads.length} guest{filteredLeads.length === 1 ? '' : 's'}</p>
-          </div>
-        </div>
-        <div className="employee-table-wrap">
-          <table className="employee-table leads-table">
+      {isLoading ? (
+        <p className="guest-list-empty" role="status">Loading guests…</p>
+      ) : error && !leads.length ? (
+        <p className="guest-list-empty" role="alert">Guest list could not be loaded.</p>
+      ) : filteredLeads.length ? (
+        <div className="guest-list-table-wrap">
+          <table className="guest-list-table" aria-label="Guest list">
             <thead>
               <tr>
                 <th>Guest Name</th>
@@ -222,16 +221,12 @@ export default function LeadsEntryPage({ user }) {
               </tr>
             </thead>
             <tbody>
-              {isLoading ? (
-                <tr><td colSpan="12" className="sub-editor-feature-empty">Loading guests…</td></tr>
-              ) : error && !leads.length ? (
-                <tr><td colSpan="12" className="sub-editor-feature-empty">Guest list could not be loaded.</td></tr>
-              ) : filteredLeads.length ? filteredLeads.map((lead) => {
+              {filteredLeads.map((lead) => {
                 const leadStatus = getLeadStatus(lead)
                 const cleanPhone = String(lead.mobileNumber || '').replace(/\s+/g, '')
                 return (
                   <tr key={lead.id}>
-                    <td>{lead.customerName}</td>
+                    <td className="guest-name-cell">{lead.customerName}</td>
                     <td>
                       <select
                         className={`guest-status-select tone-${leadStatus}`}
@@ -267,24 +262,22 @@ export default function LeadsEntryPage({ user }) {
                     <td>{displayDate(lead.createdAt)}</td>
                   </tr>
                 )
-              }) : (
-                <tr>
-                  <td colSpan="12" className="sub-editor-feature-empty">
-                    No guests in this category yet. Select <strong>Add Guest</strong> or update a guest status.
-                  </td>
-                </tr>
-              )}
+              })}
             </tbody>
           </table>
         </div>
-      </article>
+      ) : (
+        <p className="guest-list-empty" role="status">
+          No guests in this category yet. Select <strong>Add Guest</strong> or update a guest status.
+        </p>
+      )}
 
       {isModalOpen && (
         <div className="modal-backdrop leads-modal-backdrop" role="presentation" onMouseDown={(event) => {
           if (event.target === event.currentTarget) closeModal()
         }}>
           <section
-            className="assignment-modal leads-entry-modal"
+            className="assignment-modal leads-entry-modal guest-entry-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="leads-entry-modal-title"
@@ -298,13 +291,14 @@ export default function LeadsEntryPage({ user }) {
               <button type="button" className="close-btn" aria-label="Close" onClick={closeModal}>×</button>
             </header>
 
-            <form className="leads-entry-form" onSubmit={submitLead}>
+            <form className="leads-entry-form guest-entry-form" onSubmit={submitLead}>
               <label>
                 <span>Guest Name</span>
                 <input
                   type="text"
                   value={form.customerName}
                   onChange={(event) => setForm({ ...form, customerName: event.target.value })}
+                  placeholder="Enter guest name"
                   maxLength={120}
                   autoComplete="name"
                   required
@@ -316,6 +310,7 @@ export default function LeadsEntryPage({ user }) {
                   type="tel"
                   value={form.mobileNumber}
                   onChange={(event) => setForm({ ...form, mobileNumber: event.target.value })}
+                  placeholder="Enter mobile number"
                   maxLength={25}
                   autoComplete="tel"
                   required
@@ -362,18 +357,20 @@ export default function LeadsEntryPage({ user }) {
                   type="email"
                   value={form.email}
                   onChange={(event) => setForm({ ...form, email: event.target.value })}
+                  placeholder="Enter email address"
                   maxLength={180}
                   autoComplete="email"
                   required
                 />
               </label>
-              <label>
+              <label className="guest-entry-field-wide">
                 <span>Address</span>
                 <textarea
                   value={form.address}
                   onChange={(event) => setForm({ ...form, address: event.target.value })}
+                  placeholder="Enter full address"
                   maxLength={500}
-                  rows={3}
+                  rows={2}
                   autoComplete="street-address"
                   required
                 />
@@ -395,25 +392,26 @@ export default function LeadsEntryPage({ user }) {
                   <option value="female">Female</option>
                 </select>
               </label>
-              <label>
+              <label className="guest-entry-field-wide">
                 <span>Note <small>(Optional)</small></span>
                 <textarea
                   value={form.note}
                   onChange={(event) => setForm({ ...form, note: event.target.value })}
+                  placeholder="Optional note about the guest"
                   maxLength={500}
-                  rows={3}
+                  rows={2}
                 />
               </label>
 
-              <p className="territory-attribution">
+              <p className="territory-attribution guest-entry-field-wide">
                 District data: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
               </p>
-              {territoryError && <p className="dashboard-data-error" role="alert">{territoryError}</p>}
-              {error && <p className="dashboard-data-error" role="alert">{error}</p>}
-              <footer className="leads-form-actions">
+              {territoryError && <p className="dashboard-data-error guest-entry-field-wide" role="alert">{territoryError}</p>}
+              {error && <p className="dashboard-data-error guest-entry-field-wide" role="alert">{error}</p>}
+              <footer className="leads-form-actions guest-entry-field-wide">
                 <button type="button" className="leads-cancel-button" onClick={closeModal} disabled={isSubmitting}>Cancel</button>
-                <button type="submit" className="leads-add-button" disabled={isSubmitting || !states.length}>
-                  {isSubmitting ? 'Saving…' : 'Submit'}
+                <button type="submit" className="leads-add-button guest-submit-button" disabled={isSubmitting || !states.length}>
+                  {isSubmitting ? 'Saving…' : 'Save Guest'}
                 </button>
               </footer>
             </form>

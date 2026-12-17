@@ -5962,14 +5962,201 @@ body,
 }
 
 /* ==========================================================================
-   GUEST LIST (1-ROW 4 TABS, STATUS SWITCHER & INTERESTED CALL BUTTON)
+   GUEST LIST (COMPACT HEADER, 1-ROW 4 TABS, CONTAINERLESS TABLE & ADD MODAL)
    ========================================================================== */
+
+.telecaller-workspace-shell .role-dashboard-content.guest-list-dashboard-content {
+  padding-top: 10px !important;
+}
+
+.leads-entry-page.guest-list-page {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 96px;
+}
+
+.leads-entry-heading.guest-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.leads-entry-heading.guest-list-heading h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.leads-entry-heading.guest-list-heading .guest-add-button,
+.guest-entry-modal .guest-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 14px;
+  border: 1px solid #1d4ed8;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff !important;
+  font-size: 0.76rem;
+  font-weight: 760;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.leads-entry-heading.guest-list-heading .guest-add-button:hover:not(:disabled),
+.guest-entry-modal .guest-submit-button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+  transform: translateY(-1px);
+}
+
+.guest-entry-modal .guest-submit-button {
+  min-height: 38px;
+  padding: 8px 18px;
+  font-size: 0.82rem;
+}
 
 .guest-list-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+  margin-bottom: 2px;
+}
+
+.guest-list-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.guest-list-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  text-align: left;
+  background: transparent;
+}
+
+.guest-list-table thead th {
+  padding: 9px 10px;
+  border-bottom: 1.5px solid #cbd5e1;
+  background: transparent;
+  color: #475569;
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.guest-list-table tbody tr {
+  transition: background 0.15s ease;
+}
+
+.guest-list-table tbody tr:hover {
+  background: rgba(239, 246, 255, 0.55);
+}
+
+.guest-list-table tbody td {
+  padding: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 0.81rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.guest-list-table tbody td.guest-name-cell {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.guest-list-empty {
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.guest-entry-modal {
+  width: min(100%, 620px);
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+}
+
+.guest-entry-modal .assignment-modal-heading {
+  padding-bottom: 12px;
   margin-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.guest-entry-form {
+  display: grid;
+  gap: 11px;
+  padding: 0;
+}
+
+.guest-entry-form > label {
+  gap: 5px;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 740;
+}
+
+.guest-entry-form input,
+.guest-entry-form select,
+.guest-entry-form textarea {
+  min-height: 39px;
+  padding: 8px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.85rem;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.guest-entry-form textarea {
+  min-height: 68px;
+}
+
+.guest-entry-form input:focus,
+.guest-entry-form select:focus,
+.guest-entry-form textarea:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.guest-entry-modal .leads-cancel-button {
+  min-height: 38px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+@media (min-width: 560px) {
+  .guest-entry-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .guest-entry-field-wide {
+    grid-column: 1 / -1;
+  }
 }
 
 .guest-list-tab {

@@ -163,7 +163,6 @@ export default function EmployeeKycPage({ user }) {
     <section className="employee-kyc-page">
       <header className="employee-kyc-heading">
         <div>
-          <span className="mini-label">Employee Services</span>
           <h1>Employee KYC</h1>
         </div>
         {status === 'submitted' && (

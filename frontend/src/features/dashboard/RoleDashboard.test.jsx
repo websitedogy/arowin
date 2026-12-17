@@ -371,4 +371,26 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.querySelector('.role-dashboard-content.emergency-sales-dashboard-content')).not.toBeNull()
     expect(container.querySelector('.emergency-sales-done-button')).not.toBeNull()
   })
+
+  it('hides the corner back arrow, uses top-aligned compact layout, and removes the table container on /telecaller/leads', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/leads"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(container.querySelector('.dashboard-corner-back')).toBeNull()
+    expect(container.querySelector('.role-dashboard-content.guest-list-dashboard-content')).not.toBeNull()
+    expect(container.querySelector('.guest-list-heading h1')?.textContent).toBe('Guest List')
+    expect(container.querySelector('.guest-add-button')).not.toBeNull()
+    expect(container.querySelector('.leads-table-panel')).toBeNull()
+    expect(container.textContent).not.toContain('Telecaller Workspace')
+  })
 })

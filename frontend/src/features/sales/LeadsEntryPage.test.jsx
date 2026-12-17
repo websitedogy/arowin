@@ -100,6 +100,9 @@ describe('LeadsEntryPage (Guest List)', () => {
     })
 
     expect(container.querySelector('h1')?.textContent).toBe('Guest List')
+    expect(container.querySelector('.leads-table-panel')).toBeNull()
+    expect(container.querySelector('.guest-list-table-wrap .guest-list-table')).not.toBeNull()
+    expect(container.querySelector('.guest-add-button')).not.toBeNull()
 
     const tabs = container.querySelectorAll('.guest-list-tabs [role="tab"]')
     expect(tabs).toHaveLength(4)

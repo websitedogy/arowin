@@ -14,7 +14,9 @@ export default function LoginPage({ onLogin, backendError }) {
   ))
   const [showInstallHelp, setShowInstallHelp] = useState(false)
   const submissionInProgress = useRef(false)
-  const installationRequested = new URLSearchParams(window.location.search).get('install') === '1'
+  const showInstallOption =
+    new URLSearchParams(window.location.search).get('install') === '1' ||
+    ['teamlead.arowinglobal.com', 'telecaller.arowinglobal.com'].includes(window.location.hostname)
   const [feedback, setFeedback] = useState({
     type: backendError ? 'error' : '',
     message: backendError || '',
@@ -114,7 +116,7 @@ export default function LoginPage({ onLogin, backendError }) {
               <h1>Sign in to your account</h1>
             </div>
 
-            {installationRequested && (
+            {showInstallOption && (
               <section className="login-install" aria-label="Install AROWIN">
                 <div>
                   <strong>{isInstalled ? 'AROWIN is installed' : 'Get the AROWIN app'}</strong>

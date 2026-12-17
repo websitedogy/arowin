@@ -6537,11 +6537,53 @@ body,
   }
 }
 
-.telecaller-workspace-shell .telecaller-subpage-shell > .dashboard-corner-back {
-  position: static;
+.telecaller-subpage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 8px 0 0 clamp(16px, 3vw, 24px);
+}
+
+.telecaller-subpage-controls:not(.has-back) {
+  display: none;
+}
+
+.telecaller-subpage-controls > .dashboard-corner-back {
+  position: static;
+  margin: 0;
+}
+
+.telecaller-subpage-menu-toggle {
+  display: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #dbe5f2;
+  border-radius: 9px;
+  background: #fff;
+  color: #40566f;
+  box-shadow: 0 3px 10px rgba(35, 64, 105, .08);
+  cursor: pointer;
+}
+
+.telecaller-subpage-menu-toggle:focus-visible {
+  outline: 2px solid #176bd1;
+  outline-offset: 2px;
 }
 
 .telecaller-workspace-shell .telecaller-subpage-shell > .role-dashboard-content {
   padding-top: 10px !important;
+}
+
+@media (max-width: 1024px) {
+  .telecaller-subpage-controls,
+  .telecaller-subpage-controls:not(.has-back) {
+    display: flex;
+    margin-left: 16px;
+  }
+
+  .telecaller-subpage-menu-toggle {
+    display: grid;
+  }
 }

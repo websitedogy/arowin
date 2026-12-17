@@ -395,7 +395,14 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).not.toContain('Telecaller Workspace')
   })
 
-  it('shows a clean Attendance heading without the Telecaller Workspace label', async () => {
+  it('keeps the attendance sidebar accessible without restoring the page header', async () => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === '(max-width: 1024px)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+
     root = createRoot(container)
     await act(async () => {
       root.render(
@@ -409,9 +416,18 @@ describe('RoleDashboard (telecaller)', () => {
       )
     })
 
-    expect(container.querySelector('.role-dashboard-content h1')?.textContent).toBe('Attendance')
+    expect(container.querySelector('.role-dashboard-content h1')).toBeNull()
+    expect(container.querySelector('.attendance-panel-title h2')?.textContent).toBe('Attendance & Salary')
     expect(container.querySelector('.role-dashboard-topbar')).toBeNull()
     expect(container.querySelector('.telecaller-subpage-shell')).not.toBeNull()
+    expect(container.querySelector('#telecaller-sidebar')).not.toBeNull()
+    const menuToggle = container.querySelector('.telecaller-subpage-menu-toggle')
+    expect(menuToggle?.getAttribute('aria-controls')).toBe('telecaller-sidebar')
+    expect(menuToggle?.getAttribute('aria-expanded')).toBe('false')
+    await act(async () => {
+      menuToggle.click()
+    })
+    expect(menuToggle.getAttribute('aria-expanded')).toBe('true')
     expect(container.textContent).not.toContain('Telecaller Workspace')
   })
 })

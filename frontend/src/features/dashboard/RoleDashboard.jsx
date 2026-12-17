@@ -2015,7 +2015,31 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
         </header>
         )}
 
-        {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/team-leader/emergency-sales' && currentPath !== '/telecaller/leads' && currentPath !== '/telecaller/guest-list' && (
+        {!isTeamLeader && !isTelecallerHome ? (
+          <div className={`telecaller-subpage-controls${currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/telecaller/leads' && currentPath !== '/telecaller/guest-list' ? ' has-back' : ''}`}>
+            <button
+              type="button"
+              className="telecaller-subpage-menu-toggle"
+              onClick={() => setSidebarCollapsed((value) => !value)}
+              aria-label={sidebarCollapsed ? 'Open navigation menu' : 'Close navigation menu'}
+              aria-expanded={!sidebarCollapsed}
+              aria-controls="telecaller-sidebar"
+            >
+              <Icon name="menu" size={19} />
+            </button>
+            {currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/telecaller/leads' && currentPath !== '/telecaller/guest-list' && (
+              <button
+                type="button"
+                className="dashboard-corner-back"
+                onClick={() => onNavigate('/telecaller')}
+                aria-label="Back to dashboard"
+                title="Back to dashboard"
+              >
+                <Icon name="back" size={17} />
+              </button>
+            )}
+          </div>
+        ) : currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/team-leader/emergency-sales' && currentPath !== '/telecaller/leads' && currentPath !== '/telecaller/guest-list' ? (
           <button
             type="button"
             className="dashboard-corner-back"
@@ -2025,7 +2049,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
           >
             <Icon name="back" size={17} />
           </button>
-        )}
+        ) : null}
 
         {isTeamLeader ? (
           <section className={`role-dashboard-content${page.path === '/team-leader' ? ' team-leader-dashboard-content' : ''}${page.path === '/team-leader/income' ? ' income-dashboard-content' : ''}${page.path === '/team-leader/state' || page.path === '/team-leader/my-team' ? ' team-leader-state-content' : ''}${page.path === '/team-leader/emergency-sales' ? ' emergency-sales-dashboard-content' : ''}`}>
@@ -2081,10 +2105,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
         ) : (
           <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}${currentPath === '/telecaller/ppt' ? ' ppt-dashboard-content' : ''}${currentPath === '/telecaller/emergency-sales' ? ' emergency-sales-dashboard-content' : ''}${currentPath === '/telecaller/leads' || currentPath === '/telecaller/guest-list' ? ' guest-list-dashboard-content' : ''}`}>
           {currentPath === '/telecaller/attendance' ? (
-            <>
-              <h1>Attendance</h1>
-              <AttendancePanel onAttendanceChange={handleTelecallerAttendanceChange} />
-            </>
+            <AttendancePanel onAttendanceChange={handleTelecallerAttendanceChange} />
           ) : (
             <TelecallerContent
               user={user}

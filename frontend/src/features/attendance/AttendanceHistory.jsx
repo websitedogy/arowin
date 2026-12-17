@@ -26,13 +26,24 @@ function shiftMonth(month, offset) {
 
 const statusLabels = {
   present: 'Present',
-  H: 'Holiday',
+  H: 'Paid holiday',
   incomplete: 'Incomplete',
-  leave: 'Leave · Unpaid',
+  leave: 'Approved leave · Unpaid',
   absent: 'Absent',
   pending: 'Pending',
   future: '—',
   'not-joined': '—',
+}
+
+const compactStatusLabels = {
+  present: 'P',
+  H: 'H',
+  incomplete: '!',
+  leave: 'L',
+  absent: 'A',
+  pending: '…',
+  future: '',
+  'not-joined': '',
 }
 
 export default function AttendanceHistory({ initialMonth, refreshToken }) {
@@ -77,10 +88,7 @@ export default function AttendanceHistory({ initialMonth, refreshToken }) {
   return (
     <section className="attendance-history">
       <div className="attendance-history-heading">
-        <div>
-          <span className="mini-label">Attendance record</span>
-          <h2>History & Calendar</h2>
-        </div>
+        <span className="mini-label">Attendance record</span>
         <div className="attendance-history-month-nav">
           <button type="button" onClick={() => setMonth((value) => shiftMonth(value, -1))} aria-label="Previous month">‹</button>
           <label className="attendance-history-month-picker">
@@ -114,17 +122,19 @@ export default function AttendanceHistory({ initialMonth, refreshToken }) {
               <div
                 className={`attendance-calendar-day is-${day.status}`}
                 key={day.date}
-                title={`${day.date} · ${day.holidayName || statusLabels[day.status] || 'Unknown'}`}
-                aria-label={`${day.date}: ${day.holidayName || statusLabels[day.status] || 'Unknown'}`}
+                title={`${day.date} · ${day.holidayName ? `${day.holidayName} · Paid holiday` : statusLabels[day.status] || 'Unknown'}`}
+                aria-label={`${day.date}: ${day.holidayName ? `${day.holidayName} · Paid holiday` : statusLabels[day.status] || 'Unknown'}`}
               >
                 <strong>{Number(day.date.slice(-2))}</strong>
-                <span>{day.status === 'H' ? 'H' : statusLabels[day.status]}</span>
+                <span className="attendance-calendar-day-label">{statusLabels[day.status]}</span>
+                <span className="attendance-calendar-day-short" aria-hidden="true">{compactStatusLabels[day.status]}</span>
               </div>
             ))}
           </div>
-          <div className="attendance-calendar-legend">
+          <div className="attendance-calendar-legend" aria-label="Attendance status guide">
+            <strong className="attendance-calendar-legend-title">Status guide</strong>
             <span><i className="is-present" /> Present</span>
-            <span><i className="is-holiday" /> H · Paid holiday</span>
+            <span><i className="is-holiday" /> Paid holiday</span>
             <span><i className="is-incomplete" /> Incomplete</span>
             <span><i className="is-absent" /> Absent</span>
             <span><i className="is-leave" /> Approved leave · Unpaid</span>
@@ -141,7 +151,7 @@ export default function AttendanceHistory({ initialMonth, refreshToken }) {
                     <td data-label="Date">{new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short' }).format(new Date(`${day.date}T00:00:00`))}</td>
                     <td data-label="Status">
                       <span className={`attendance-history-status is-${day.status}`}>
-                        {day.status === 'H' ? `H · ${day.holidayName || 'Sunday'}` : statusLabels[day.status]}
+                        {day.status === 'H' ? `Paid holiday · ${day.holidayName || 'Sunday'}` : statusLabels[day.status]}
                       </span>
                     </td>
                     <td data-label="Check-in">{formatTime(day.checkInAt)}</td>

@@ -3203,10 +3203,15 @@
 
 .my-incentives-total-row {
   display: flex;
-  flex-direction: row;
-  align-items: baseline;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   white-space: nowrap;
+}
+
+.my-incentives-page .unlock-sales-page-heading {
+  align-items: center;
+  flex-direction: row;
 }
 
 .my-incentives-page .unlock-sales-panel {
@@ -3218,13 +3223,13 @@
   border-bottom: 0;
 }
 
-.my-incentives-total span {
+.my-incentives-total-row span {
   color: #65748b;
   font-size: .8rem;
   font-weight: 700;
 }
 
-.my-incentives-total strong {
+.my-incentives-total-row strong {
   color: #087a4d;
   font-size: 1.6rem;
 }
@@ -11127,6 +11132,27 @@ button.budget-card:focus-visible {
   .unlock-sales-page-heading {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .my-incentives-page .unlock-sales-page-heading {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .my-incentives-page .unlock-sales-page-heading h1 {
+    font-size: 1.15rem;
+  }
+
+  .my-incentives-page .my-incentives-total-row {
+    gap: 2px;
+  }
+
+  .my-incentives-page .my-incentives-total-row span {
+    font-size: .68rem;
+  }
+
+  .my-incentives-page .my-incentives-total-row strong {
+    font-size: 1rem;
   }
 }
 

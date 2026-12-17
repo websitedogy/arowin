@@ -40,16 +40,13 @@ export default function MyIncentivesPage() {
         <div>
           <h1>My Incentives</h1>
         </div>
-      </header>
-
-      {error && <p className="dashboard-data-error" role="alert">{error}</p>}
-
-      <article className="dashboard-panel my-incentives-total">
         <div className="my-incentives-total-row">
           <span>Total incentives</span>
           <strong>{isLoading ? 'Loading…' : formatUsdt(result?.totalEarned || '0')}</strong>
         </div>
-      </article>
+      </header>
+
+      {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <section className="unlock-sales-panel" aria-label="Approved incentives">
         <div className="unlock-sales-panel-heading">

@@ -311,4 +311,23 @@ describe('RoleDashboard (telecaller)', () => {
     expect(cards[8].textContent).toContain('Confidentiality Agreement')
     expect(container.textContent).not.toContain('Official offer & employment record')
   })
+
+  it('hides the corner back arrow and uses top-aligned history layout on /telecaller/history', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/history"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(container.querySelector('.dashboard-corner-back')).toBeNull()
+    expect(container.querySelector('.role-dashboard-content.history-dashboard-content')).not.toBeNull()
+    expect(container.querySelector('.telecaller-history-header h1')?.textContent).toBe('History')
+  })
 })

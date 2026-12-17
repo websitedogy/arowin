@@ -5547,22 +5547,26 @@ body,
   --nav-accent: #2563eb;
 }
 
+.telecaller-workspace-shell .role-dashboard-content.history-dashboard-content {
+  padding-top: 10px !important;
+}
+
 .telecaller-history-page {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .telecaller-history-header {
   display: flex;
   align-items: center;
-  min-height: 30px;
+  min-height: 24px;
 }
 
 .telecaller-history-header h1 {
   margin: 0;
   color: #0f172a;
-  font-size: 1.15rem;
-  font-weight: 820;
+  font-size: 1.02rem;
+  font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
@@ -5900,12 +5904,6 @@ body,
   text-align: center;
   color: #64748b;
   font-size: 0.86rem;
-}
-
-@media (max-width: 1024px) {
-  .telecaller-history-header {
-    padding-left: 36px;
-  }
 }
 
 @media (max-width: 720px) {

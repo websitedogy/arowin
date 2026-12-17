@@ -158,9 +158,10 @@ export default function EmployeeKycPage({ user }) {
   }
 
   const activeStep = steps[step]
+  const isTelecaller = user.role === 'telecaller'
 
   return (
-    <section className="employee-kyc-page">
+    <section className={`employee-kyc-page${isTelecaller ? ' is-telecaller' : ''}`}>
       <header className="employee-kyc-heading">
         <div>
           <h1>Employee KYC</h1>

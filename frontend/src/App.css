@@ -3185,8 +3185,9 @@
 }
 
 .my-incentives-total {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   margin-bottom: 16px;
   padding: 18px;
 }

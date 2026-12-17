@@ -181,11 +181,13 @@ describe('TelecallerHistoryPage', () => {
     ])
     expect(table.querySelectorAll('tbody tr')).toHaveLength(7)
 
-    // Duplicate outside pills, Refresh button, and search controls are not rendered
+    // Duplicate outside pills, Refresh button, search controls, and redundant filter labels are not rendered
     expect(container.querySelector('.telecaller-history-pills')).toBeNull()
     expect(container.querySelector('button[aria-label="Refresh history"]')).toBeNull()
     expect(container.querySelector('button[aria-label="Search history"]')).toBeNull()
     expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
+    expect(container.textContent).not.toContain('Filter History')
+    expect(container.textContent).not.toContain('Attendance Month')
 
     // Filter using dropdown to Attendance
     const select = container.querySelector('select[aria-label="Filter history by type"]')

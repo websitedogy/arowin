@@ -365,7 +365,6 @@ export default function TelecallerHistoryPage({ user }) {
         <div className="telecaller-history-toolbar">
           <div className="telecaller-history-controls">
             <label className="telecaller-history-filter-field">
-              <span>Filter History</span>
               <select
                 value={selectedCategory}
                 onChange={(event) => {
@@ -383,7 +382,6 @@ export default function TelecallerHistoryPage({ user }) {
             </label>
 
             <label className="telecaller-history-filter-field">
-              <span>Attendance Month</span>
               <select
                 value={selectedMonth}
                 onChange={(event) => {

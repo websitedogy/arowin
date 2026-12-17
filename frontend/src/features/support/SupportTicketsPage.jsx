@@ -47,6 +47,7 @@ function ticketCode(id) {
 
 export default function SupportTicketsPage({ user }) {
   const isSubEditor = user.role === 'sub_editor'
+  const isTelecaller = user.role === 'telecaller'
   const [tickets, setTickets] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [selectedTicket, setSelectedTicket] = useState(null)
@@ -205,10 +206,10 @@ export default function SupportTicketsPage({ user }) {
   }
 
   return (
-    <section className={`support-page${isSubEditor ? ' is-sub-editor' : ''}`}>
+    <section className={`support-page${isSubEditor ? ' is-sub-editor' : ''}${isTelecaller ? ' is-telecaller' : ''}`}>
       <header className="support-page-heading">
         <div>
-          <span className="mini-label">{isSubEditor ? 'Service Desk' : `${user.role === 'team_leader' ? 'Team Leader' : 'Telecaller'} Workspace`}</span>
+          {!isTelecaller && <span className="mini-label">{isSubEditor ? 'Service Desk' : 'Team Leader Workspace'}</span>}
           <h1>{isSubEditor ? 'Support Inbox' : 'Support Center'}</h1>
         </div>
         {!isSubEditor && (
@@ -222,23 +223,23 @@ export default function SupportTicketsPage({ user }) {
       <div className="support-stat-grid" aria-label="Ticket overview">
         <article className="is-total">
           <span className="support-stat-icon"><Icon name="headset" size={18} /></span>
-          <div><span>Total tickets</span><strong>{counts.total}</strong><small>All requests</small></div>
+          <div><span>Total tickets</span><strong>{counts.total}</strong>{!isTelecaller && <small>All requests</small>}</div>
         </article>
         <article className="is-active">
           <span className="support-stat-icon"><Icon name="trend" size={18} /></span>
-          <div><span>Active</span><strong>{counts.active}</strong><small>Open or in progress</small></div>
+          <div><span>Active</span><strong>{counts.active}</strong>{!isTelecaller && <small>Open or in progress</small>}</div>
         </article>
         <article>
           <span className="support-stat-icon"><Icon name="clock" size={18} /></span>
           <div>
             <span>{isSubEditor ? 'Awaiting employee' : 'Waiting on you'}</span>
             <strong>{counts.waiting}</strong>
-            <small>{isSubEditor ? 'Employee reply pending' : 'Needs your response'}</small>
+            {!isTelecaller && <small>{isSubEditor ? 'Employee reply pending' : 'Needs your response'}</small>}
           </div>
         </article>
         <article className="is-resolved">
           <span className="support-stat-icon"><Icon name="gift" size={18} /></span>
-          <div><span>Resolved</span><strong>{counts.resolved}</strong><small>Completed tickets</small></div>
+          <div><span>Resolved</span><strong>{counts.resolved}</strong>{!isTelecaller && <small>Completed tickets</small>}</div>
         </article>
       </div>
 
@@ -468,14 +469,18 @@ export default function SupportTicketsPage({ user }) {
               <span className="support-conversation-art"><Icon name="headset" size={28} /></span>
               <span className="support-conversation-kicker">AROWIN SUPPORT</span>
               <h2>{isLoading ? 'Loading support…' : tickets.length ? 'Your support, all in one place' : isSubEditor ? 'No support requests yet' : 'We’re here to help'}</h2>
-              <p>{isLoading
-                ? 'Getting your latest ticket updates.'
-                : tickets.length
-                  ? 'Choose a ticket above to see the conversation, check its status, or send an update.'
-                  : isSubEditor
-                    ? 'Employee support requests will appear here when they are submitted.'
-                    : 'Something not working as expected? Send our team a support ticket and we’ll take a look.'}</p>
-              <div className="support-conversation-footnote"><Icon name="clock" size={15} /> Replies and updates stay attached to your ticket.</div>
+              {(!isTelecaller || isLoading || tickets.length > 0) && (
+                <p>{isLoading
+                  ? 'Getting your latest ticket updates.'
+                  : tickets.length
+                    ? 'Choose a ticket above to see the conversation, check its status, or send an update.'
+                      : isSubEditor
+                        ? 'Employee support requests will appear here when they are submitted.'
+                        : 'Something not working as expected? Send our team a support ticket and we’ll take a look.'}</p>
+              )}
+              {!isTelecaller && (
+                <div className="support-conversation-footnote"><Icon name="clock" size={15} /> Replies and updates stay attached to your ticket.</div>
+              )}
             </div>
           )}
         </article>

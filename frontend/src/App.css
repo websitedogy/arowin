@@ -11212,6 +11212,16 @@ button.budget-card:focus-visible {
   letter-spacing: -.045em;
 }
 
+.support-page.is-telecaller {
+  gap: 12px;
+}
+
+.support-page.is-telecaller .support-page-heading h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
 .support-page-heading p {
   max-width: 680px;
   margin: 0;

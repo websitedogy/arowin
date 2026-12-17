@@ -90,7 +90,7 @@ export default function EmployeeIncomePage({ user }) {
     : { days: [], rows: [], currencyTotals: { INR: 0, USDT: 0 } }
 
   return (
-    <div className="employee-income-view">
+    <div className={`employee-income-view${isTeamLeader ? '' : ' is-telecaller'}`}>
       <header className="income-page-header">
         <div className="income-header-info">
           <span className="income-role-badge">
@@ -130,10 +130,10 @@ export default function EmployeeIncomePage({ user }) {
       <section className="income-daily-panel" aria-label={`${formatMonth(selectedMonth)} income`}>
         <div className="income-daily-heading">
           <div>
-            <span className="income-daily-eyebrow">{roleTitle} · MONTHLY BREAKDOWN</span>
+            {isTeamLeader && <span className="income-daily-eyebrow">{roleTitle} · MONTHLY BREAKDOWN</span>}
             <h2>{formatMonth(selectedMonth)}</h2>
           </div>
-          <p>— means no income for that day. Salary and attendance are in INR; incentives and rewards are in USDT.</p>
+          {isTeamLeader && <p>— means no income for that day. Salary and attendance are in INR; incentives and rewards are in USDT.</p>}
         </div>
 
         {isLoading ? (

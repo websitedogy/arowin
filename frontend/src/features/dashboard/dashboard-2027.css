@@ -1034,6 +1034,24 @@
   animation: cardEntrance 0.35s ease both;
 }
 
+.employee-income-view.is-telecaller {
+  gap: 12px;
+}
+
+.employee-income-view.is-telecaller .income-role-badge {
+  margin-bottom: 2px;
+  padding: 3px 8px;
+}
+
+.employee-income-view.is-telecaller .income-page-header h1 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.telecaller-workspace-shell .telecaller-subpage-shell > .role-dashboard-content.income-dashboard-content {
+  padding-top: 0 !important;
+}
+
 .role-dashboard-leader .role-dashboard-content.income-dashboard-content,
 .telecaller-workspace-shell .role-dashboard-content.income-dashboard-content {
   width: min(1540px, 100%);

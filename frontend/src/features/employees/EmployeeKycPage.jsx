@@ -3,7 +3,7 @@ import { apiRequest } from '../../api'
 import Icon from '../dashboard/components/Icon'
 
 const steps = [
-  { title: 'Profile details', description: 'Confirm your contact information.', icon: 'user' },
+  { title: 'Profile details', icon: 'user' },
   { title: 'Bank details', description: 'Add the account for your payments.', icon: 'coins' },
   { title: 'Identity documents', description: 'Provide Aadhaar and PAN details.', icon: 'file' },
   { title: 'Office details', description: 'Review your assigned work location.', icon: 'home' },
@@ -194,7 +194,7 @@ export default function EmployeeKycPage({ user }) {
                   disabled={index > step}
                 >
                   <span className="employee-kyc-step-icon">{index < step ? <Icon name="check" size={17} /> : <Icon name={item.icon} size={17} />}</span>
-                  <span><strong>{item.title}</strong><small>{item.description}</small></span>
+                  <span><strong>{item.title}</strong>{item.description && <small>{item.description}</small>}</span>
                 </button>
               ))}
             </nav>
@@ -207,7 +207,7 @@ export default function EmployeeKycPage({ user }) {
           <form className="employee-kyc-card" onSubmit={submitKyc}>
             <header className="employee-kyc-card-heading">
               <span className="employee-kyc-card-icon"><Icon name={activeStep.icon} size={21} /></span>
-              <div><span>STEP {String(step + 1).padStart(2, '0')}</span><h2>{activeStep.title}</h2><p>{activeStep.description}</p></div>
+              <div><span>STEP {String(step + 1).padStart(2, '0')}</span><h2>{activeStep.title}</h2>{activeStep.description && <p>{activeStep.description}</p>}</div>
             </header>
 
             {step === 0 && (
@@ -215,7 +215,6 @@ export default function EmployeeKycPage({ user }) {
                 <label><span>Full name</span><input autoComplete="name" value={profile.fullName} onChange={(event) => setProfile({ ...profile, fullName: event.target.value })} maxLength={120} required /></label>
                 <label><span>Mobile number</span><input type="tel" autoComplete="tel" value={profile.mobile} onChange={(event) => setProfile({ ...profile, mobile: event.target.value })} maxLength={40} required /></label>
                 <label className="is-full"><span>Email address</span><input type="email" autoComplete="email" value={profile.email} onChange={(event) => setProfile({ ...profile, email: event.target.value })} maxLength={180} required /></label>
-                <p className="employee-kyc-hint is-full">These details were filled from your employee account. Changes here apply to your KYC submission.</p>
               </div>
             )}
 

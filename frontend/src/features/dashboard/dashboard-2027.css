@@ -1038,11 +1038,6 @@
   gap: 12px;
 }
 
-.employee-income-view.is-telecaller .income-role-badge {
-  margin-bottom: 2px;
-  padding: 3px 8px;
-}
-
 .employee-income-view.is-telecaller .income-page-header h1 {
   font-size: 1.3rem;
   line-height: 1.2;

@@ -44,11 +44,13 @@ describe('EmployeeIncomePage', () => {
     })
 
     expect(container.querySelector('.employee-income-view')?.classList.contains('is-telecaller')).toBe(true)
+    expect(container.querySelector('.income-role-badge')).toBeNull()
     expect(container.querySelector('.income-page-header h1')?.textContent).toBe('My Income')
     expect(container.querySelector('.income-daily-eyebrow')).toBeNull()
     expect(container.querySelector('.income-daily-heading p')).toBeNull()
     expect(container.textContent).not.toContain('means no income for that day')
     expect(container.textContent).not.toContain('Salary and attendance are in INR')
     expect(container.textContent).not.toContain('MONTHLY BREAKDOWN')
+    expect(container.textContent).not.toContain('TELECALLER · INCOME')
   })
 })

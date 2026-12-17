@@ -93,9 +93,11 @@ export default function EmployeeIncomePage({ user }) {
     <div className={`employee-income-view${isTeamLeader ? '' : ' is-telecaller'}`}>
       <header className="income-page-header">
         <div className="income-header-info">
-          <span className="income-role-badge">
-            <Icon name="sparkles" size={14} /> {roleTitle} · Income
-          </span>
+          {isTeamLeader && (
+            <span className="income-role-badge">
+              <Icon name="sparkles" size={14} /> {roleTitle} · Income
+            </span>
+          )}
           <h1>My Income</h1>
         </div>
         <div className="income-header-actions">

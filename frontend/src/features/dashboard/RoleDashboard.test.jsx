@@ -352,4 +352,23 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.textContent).not.toContain('Company PPT')
     expect(container.querySelector('.ppt-viewer-panel')).toBeNull()
   })
+
+  it('hides the corner back arrow and uses top-aligned layout on /telecaller/emergency-sales', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/emergency-sales"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(container.querySelector('.dashboard-corner-back')).toBeNull()
+    expect(container.querySelector('.role-dashboard-content.emergency-sales-dashboard-content')).not.toBeNull()
+    expect(container.querySelector('.emergency-sales-done-button')).not.toBeNull()
+  })
 })

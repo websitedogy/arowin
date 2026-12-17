@@ -36,9 +36,9 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
   const menuRef = useRef(null)
 
   const applyEmergencyPayload = useCallback((result) => {
-    setAssignments(result.assignments)
-    setOverview(result.overview)
-    onOverviewChange?.(result.overview)
+    setAssignments(Array.isArray(result?.assignments) ? result.assignments : [])
+    setOverview(result?.overview || null)
+    onOverviewChange?.(result?.overview || null)
     setError('')
   }, [onOverviewChange])
 
@@ -124,7 +124,7 @@ export default function EmergencySalesPage({ user, onOverviewChange }) {
             onClick={() => setIsMenuOpen((open) => !open)}
           >
             <span>Emergency Sales</span>
-            <Icon name="down" size={14} />
+            <Icon name="down" size={12} />
           </button>
           {isMenuOpen && (
             <div className="emergency-sales-dropdown-menu" role="menu" aria-label="Emergency sales options">

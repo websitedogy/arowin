@@ -2012,7 +2012,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
           </div>
         </header>
 
-        {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && (
+        {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/team-leader/emergency-sales' && (
           <button
             type="button"
             className="dashboard-corner-back"
@@ -2025,7 +2025,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
         )}
 
         {isTeamLeader ? (
-          <section className={`role-dashboard-content${page.path === '/team-leader' ? ' team-leader-dashboard-content' : ''}${page.path === '/team-leader/income' ? ' income-dashboard-content' : ''}${page.path === '/team-leader/state' || page.path === '/team-leader/my-team' ? ' team-leader-state-content' : ''}`}>
+          <section className={`role-dashboard-content${page.path === '/team-leader' ? ' team-leader-dashboard-content' : ''}${page.path === '/team-leader/income' ? ' income-dashboard-content' : ''}${page.path === '/team-leader/state' || page.path === '/team-leader/my-team' ? ' team-leader-state-content' : ''}${page.path === '/team-leader/emergency-sales' ? ' emergency-sales-dashboard-content' : ''}`}>
             {page.path === '/team-leader' ? (
               <div className="team-dashboard-heading">
                 <div className="team-heading-welcome">
@@ -2076,7 +2076,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
             />
           </section>
         ) : (
-          <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}${currentPath === '/telecaller/ppt' ? ' ppt-dashboard-content' : ''}`}>
+          <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}${currentPath === '/telecaller/ppt' ? ' ppt-dashboard-content' : ''}${currentPath === '/telecaller/emergency-sales' ? ' emergency-sales-dashboard-content' : ''}`}>
           {currentPath === '/telecaller/attendance' ? (
             <>
               <span className="mini-label">Telecaller Workspace</span>

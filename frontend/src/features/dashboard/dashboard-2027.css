@@ -5619,9 +5619,6 @@ body,
 .telecaller-history-table-wrap {
   width: 100%;
   max-width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
@@ -5629,15 +5626,16 @@ body,
 
 .telecaller-history-table {
   width: 100%;
-  min-width: 660px;
+  min-width: 640px;
   border-collapse: collapse;
   text-align: left;
+  background: transparent;
 }
 
 .telecaller-history-table thead th {
-  padding: 11px 16px;
-  border-bottom: 1px solid #e2e8f0;
-  background: #f8fafc;
+  padding: 10px 12px;
+  border-bottom: 1.5px solid #cbd5e1;
+  background: transparent;
   color: #475569;
   font-size: 0.69rem;
   font-weight: 800;
@@ -5656,12 +5654,12 @@ body,
 }
 
 .telecaller-history-table tbody tr:hover {
-  background: #f8fbff;
+  background: rgba(239, 246, 255, 0.55);
 }
 
 .telecaller-history-table tbody td {
-  padding: 13px 16px;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 11px 12px;
+  border-bottom: 1px solid #e2e8f0;
   color: #334155;
   font-size: 0.82rem;
   vertical-align: middle;
@@ -5898,10 +5896,7 @@ body,
 
 .telecaller-history-empty {
   margin: 0;
-  padding: 28px 16px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
+  padding: 24px 12px;
   text-align: center;
   color: #64748b;
   font-size: 0.86rem;

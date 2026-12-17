@@ -3184,28 +3184,15 @@
   font-size: .84rem;
 }
 
-.my-incentives-total {
-  margin-bottom: 16px;
-  padding: 18px;
-}
-
-.my-incentives-page .my-incentives-total,
-.my-incentives-page .unlock-sales-panel {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.my-incentives-page .my-incentives-total {
-  padding: 0;
-}
-
 .my-incentives-total-row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid #d6efe1;
+  border-radius: 12px;
+  background: #f0faf4;
   white-space: nowrap;
 }
 
@@ -3215,12 +3202,21 @@
 }
 
 .my-incentives-page .unlock-sales-panel {
-  overflow: visible;
+  overflow: hidden;
+  border: 1px solid #e0eafa;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(36, 82, 143, .065);
 }
 
 .my-incentives-page .unlock-sales-panel-heading {
-  padding: 15px 0;
-  border-bottom: 0;
+  min-height: 68px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.my-incentives-page .unlock-sales-empty {
+  min-height: 150px;
 }
 
 .my-incentives-total-row span {
@@ -11123,6 +11119,85 @@ button.budget-card:focus-visible {
     min-height: 195px;
   }
 
+  .my-incentives-page .unlock-sales-panel-heading {
+    min-height: 62px;
+    padding: 10px 12px;
+  }
+
+  .my-incentives-page .unlock-sales-panel-title {
+    gap: 9px;
+  }
+
+  .my-incentives-page .unlock-sales-panel-title h2 {
+    font-size: .82rem;
+  }
+
+  .my-incentives-page .unlock-sales-record-count {
+    padding: 5px 8px;
+    font-size: .62rem;
+  }
+
+  .my-incentives-page .unlock-sales-empty {
+    min-height: 120px;
+    padding: 20px 12px;
+  }
+
+  .my-incentives-page .unlock-sales-table-wrap {
+    overflow: visible;
+  }
+
+  .my-incentives-page .unlock-sales-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .my-incentives-page .unlock-sales-table thead {
+    display: none;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody {
+    display: grid;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+    padding: 14px;
+    border-bottom: 1px solid #edf1f7;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody td {
+    display: grid;
+    min-width: 0;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    font-size: .72rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody td::before {
+    content: attr(data-label);
+    color: #78879b;
+    font-size: .57rem;
+    font-weight: 750;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody td[colspan] {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .my-incentives-page .unlock-sales-table tbody td[colspan]::before {
+    content: none;
+  }
+
   .unlock-token-modal.assignment-modal {
     padding: 17px 13px;
   }
@@ -11145,6 +11220,7 @@ button.budget-card:focus-visible {
 
   .my-incentives-page .my-incentives-total-row {
     gap: 2px;
+    padding: 8px 10px;
   }
 
   .my-incentives-page .my-incentives-total-row span {

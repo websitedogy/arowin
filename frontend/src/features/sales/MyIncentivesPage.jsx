@@ -34,6 +34,8 @@ export default function MyIncentivesPage() {
     }
   }, [])
 
+  const incentiveCount = result?.incentives.length || 0
+
   return (
     <section className="unlock-sales-page my-incentives-page">
       <header className="unlock-sales-page-heading">
@@ -51,10 +53,12 @@ export default function MyIncentivesPage() {
       <section className="unlock-sales-panel" aria-label="Approved incentives">
         <div className="unlock-sales-panel-heading">
           <div className="unlock-sales-panel-title">
-            <span className="unlock-sales-panel-icon">+</span>
-            <span><h2>Approved Incentives</h2><p>Only approved sales are included in this total.</p></span>
+            <span className="unlock-sales-panel-icon" aria-hidden="true">+</span>
+            <span><h2>Approved Incentives</h2></span>
           </div>
-          <span className="unlock-sales-record-count">{result?.incentives.length || 0} records</span>
+          <span className="unlock-sales-record-count">
+            {isLoading ? 'Loading…' : `${incentiveCount} ${incentiveCount === 1 ? 'record' : 'records'}`}
+          </span>
         </div>
         <div className="unlock-sales-table-wrap">
           <table className="unlock-sales-table">
@@ -69,10 +73,10 @@ export default function MyIncentivesPage() {
               ) : result?.incentives.length ? (
                 result.incentives.map((item) => (
                   <tr key={item.saleId}>
-                    <td>{displayDate(item.approvedAt?.slice(0, 10))}</td>
-                    <td>{item.customerReference}</td>
-                    <td>{formatUsdt(item.packageAmount)}</td>
-                    <td>{formatUsdt(item.incentiveAmount)}</td>
+                    <td data-label="Approved Date">{displayDate(item.approvedAt?.slice(0, 10))}</td>
+                    <td data-label="Customer Reference">{item.customerReference}</td>
+                    <td data-label="Package">{formatUsdt(item.packageAmount)}</td>
+                    <td data-label="Incentive Earned">{formatUsdt(item.incentiveAmount)}</td>
                   </tr>
                 ))
               ) : (

@@ -65,7 +65,6 @@ export default function TelecallerPptPresentationsPage({ user }) {
             <span>Back</span>
           </button>
           <div>
-            <span className="mini-label">Telecaller Workspace</span>
             <h1>{sub.name || 'PPT Details'}</h1>
           </div>
         </div>
@@ -149,7 +148,6 @@ export default function TelecallerPptPresentationsPage({ user }) {
     <section className="telecaller-ppt-presentations-page" aria-label="PPT Presentations">
       <header className="telecaller-ppt-presentations-header">
         <div>
-          <span className="mini-label">Telecaller Workspace</span>
           <h1>PPT Presentations</h1>
         </div>
         <span className="ppt-presentations-count">

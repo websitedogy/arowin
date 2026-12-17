@@ -193,7 +193,7 @@ export default function PptPage({ user }) {
     ? 'Sub Editor Workspace'
     : user?.role === 'team_leader'
       ? 'Team Leader Workspace'
-      : 'Telecaller Workspace'
+      : ''
 
   if (isTelecaller) {
     return (
@@ -210,7 +210,7 @@ export default function PptPage({ user }) {
     <section className="ppt-workspace-page">
       <header className="ppt-workspace-header">
         <div>
-          <span className="mini-label">{workspaceLabel}</span>
+          {workspaceLabel && <span className="mini-label">{workspaceLabel}</span>}
           <h1>Presentation (PPT)</h1>
           <p>View or download the latest company presentation slides.</p>
         </div>

@@ -112,7 +112,6 @@ export default function JoiningLetterPage() {
     <section className="employee-profile-page joining-letter-page">
       <header className="employee-profile-heading">
         <div>
-          <span className="mini-label">Telecaller Workspace</span>
           <h1>Joining Letter</h1>
         </div>
       </header>

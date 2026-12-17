@@ -12,8 +12,7 @@ function displayDate(value) {
   }, { assumedOffset: '+05:30' })
 }
 
-export default function MyIncentivesPage({ user }) {
-  const employeeRole = user?.role === 'team_leader' ? 'Team Leader' : 'Telecaller'
+export default function MyIncentivesPage() {
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(true)
@@ -39,7 +38,6 @@ export default function MyIncentivesPage({ user }) {
     <section className="unlock-sales-page my-incentives-page">
       <header className="unlock-sales-page-heading">
         <div>
-          <span className="mini-label">{employeeRole} · Incentives</span>
           <h1>My Incentives</h1>
         </div>
       </header>
@@ -47,7 +45,7 @@ export default function MyIncentivesPage({ user }) {
       {error && <p className="dashboard-data-error" role="alert">{error}</p>}
 
       <article className="dashboard-panel my-incentives-total">
-        <span>Total Incentive Earned</span>
+        <span>Total incentives</span>
         <strong>{isLoading ? 'Loading…' : formatUsdt(result?.totalEarned || '0')}</strong>
       </article>
 

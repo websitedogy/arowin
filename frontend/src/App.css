@@ -3191,6 +3191,27 @@
   padding: 18px;
 }
 
+.my-incentives-page .my-incentives-total,
+.my-incentives-page .unlock-sales-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.my-incentives-page .my-incentives-total {
+  padding: 0;
+}
+
+.my-incentives-page .unlock-sales-panel {
+  overflow: visible;
+}
+
+.my-incentives-page .unlock-sales-panel-heading {
+  padding: 15px 0;
+  border-bottom: 0;
+}
+
 .my-incentives-total span {
   color: #65748b;
   font-size: .8rem;

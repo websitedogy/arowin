@@ -5922,86 +5922,49 @@ body,
   }
 
   .telecaller-history-table {
-    min-width: 0;
+    width: 760px;
+    min-width: 760px;
     table-layout: fixed;
-    border-collapse: separate;
-    border-spacing: 0 7px;
   }
 
   .telecaller-history-table thead {
-    display: none;
+    display: table-header-group;
   }
 
   .telecaller-history-table tbody {
-    display: grid;
-    gap: 7px;
+    display: table-row-group;
   }
 
   .telecaller-history-table tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 7px 12px;
-    padding: 10px 12px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #fff;
+    display: table-row;
   }
 
   .telecaller-history-table tbody td {
-    display: block;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
+    display: table-cell;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
   }
 
   .telecaller-history-table tbody td:first-child {
-    grid-column: 1;
-    grid-row: 1;
+    width: 94px;
   }
 
   .telecaller-history-table tbody td:nth-child(2) {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    text-align: right;
+    width: 132px;
   }
 
   .telecaller-history-table tbody td.telecaller-history-record-cell {
-    grid-column: 1;
-    grid-row: 2;
+    width: 230px;
   }
 
   .telecaller-history-table tbody td.telecaller-history-detail-cell {
-    grid-column: 2;
-    grid-row: 2;
+    width: 210px;
   }
 
   .telecaller-history-table tbody td.telecaller-history-status-cell {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    justify-self: end;
+    width: 94px;
     text-align: right;
-  }
-
-  .telecaller-history-record-cell::before,
-  .telecaller-history-detail-cell::before {
-    display: block;
-    margin-bottom: 3px;
-    color: #64748b;
-    font-size: .58rem;
-    font-weight: 800;
-    letter-spacing: .05em;
-    text-transform: uppercase;
-  }
-
-  .telecaller-history-record-cell::before {
-    content: 'Record';
-  }
-
-  .telecaller-history-detail-cell::before {
-    content: 'Details';
   }
 
   .telecaller-history-record-cell strong,

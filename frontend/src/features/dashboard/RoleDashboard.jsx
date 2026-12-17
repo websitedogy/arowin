@@ -2012,7 +2012,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
           </div>
         </header>
 
-        {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && (
+        {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && (
           <button
             type="button"
             className="dashboard-corner-back"
@@ -2076,7 +2076,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
             />
           </section>
         ) : (
-          <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}`}>
+          <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}${currentPath === '/telecaller/ppt' ? ' ppt-dashboard-content' : ''}`}>
           {currentPath === '/telecaller/attendance' ? (
             <>
               <span className="mini-label">Telecaller Workspace</span>

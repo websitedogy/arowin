@@ -41,7 +41,6 @@ export default function PptPage({ user }) {
   const [previewUrl, setPreviewUrl] = useState('')
   const [isLoadingPreview, setIsLoadingPreview] = useState(false)
   const [previewError, setPreviewError] = useState('')
-  const [showCompanySlides, setShowCompanySlides] = useState(false)
   const fileInputRef = useRef(null)
   const stageRef = useRef(null)
   const previewRequestId = useRef(0)
@@ -80,6 +79,10 @@ export default function PptPage({ user }) {
   }, [])
 
   useEffect(() => {
+    if (isTelecaller) {
+      setIsLoading(false)
+      return undefined
+    }
     let active = true
     apiRequest('/ppt')
       .then((result) => {
@@ -100,7 +103,7 @@ export default function PptPage({ user }) {
     return () => {
       active = false
     }
-  }, [loadPreview])
+  }, [isTelecaller, loadPreview])
 
   const handleFileChange = (event) => {
     const file = event.target.files?.[0] || null
@@ -198,45 +201,7 @@ export default function PptPage({ user }) {
         <TelecallerPptTracker
           key={user?.id || 'guest'}
           user={user}
-          companyPpt={ppt}
-          showSlides={showCompanySlides}
-          onToggleSlides={() => setShowCompanySlides((value) => !value)}
         />
-        {showCompanySlides && ppt && (
-          <article className="dashboard-panel ppt-viewer-panel">
-            <div className="ppt-file-meta">
-              <div className="ppt-file-title">
-                <span className="ppt-file-badge">{(ppt.extension || 'pdf').toUpperCase()}</span>
-                <div>
-                  <strong>{ppt.originalName}</strong>
-                  <small>
-                    {formatFileSize(ppt.size)} · Updated {formatUploadedAt(ppt.uploadedAt)}
-                  </small>
-                </div>
-              </div>
-              <div className="ppt-workspace-actions">
-                <button
-                  type="button"
-                  className="budget-primary-button"
-                  onClick={handleDownload}
-                  disabled={isDownloading}
-                >
-                  {isDownloading ? 'Preparing…' : 'Download PPT'}
-                </button>
-              </div>
-            </div>
-
-            {ppt.canPreviewInline && previewUrl ? (
-              <div className="ppt-preview-stage" ref={stageRef}>
-                <iframe
-                  className="ppt-preview-frame"
-                  src={`${previewUrl}#toolbar=0&navpanes=0&scrollbar=1`}
-                  title={ppt.originalName || 'Presentation preview'}
-                />
-              </div>
-            ) : null}
-          </article>
-        )}
       </section>
     )
   }

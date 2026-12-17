@@ -330,4 +330,26 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.querySelector('.role-dashboard-content.history-dashboard-content')).not.toBeNull()
     expect(container.querySelector('.telecaller-history-header h1')?.textContent).toBe('History')
   })
+
+  it('hides the corner back arrow, Telecaller Workspace label, and Company PPT viewer on /telecaller/ppt', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/ppt"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(container.querySelector('.dashboard-corner-back')).toBeNull()
+    expect(container.querySelector('.role-dashboard-content.ppt-dashboard-content')).not.toBeNull()
+    expect(container.querySelector('.telecaller-ppt-header-row h1')?.textContent).toBe('PPT Schedule')
+    expect(container.textContent).not.toContain('Telecaller Workspace')
+    expect(container.textContent).not.toContain('Company PPT')
+    expect(container.querySelector('.ppt-viewer-panel')).toBeNull()
+  })
 })

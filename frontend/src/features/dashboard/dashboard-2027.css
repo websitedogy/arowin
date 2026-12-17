@@ -4829,36 +4829,33 @@ body,
    TELECALLER PPT TRACKER (2-TAB SUMMARY, CONTAINERLESS TABLE, UNLOCK MODAL)
    ========================================================================== */
 
+.telecaller-workspace-shell .role-dashboard-content.ppt-dashboard-content {
+  padding-top: 10px !important;
+}
+
+.ppt-workspace-page.telecaller-ppt-page {
+  padding: 0 0 96px;
+  gap: 12px;
+}
+
 .telecaller-ppt-tracker {
   display: grid;
-  gap: 16px;
+  gap: 12px;
 }
 
 .telecaller-ppt-header-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  min-height: 24px;
 }
 
 .telecaller-ppt-header-row h1 {
-  margin: 2px 0 0;
+  margin: 0;
   color: #0f172a;
-  font-size: 1.45rem;
-  font-weight: 850;
-  letter-spacing: -0.02em;
-}
-
-.telecaller-ppt-slides-btn {
-  padding: 7px 12px;
-  border: 1px solid #bfdbfe;
-  border-radius: 10px;
-  background: #eff6ff;
-  color: #1d4ed8;
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 760;
-  cursor: pointer;
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .telecaller-ppt-summary-row {
@@ -5230,9 +5227,15 @@ body,
    EMERGENCY SALES TARGET BANNER, 3-TAB SWITCHER & DROPDOWN ID VERIFICATION
    ========================================================================== */
 
-.emergency-sales-employee-page {
+.telecaller-workspace-shell .role-dashboard-content.emergency-sales-dashboard-content,
+.role-dashboard-leader .role-dashboard-content.emergency-sales-dashboard-content {
+  padding-top: 10px !important;
+}
+
+.sub-editor-feature-page.emergency-sales-employee-page {
   display: grid;
-  gap: 14px;
+  gap: 10px;
+  padding: 0 0 24px;
 }
 
 .emergency-sales-employee-page .emergency-sales-page-heading {
@@ -5241,7 +5244,7 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 2px;
+  margin-bottom: 0;
 }
 
 .emergency-sales-employee-page .emergency-sales-page-heading.is-actions-only {
@@ -5254,27 +5257,33 @@ body,
 }
 
 .emergency-sales-employee-page .emergency-sales-page-heading .emergency-sales-done-button {
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px solid #334155;
-  border-radius: 10px;
-  background: #1e293b;
-  color: #f8fafc !important;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
-  font-size: 0.8rem;
-  font-weight: 720;
+  min-height: 32px;
+  margin-top: 0;
+  padding: 5px 11px;
+  gap: 6px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.01em;
 }
 
 .emergency-sales-employee-page .emergency-sales-page-heading .emergency-sales-done-button:hover {
-  background: #0f172a;
-  border-color: #1e293b;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  border-color: #1e40af;
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.24);
   transform: translateY(-1px);
 }
 
-.emergency-sales-dropdown-wrap .emergency-sales-done-button > span {
-  font-size: 0.8rem;
-  color: #f8fafc !important;
+.emergency-sales-employee-page .emergency-sales-page-heading .emergency-sales-done-button > span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffffff !important;
 }
 
 .emergency-sales-dropdown-menu {

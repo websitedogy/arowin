@@ -79,7 +79,7 @@ async function compressImagePreview(file) {
   })
 }
 
-export default function TelecallerPptTracker({ user, companyPpt = null, onToggleSlides = null, showSlides = false }) {
+export default function TelecallerPptTracker({ user }) {
   const storageKey = useMemo(() => getPptStorageKey(user?.id), [user?.id])
   const [entries, setEntries] = useState(() => loadSavedPptEntries(storageKey))
   const [activeEntryId, setActiveEntryId] = useState(null)
@@ -253,21 +253,9 @@ export default function TelecallerPptTracker({ user, companyPpt = null, onToggle
 
   return (
     <div className="telecaller-ppt-tracker">
-      <div className="telecaller-ppt-header-row">
-        <div>
-          <span className="mini-label">Telecaller Workspace</span>
-          <h1>PPT Schedule</h1>
-        </div>
-        {companyPpt && onToggleSlides && (
-          <button
-            type="button"
-            className="telecaller-ppt-slides-btn"
-            onClick={onToggleSlides}
-          >
-            {showSlides ? 'Hide Slides' : 'Company PPT'}
-          </button>
-        )}
-      </div>
+      <header className="telecaller-ppt-header-row">
+        <h1>PPT Schedule</h1>
+      </header>
 
       <div className="telecaller-ppt-summary-row" role="region" aria-label="PPT summary">
         <div className="telecaller-ppt-stat-tab tone-total">

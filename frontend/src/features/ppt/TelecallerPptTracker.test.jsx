@@ -42,6 +42,11 @@ describe('TelecallerPptTracker', () => {
       root.render(<TelecallerPptTracker user={{ id: 7, role: 'telecaller' }} />)
     })
 
+    const heading = container.querySelector('.telecaller-ppt-header-row h1')
+    expect(heading?.textContent).toBe('PPT Schedule')
+    expect(container.textContent).not.toContain('Telecaller Workspace')
+    expect(container.textContent).not.toContain('Company PPT')
+
     const summaryTabs = container.querySelectorAll('.telecaller-ppt-summary-row .telecaller-ppt-stat-tab')
     expect(summaryTabs).toHaveLength(2)
     expect(summaryTabs[0].textContent).toContain('Total PPTs')

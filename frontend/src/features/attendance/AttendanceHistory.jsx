@@ -131,13 +131,12 @@ export default function AttendanceHistory({ initialMonth, refreshToken }) {
               </div>
             ))}
           </div>
-          <div className="attendance-calendar-legend" aria-label="Attendance status guide">
-            <strong className="attendance-calendar-legend-title">Status guide</strong>
-            <span><i className="is-present" /> Present</span>
-            <span><i className="is-holiday" /> Paid holiday</span>
-            <span><i className="is-incomplete" /> Incomplete</span>
-            <span><i className="is-absent" /> Absent</span>
-            <span><i className="is-leave" /> Approved leave · Unpaid</span>
+          <div className="attendance-calendar-legend" role="list" aria-label="Attendance status guide">
+            <span role="listitem" title="Present" aria-label="Present"><i className="is-present" />Present</span>
+            <span role="listitem" title="Paid holiday" aria-label="Paid holiday"><i className="is-holiday" />Holiday</span>
+            <span role="listitem" title="Incomplete attendance" aria-label="Incomplete attendance"><i className="is-incomplete" />Incomplete</span>
+            <span role="listitem" title="Absent" aria-label="Absent"><i className="is-absent" />Absent</span>
+            <span role="listitem" title="Approved leave · Unpaid" aria-label="Approved leave, unpaid"><i className="is-leave" />Leave · unpaid</span>
           </div>
 
           <div className="attendance-history-table-wrap">

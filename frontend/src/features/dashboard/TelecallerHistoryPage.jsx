@@ -233,8 +233,8 @@ export default function TelecallerHistoryPage({ user }) {
               id: `emg-assign-${item.id}`,
               category: 'emergency_sales',
               categoryLabel: 'Emergency Sales',
-              title: `Target Assigned · ${formatUsdt(item.packageAmount)}`,
-              detail: `Expiry: ${displayDate(item.expiresAt)}${item.note ? ` · ${item.note}` : ''}`,
+              title: `Target · ${formatUsdt(item.packageAmount)}`,
+              detail: `Expires ${displayDate(item.expiresAt)}${item.note ? ` · ${item.note}` : ''}`,
               status: item.status || 'active',
               statusTone: item.status === 'expired' ? 'rejected' : 'approved',
               dateLabel: displayDate(item.assignedAt),
@@ -430,10 +430,10 @@ export default function TelecallerHistoryPage({ user }) {
                       </span>
                     </td>
                     <td className="telecaller-history-record-cell">
-                      <strong>{item.title}</strong>
+                      <strong title={item.title}>{item.title}</strong>
                     </td>
                     <td className="telecaller-history-detail-cell">
-                      {item.detail || '—'}
+                      <span title={item.detail || '—'}>{item.detail || '—'}</span>
                     </td>
                     <td className="telecaller-history-status-cell">
                       <span className={`telecaller-history-status is-${item.statusTone}`}>

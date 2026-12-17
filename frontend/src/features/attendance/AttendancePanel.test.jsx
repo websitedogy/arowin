@@ -67,15 +67,15 @@ describe('AttendancePanel', () => {
     vi.unstubAllGlobals()
   })
 
-  it('explains the required location and selfie steps without the removed pay sentence', async () => {
+  it('omits the attendance instruction card and removed pay sentence', async () => {
     root = createRoot(container)
     await act(async () => {
       root.render(<AttendancePanel />)
     })
 
-    expect(container.querySelector('.attendance-action-guide')?.textContent)
-      .toContain('Allow location access, take a selfie, then submit.')
-    expect(container.textContent).toContain('Your verified office location, selfie, and official date and time are saved with attendance.')
+    expect(container.querySelector('.attendance-action-guide')).toBeNull()
+    expect(container.textContent).not.toContain('Allow location access, take a selfie, then submit.')
+    expect(container.textContent).not.toContain('Your verified office location, selfie, and official date and time are saved with attendance.')
     expect(container.textContent).toContain('Deductions')
     expect(container.textContent).not.toContain('Cut-offs')
     expect(container.textContent).not.toContain('earned after a completed check-in and check-out')

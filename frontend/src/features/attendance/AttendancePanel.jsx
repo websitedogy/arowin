@@ -233,17 +233,6 @@ export default function AttendancePanel({
             </div>
           )}
 
-          {attendance.salaryConfigured
-            && attendance.officeConfigured
-            && !checkedOut
-            && !isPaidHolidayToday
-            && !isOnApprovedLeaveToday && (
-              <div className="attendance-action-guide">
-                <strong>{checkedIn ? 'To check out' : 'To check in'}</strong>
-                <p>Allow location access, take a selfie, then submit. Your verified office location, selfie, and official date and time are saved with attendance.</p>
-              </div>
-            )}
-
           <div className="attendance-actions">
             {!checkedIn ? (
               <button

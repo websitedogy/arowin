@@ -73,7 +73,16 @@ describe('TelecallerHistoryPage', () => {
       if (url.includes('/sales/emergency/me')) {
         return Promise.resolve(jsonResponse({
           success: true,
-          assignments: [],
+          assignments: [
+            {
+              id: 102,
+              packageAmount: '5000.00',
+              expiresAt: '2026-12-30',
+              note: null,
+              status: 'active',
+              assignedAt: '2026-12-15 10:00:00',
+            },
+          ],
           overview: {
             emergencySales: [
               {
@@ -173,7 +182,7 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).not.toContain('Telecaller Workspace')
     const controlsRow = container.querySelector('.telecaller-history-controls')
     expect(controlsRow).not.toBeNull()
-    expect(controlsRow.querySelector('.telecaller-history-count-pill')?.textContent).toContain('7 records')
+    expect(controlsRow.querySelector('.telecaller-history-count-pill')?.textContent).toContain('8 records')
     const table = container.querySelector('table.telecaller-history-table')
     expect(table).not.toBeNull()
     expect(Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual([
@@ -183,7 +192,12 @@ describe('TelecallerHistoryPage', () => {
       'Details',
       'Status',
     ])
-    expect(table.querySelectorAll('tbody tr')).toHaveLength(7)
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(8)
+    const assignedTargetRow = Array.from(table.querySelectorAll('tbody tr'))
+      .find((row) => row.textContent.includes('Target · 5,000 USDT'))
+    expect(assignedTargetRow).toBeDefined()
+    expect(assignedTargetRow.querySelector('.telecaller-history-detail-cell span')?.textContent)
+      .toBe('Expires Dec 30, 2026')
 
     // Duplicate outside pills, Refresh button, search controls, and redundant filter labels are not rendered
     expect(container.querySelector('.telecaller-history-pills')).toBeNull()

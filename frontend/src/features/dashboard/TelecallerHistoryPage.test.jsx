@@ -168,9 +168,23 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
     expect(container.textContent).toContain('casual leave')
 
-    // Duplicate outside pills and Refresh button are not rendered; search input stays hidden until icon clicked
+    // Renders inside a structured container and table format
+    expect(container.querySelector('.telecaller-history-container')).not.toBeNull()
+    const table = container.querySelector('table.telecaller-history-table')
+    expect(table).not.toBeNull()
+    expect(Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual([
+      'Date',
+      'Category',
+      'Record',
+      'Details',
+      'Status',
+    ])
+    expect(table.querySelectorAll('tbody tr')).toHaveLength(7)
+
+    // Duplicate outside pills, Refresh button, and search controls are not rendered
     expect(container.querySelector('.telecaller-history-pills')).toBeNull()
     expect(container.querySelector('button[aria-label="Refresh history"]')).toBeNull()
+    expect(container.querySelector('button[aria-label="Search history"]')).toBeNull()
     expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
 
     // Filter using dropdown to Attendance
@@ -180,40 +194,88 @@ describe('TelecallerHistoryPage', () => {
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
 
+    expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(1)
     expect(container.textContent).toContain('Attendance · Present')
     expect(container.textContent).not.toContain('ARW-EMG-1')
     expect(container.textContent).not.toContain('PPT Unlock · Suresh Kumar')
+  })
 
-    // Reset filter to All Histories, then open compact inline search box right inside header
+  it('paginates history rows, supports page size changes, and resets to page 1 on filter changes', async () => {
+    const activities = Array.from({ length: 15 }, (_, index) => {
+      const num = index + 1
+      const day = String(16 - Math.floor(index / 2)).padStart(2, '0')
+      const hour = String(20 - (index % 10)).padStart(2, '0')
+      return {
+        id: 700 + num,
+        platform: `Platform-${String(num).padStart(2, '0')}`,
+        status: num % 2 === 0 ? 'verified' : 'pending',
+        submittedAt: `2026-12-${day} ${hour}:00:00`,
+        decisionReason: `Note ${num}`,
+      }
+    })
+
+    globalThis.fetch = vi.fn((url) => {
+      if (url.includes('/daily-activities')) {
+        return Promise.resolve(jsonResponse({ success: true, activities }))
+      }
+      if (url.includes('/attendance/history')) {
+        return Promise.resolve(jsonResponse({ success: true, history: { days: [] } }))
+      }
+      if (url.includes('/sales/emergency/me')) {
+        return Promise.resolve(jsonResponse({ success: true, assignments: [], overview: { emergencySales: [] } }))
+      }
+      if (url.includes('/sales/unlocks/me')) {
+        return Promise.resolve(jsonResponse({ success: true, result: { sales: [] } }))
+      }
+      if (url.includes('/sales/incentives/me')) {
+        return Promise.resolve(jsonResponse({ success: true, result: { incentives: [] } }))
+      }
+      if (url.includes('/leave-requests')) {
+        return Promise.resolve(jsonResponse({ success: true, requests: [] }))
+      }
+      return Promise.resolve(jsonResponse({ success: true }))
+    })
+
+    root = createRoot(container)
     await act(async () => {
-      select.value = 'all'
+      root.render(<TelecallerHistoryPage user={{ id: 2, role: 'telecaller' }} />)
+    })
+
+    const pagination = container.querySelector('nav.telecaller-history-pagination')
+    expect(pagination).not.toBeNull()
+    expect(pagination.textContent).toContain('Showing 1–10 of 15')
+    expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(10)
+
+    const prevBtn = pagination.querySelector('button[aria-label="Previous page"]')
+    const nextBtn = pagination.querySelector('button[aria-label="Next page"]')
+    expect(prevBtn.disabled).toBe(true)
+    expect(nextBtn.disabled).toBe(false)
+
+    await act(async () => {
+      nextBtn.click()
+    })
+
+    expect(container.querySelector('nav.telecaller-history-pagination').textContent).toContain('Showing 11–15 of 15')
+    expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(5)
+    expect(container.querySelector('button[aria-label="Page 2"]').getAttribute('aria-current')).toBe('page')
+    expect(container.querySelector('button[aria-label="Next page"]').disabled).toBe(true)
+
+    // Changing filter resets back to page 1
+    const select = container.querySelector('select[aria-label="Filter history by type"]')
+    await act(async () => {
+      select.value = 'daily_activities'
       select.dispatchEvent(new Event('change', { bubbles: true }))
     })
+    expect(container.querySelector('button[aria-label="Page 1"]').getAttribute('aria-current')).toBe('page')
+    expect(container.querySelector('nav.telecaller-history-pagination').textContent).toContain('Showing 1–10 of 15')
 
-    const searchBtn = container.querySelector('button[aria-label="Search history"]')
-    expect(searchBtn).not.toBeNull()
+    // Changing page size to 25 displays all 15 rows on page 1
+    const pageSizeSelect = container.querySelector('select[aria-label="Rows per page"]')
     await act(async () => {
-      searchBtn.click()
+      pageSizeSelect.value = '25'
+      pageSizeSelect.dispatchEvent(new Event('change', { bubbles: true }))
     })
-
-    expect(container.querySelector('.telecaller-history-search-bar')).toBeNull()
-    const searchInput = container.querySelector('.telecaller-history-header input[aria-label="Search history records"]')
-    expect(searchInput).not.toBeNull()
-
-    await act(async () => {
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
-      setter.call(searchInput, 'Suresh')
-      searchInput.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-
-    expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
-    expect(container.textContent).not.toContain('Attendance · Present')
-
-    const closeSearchBtn = container.querySelector('button[aria-label="Close history search"]')
-    expect(closeSearchBtn).not.toBeNull()
-    await act(async () => {
-      closeSearchBtn.click()
-    })
-    expect(container.querySelector('input[aria-label="Search history records"]')).toBeNull()
+    expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(15)
+    expect(container.querySelector('nav.telecaller-history-pagination').textContent).toContain('Showing 1–15 of 15')
   })
 })

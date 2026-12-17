@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { apiRequest } from '../../api'
 import formatDateTime from '../../utils/formatDateTime'
 import { formatCurrency, formatUsdt } from '../../utils/formatters'
-import Icon from './components/Icon'
 
 const HISTORY_CATEGORIES = [
   { key: 'all', label: 'All Histories' },
@@ -108,12 +107,43 @@ function loadPptHistory(userId) {
   }
 }
 
+const PAGE_SIZE_OPTIONS = [10, 25, 50]
+
+function buildPaginationItems(currentPage, totalPages) {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1)
+  }
+
+  const items = [1]
+  const start = Math.max(2, currentPage - 1)
+  const end = Math.min(totalPages - 1, currentPage + 1)
+
+  if (start > 3) {
+    items.push('ellipsis-left')
+  } else if (start === 3) {
+    items.push(2)
+  }
+
+  for (let page = start; page <= end; page += 1) {
+    items.push(page)
+  }
+
+  if (end < totalPages - 2) {
+    items.push('ellipsis-right')
+  } else if (end === totalPages - 2) {
+    items.push(totalPages - 1)
+  }
+
+  items.push(totalPages)
+  return items
+}
+
 export default function TelecallerHistoryPage({ user }) {
   const monthOptions = useMemo(() => buildMonthOptions(), [])
   const [selectedMonth, setSelectedMonth] = useState(() => getCurrentIstMonth())
   const [selectedCategory, setSelectedCategory] = useState('all')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [historyState, setHistoryState] = useState({
     loadedKey: '',
     items: [],
@@ -303,17 +333,24 @@ export default function TelecallerHistoryPage({ user }) {
   }, [historyState.items])
 
   const filteredItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
-    return historyState.items.filter((item) => {
-      if (selectedCategory !== 'all' && item.category !== selectedCategory) return false
-      if (!q) return true
-      return [item.categoryLabel, item.title, item.detail, item.status, item.dateLabel]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(q)
-    })
-  }, [historyState.items, searchQuery, selectedCategory])
+    if (selectedCategory === 'all') return historyState.items
+    return historyState.items.filter((item) => item.category === selectedCategory)
+  }, [historyState.items, selectedCategory])
+
+  const totalItems = filteredItems.length
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
+  const safePage = Math.min(currentPage, totalPages)
+  const firstItem = totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1
+  const lastItem = Math.min(safePage * pageSize, totalItems)
+  const paginatedItems = useMemo(() => {
+    const startIndex = (safePage - 1) * pageSize
+    return filteredItems.slice(startIndex, startIndex + pageSize)
+  }, [filteredItems, pageSize, safePage])
+  const paginationItems = useMemo(
+    () => buildPaginationItems(safePage, totalPages),
+    [safePage, totalPages],
+  )
+  const selectedCategoryLabel = HISTORY_CATEGORIES.find((c) => c.key === selectedCategory)?.label || 'History'
 
   return (
     <section className="telecaller-history-page" aria-label="Telecaller history">
@@ -322,95 +359,162 @@ export default function TelecallerHistoryPage({ user }) {
           <span className="mini-label">Telecaller Workspace</span>
           <h1>History</h1>
         </div>
-        <div className="telecaller-history-header-actions">
-          {isSearchOpen ? (
-            <div className="telecaller-history-inline-search">
-              <Icon name="search" size={14} />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Search..."
-                aria-label="Search history records"
-                autoFocus
-              />
-              <button
-                type="button"
-                className="telecaller-history-search-close"
-                onClick={() => {
-                  setSearchQuery('')
-                  setIsSearchOpen(false)
-                }}
-                aria-label="Close history search"
-                title="Close search"
-              >
-                <Icon name="close" size={13} />
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="telecaller-history-search-toggle"
-              onClick={() => setIsSearchOpen(true)}
-              aria-label="Search history"
-              aria-expanded={false}
-              title="Search history"
-            >
-              <Icon name="search" size={16} />
-            </button>
-          )}
-        </div>
       </header>
 
-      <div className="telecaller-history-controls">
-        <label className="telecaller-history-filter-field">
-          <span>Filter History</span>
-          <select
-            value={selectedCategory}
-            onChange={(event) => setSelectedCategory(event.target.value)}
-            aria-label="Filter history by type"
-          >
-            {HISTORY_CATEGORIES.map((cat) => (
-              <option key={cat.key} value={cat.key}>
-                {cat.label} ({categoryCounts[cat.key] || 0})
-              </option>
-            ))}
-          </select>
-        </label>
+      <div className="telecaller-history-container">
+        <div className="telecaller-history-toolbar">
+          <div className="telecaller-history-controls">
+            <label className="telecaller-history-filter-field">
+              <span>Filter History</span>
+              <select
+                value={selectedCategory}
+                onChange={(event) => {
+                  setSelectedCategory(event.target.value)
+                  setCurrentPage(1)
+                }}
+                aria-label="Filter history by type"
+              >
+                {HISTORY_CATEGORIES.map((cat) => (
+                  <option key={cat.key} value={cat.key}>
+                    {cat.label} ({categoryCounts[cat.key] || 0})
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        <label className="telecaller-history-filter-field">
-          <span>Attendance Month</span>
-          <select
-            value={selectedMonth}
-            onChange={(event) => setSelectedMonth(event.target.value)}
-            aria-label="Select history month"
-          >
-            {monthOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </label>
-      </div>
+            <label className="telecaller-history-filter-field">
+              <span>Attendance Month</span>
+              <select
+                value={selectedMonth}
+                onChange={(event) => {
+                  setSelectedMonth(event.target.value)
+                  setCurrentPage(1)
+                }}
+                aria-label="Select history month"
+              >
+                {monthOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
 
-      <div className="telecaller-history-list">
+          <div className="telecaller-history-toolbar-meta">
+            <span className="telecaller-history-count-pill">
+              {isLoading ? 'Loading…' : `${totalItems} ${totalItems === 1 ? 'record' : 'records'}`}
+            </span>
+          </div>
+        </div>
+
         {isLoading ? (
           <p className="telecaller-history-empty" role="status">Loading history…</p>
-        ) : filteredItems.length === 0 ? (
+        ) : totalItems === 0 ? (
           <p className="telecaller-history-empty" role="status">
-            No {selectedCategory === 'all' ? '' : `${HISTORY_CATEGORIES.find((c) => c.key === selectedCategory)?.label.toLowerCase()} `}history records found.
+            No {selectedCategory === 'all' ? '' : `${selectedCategoryLabel.toLowerCase()} `}history records found.
           </p>
         ) : (
-          filteredItems.map((item) => (
-            <article className="telecaller-history-card" key={item.id}>
-              <div className="telecaller-history-card-top">
-                <span className={`telecaller-history-cat tone-${item.category}`}>{item.categoryLabel}</span>
-                <span className={`telecaller-history-status is-${item.statusTone}`}>{item.status}</span>
+          <>
+            <div className="telecaller-history-table-wrap">
+              <table className="telecaller-history-table" aria-label="Telecaller history records">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Record</th>
+                    <th scope="col">Details</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paginatedItems.map((item) => (
+                    <tr key={item.id}>
+                      <td className="telecaller-history-date-cell">{item.dateLabel}</td>
+                      <td>
+                        <span className={`telecaller-history-cat tone-${item.category}`}>
+                          {item.categoryLabel}
+                        </span>
+                      </td>
+                      <td className="telecaller-history-record-cell">
+                        <strong>{item.title}</strong>
+                      </td>
+                      <td className="telecaller-history-detail-cell">
+                        {item.detail || '—'}
+                      </td>
+                      <td className="telecaller-history-status-cell">
+                        <span className={`telecaller-history-status is-${item.statusTone}`}>
+                          {item.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <nav className="telecaller-history-pagination" aria-label="History pagination">
+              <div className="telecaller-history-pagination-info">
+                <span>
+                  Showing <strong>{firstItem}–{lastItem}</strong> of <strong>{totalItems}</strong>
+                </span>
+                <label className="telecaller-history-page-size">
+                  <span>Rows</span>
+                  <select
+                    value={pageSize}
+                    onChange={(event) => {
+                      setPageSize(Number(event.target.value))
+                      setCurrentPage(1)
+                    }}
+                    aria-label="Rows per page"
+                  >
+                    {PAGE_SIZE_OPTIONS.map((size) => (
+                      <option key={size} value={size}>{size}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
-              <strong className="telecaller-history-card-title">{item.title}</strong>
-              <p className="telecaller-history-card-detail">{item.detail}</p>
-              <small className="telecaller-history-card-date">{item.dateLabel}</small>
-            </article>
-          ))
+
+              <div className="telecaller-history-pagination-controls">
+                <button
+                  type="button"
+                  className="telecaller-history-page-btn"
+                  disabled={safePage === 1}
+                  onClick={() => setCurrentPage(safePage - 1)}
+                  aria-label="Previous page"
+                >
+                  Previous
+                </button>
+
+                <div className="telecaller-history-page-numbers">
+                  {paginationItems.map((item) => (
+                    typeof item === 'number' ? (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`telecaller-history-page-num${item === safePage ? ' is-active' : ''}`}
+                        onClick={() => setCurrentPage(item)}
+                        aria-label={`Page ${item}`}
+                        aria-current={item === safePage ? 'page' : undefined}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span key={item} className="telecaller-history-page-ellipsis" aria-hidden="true">…</span>
+                    )
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  className="telecaller-history-page-btn"
+                  disabled={safePage === totalPages}
+                  onClick={() => setCurrentPage(safePage + 1)}
+                  aria-label="Next page"
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
+          </>
         )}
       </div>
     </section>

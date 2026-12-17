@@ -7537,7 +7537,6 @@ img.employee-profile-avatar {
 .attendance-panel-heading,
 .attendance-panel-title,
 .attendance-salary-scales,
-.attendance-pay-summary,
 .attendance-today-status,
 .attendance-actions {
   display: flex;
@@ -7605,14 +7604,12 @@ img.employee-profile-avatar {
   margin-top: 6px;
 }
 
-.attendance-salary-scales > div,
-.attendance-pay-summary > div {
+.attendance-salary-scales > div {
   display: grid;
   gap: 4px;
 }
 
-.attendance-salary-scales span,
-.attendance-pay-summary span {
+.attendance-salary-scales span {
   color: #718097;
   font-size: .72rem;
   font-weight: 650;
@@ -7639,35 +7636,6 @@ img.employee-profile-avatar {
   border-radius: inherit;
   background: linear-gradient(90deg, #176bd1, #22b77a);
   transition: width 900ms ease;
-}
-
-.attendance-pay-summary {
-  align-items: flex-start;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  border: 1px solid #e8edf5;
-  border-radius: 10px;
-  background: #fafbfd;
-}
-
-.attendance-pay-summary > div:last-of-type {
-  text-align: right;
-}
-
-.attendance-pay-summary strong {
-  color: #087c4e;
-  font-size: .95rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.attendance-pay-summary strong {
-  color: #b45309;
-}
-
-.attendance-pay-summary small {
-  flex-basis: 100%;
-  color: #718097;
-  font-size: .7rem;
 }
 
 .attendance-error-details {
@@ -7700,6 +7668,28 @@ img.employee-profile-avatar {
 
 .attendance-today-status strong {
   color: #b45309;
+}
+
+.attendance-action-guide {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #dce8f8;
+  border-radius: 11px;
+  background: #f7faff;
+}
+
+.attendance-action-guide strong {
+  color: #203653;
+  font-size: .76rem;
+}
+
+.attendance-action-guide p {
+  margin: 0;
+  color: #64748b;
+  font-size: .72rem;
+  line-height: 1.5;
 }
 
 .attendance-actions {

@@ -87,6 +87,7 @@ describe('RoleDashboard (telecaller)', () => {
     })
 
     expect(container.textContent).toContain('Welcome, Ramesh')
+    expect(container.querySelector('.role-dashboard-topbar')).not.toBeNull()
     expect(container.querySelector('.telecaller-home-content.is-telecaller-home')).not.toBeNull()
     expect(container.textContent).toContain('My Employee ID:')
     expect(container.textContent).toContain('609108')
@@ -391,6 +392,26 @@ describe('RoleDashboard (telecaller)', () => {
     expect(container.querySelector('.guest-list-heading h1')?.textContent).toBe('Guest List')
     expect(container.querySelector('.guest-add-button')).not.toBeNull()
     expect(container.querySelector('.leads-table-panel')).toBeNull()
+    expect(container.textContent).not.toContain('Telecaller Workspace')
+  })
+
+  it('shows a clean Attendance heading without the Telecaller Workspace label', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <RoleDashboard
+          user={{ id: 2, employeeId: '609108', name: 'Ramesh', role: 'telecaller', email: 'ramesh@arowin.com' }}
+          onUserUpdate={vi.fn()}
+          onLogout={vi.fn()}
+          currentPath="/telecaller/attendance"
+          onNavigate={vi.fn()}
+        />,
+      )
+    })
+
+    expect(container.querySelector('.role-dashboard-content h1')?.textContent).toBe('Attendance')
+    expect(container.querySelector('.role-dashboard-topbar')).toBeNull()
+    expect(container.querySelector('.telecaller-subpage-shell')).not.toBeNull()
     expect(container.textContent).not.toContain('Telecaller Workspace')
   })
 })

@@ -1495,6 +1495,7 @@ function TelecallerContent({
 
 export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPath, onNavigate }) {
   const isTeamLeader = user.role === 'team_leader'
+  const isTelecallerHome = !isTeamLeader && (currentPath === '/' || currentPath === '/telecaller')
   const dashboard = {
     roleLabel: isTeamLeader ? 'Team Leader' : 'Telecaller',
     title: isTeamLeader ? 'Team Leader Dashboard' : 'Telecaller Dashboard',
@@ -1910,7 +1911,8 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
         </aside>
       )}
 
-      <main className={`dashboard-main role-dashboard role-dashboard-${dashboard.accent}`}>
+      <main className={`dashboard-main role-dashboard role-dashboard-${dashboard.accent}${!isTeamLeader && !isTelecallerHome ? ' telecaller-subpage-shell' : ''}`}>
+        {(isTeamLeader || isTelecallerHome) && (
         <header className="role-dashboard-topbar">
           {isTeamLeader ? (
             <>
@@ -2011,6 +2013,7 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
             />
           </div>
         </header>
+        )}
 
         {currentPath !== '/team-leader' && currentPath !== '/telecaller' && currentPath !== '/telecaller/history' && currentPath !== '/telecaller/ppt' && currentPath !== '/telecaller/emergency-sales' && currentPath !== '/team-leader/emergency-sales' && currentPath !== '/telecaller/leads' && currentPath !== '/telecaller/guest-list' && (
           <button
@@ -2079,7 +2082,6 @@ export default function RoleDashboard({ user, onUserUpdate, onLogout, currentPat
           <section className={`role-dashboard-content${currentPath === '/telecaller/attendance' ? '' : ' telecaller-home-content'}${currentPath === '/' || currentPath === '/telecaller' ? ' is-telecaller-home' : ''}${currentPath === '/telecaller/income' ? ' income-dashboard-content' : ''}${currentPath === '/telecaller/history' ? ' history-dashboard-content' : ''}${currentPath === '/telecaller/ppt' ? ' ppt-dashboard-content' : ''}${currentPath === '/telecaller/emergency-sales' ? ' emergency-sales-dashboard-content' : ''}${currentPath === '/telecaller/leads' || currentPath === '/telecaller/guest-list' ? ' guest-list-dashboard-content' : ''}`}>
           {currentPath === '/telecaller/attendance' ? (
             <>
-              <span className="mini-label">Telecaller Workspace</span>
               <h1>Attendance</h1>
               <AttendancePanel onAttendanceChange={handleTelecallerAttendanceChange} />
             </>

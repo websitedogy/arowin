@@ -134,6 +134,25 @@ final class AttendanceControllerTest extends TestCase
         $this->assertSame(250.0, $history['onTimeBonus']);
     }
 
+    public function testCheckInRequiresSelfieBeforeRecordingAttendance(): void
+    {
+        $now = $this->workdayMorning()->setTime(9, 30, 0);
+        $controller = new AttendanceController($this->database, $now);
+
+        try {
+            $controller->checkIn($this->userId, [
+                'latitude' => 17.2589440,
+                'longitude' => 80.1392630,
+            ]);
+            self::fail('Check-in must not succeed without a selfie.');
+        } catch (InvalidArgumentException $error) {
+            $this->assertSame('Capture a valid attendance selfie to continue.', $error->getMessage());
+        }
+
+        $recordCount = (int) $this->database->query('SELECT COUNT(*) FROM attendance_records')->fetchColumn();
+        $this->assertSame(0, $recordCount);
+    }
+
     public function testSubEditorMonthlyReportReturnsOnlyEmployeeRecordsWithinSelectedMonth(): void
     {
         $this->database->exec("INSERT INTO users (id, employee_id, name, role, is_active, email, password_hash)

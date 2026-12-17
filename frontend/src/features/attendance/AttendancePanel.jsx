@@ -41,7 +41,7 @@ function getCurrentPosition() {
 export default function AttendancePanel({
   compact = false,
   heading = 'Attendance & Salary',
-  subtitle = 'Check-in: 12:00 AM–10:30 AM · Check-out: 5:30 PM · IST',
+  subtitle = 'Check in before 10:30 AM · Check out after 5:30 PM · IST',
   onAttendanceChange = undefined,
 }) {
   const [attendance, setAttendance] = useState(null)
@@ -206,7 +206,7 @@ export default function AttendancePanel({
           <div className="attendance-salary-scales">
             <div><span>Monthly salary</span><strong>{attendance.monthlySalary === null ? 'Not set' : currency(attendance.monthlySalary)}</strong></div>
             <div><span>Earned this month</span><strong>{attendance.earned === null ? 'Not set' : currency(attendance.earned)}</strong></div>
-            <div><span>Cut-offs</span><strong>{currency((attendance.leaveDeductions ?? 0) + (attendance.lateDeductions ?? 0))}</strong></div>
+            <div><span>Deductions</span><strong>{currency((attendance.leaveDeductions ?? 0) + (attendance.lateDeductions ?? 0))}</strong></div>
           </div>
           <div
             className="attendance-progress-track"
@@ -218,14 +218,6 @@ export default function AttendancePanel({
           >
             <span className="attendance-progress-fill" style={{ width: `${progress}%` }} />
           </div>
-          <div className="attendance-pay-summary">
-            <small>
-              {attendance.dailySalary === null
-                ? 'Daily salary not available'
-                : `${currency(attendance.dailySalary)} earned after a completed check-in and check-out; approved leave is unpaid, while Sundays and configured holidays are paid.`}
-            </small>
-          </div>
-
           {isPaidHolidayToday ? (
             <div className="attendance-today-status">
               <span>Today: H · {attendance.todayHolidayName || 'Sunday · Paid holiday'}</span>
@@ -240,6 +232,17 @@ export default function AttendancePanel({
               {today.lateDeduction > 0 && <strong>Late check-in</strong>}
             </div>
           )}
+
+          {attendance.salaryConfigured
+            && attendance.officeConfigured
+            && !checkedOut
+            && !isPaidHolidayToday
+            && !isOnApprovedLeaveToday && (
+              <div className="attendance-action-guide">
+                <strong>{checkedIn ? 'To check out' : 'To check in'}</strong>
+                <p>Allow location access, take a selfie, then submit. Your verified office location, selfie, and official date and time are saved with attendance.</p>
+              </div>
+            )}
 
           <div className="attendance-actions">
             {!checkedIn ? (

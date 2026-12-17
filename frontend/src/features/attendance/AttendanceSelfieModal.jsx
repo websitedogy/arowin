@@ -94,7 +94,9 @@ export default function AttendanceSelfieModal({ action, onClose, onSubmit }) {
         <div className="modal-header">
           <div>
             <h3 id="attendance-selfie-title">{action === 'check-in' ? 'Check in' : 'Check out'} selfie</h3>
-            <p className="salary-modal-employee">Take a clear selfie to record your attendance.</p>
+            <p className="salary-modal-employee">
+              Your office location is verified first. Take a selfie and submit to record your official {action === 'check-in' ? 'check-in' : 'check-out'} date and time.
+            </p>
           </div>
           <button type="button" className="close-btn" onClick={onClose} disabled={isSubmitting} aria-label="Close selfie">×</button>
         </div>
@@ -103,7 +105,7 @@ export default function AttendanceSelfieModal({ action, onClose, onSubmit }) {
           <video className={selfie ? 'is-hidden' : ''} ref={videoRef} autoPlay muted playsInline />
           {selfie && <img src={selfie} alt="Attendance selfie preview" />}
         </div>
-        <p className="attendance-selfie-privacy">The selfie is stored privately with this attendance record.</p>
+        <p className="attendance-selfie-privacy">This selfie is stored privately with today’s attendance record.</p>
         {(cameraError || submitError) && <p className="budget-error" role="alert">{submitError || cameraError}</p>}
         <div className="modal-actions attendance-camera-actions">
           {selfie ? (

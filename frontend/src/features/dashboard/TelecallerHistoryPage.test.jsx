@@ -168,8 +168,12 @@ describe('TelecallerHistoryPage', () => {
     expect(container.textContent).toContain('PPT Unlock · Suresh Kumar')
     expect(container.textContent).toContain('casual leave')
 
-    // Renders inside a structured container and table format
-    expect(container.querySelector('.telecaller-history-container')).not.toBeNull()
+    // Renders table format without outer container wrapper or Telecaller Workspace text
+    expect(container.querySelector('.telecaller-history-container')).toBeNull()
+    expect(container.textContent).not.toContain('Telecaller Workspace')
+    const controlsRow = container.querySelector('.telecaller-history-controls')
+    expect(controlsRow).not.toBeNull()
+    expect(controlsRow.querySelector('.telecaller-history-count-pill')?.textContent).toContain('7 records')
     const table = container.querySelector('table.telecaller-history-table')
     expect(table).not.toBeNull()
     expect(Array.from(table.querySelectorAll('thead th')).map((th) => th.textContent)).toEqual([
@@ -271,10 +275,23 @@ describe('TelecallerHistoryPage', () => {
     expect(container.querySelector('button[aria-label="Page 1"]').getAttribute('aria-current')).toBe('page')
     expect(container.querySelector('nav.telecaller-history-pagination').textContent).toContain('Showing 1–10 of 15')
 
-    // Changing page size to 25 displays all 15 rows on page 1
+    // Pagination rows dropdown has 10, 20, All options; changing to 20 displays all 15 rows on page 1
     const pageSizeSelect = container.querySelector('select[aria-label="Rows per page"]')
+    expect(Array.from(pageSizeSelect.querySelectorAll('option')).map((opt) => opt.textContent)).toEqual([
+      '10',
+      '20',
+      'All',
+    ])
     await act(async () => {
-      pageSizeSelect.value = '25'
+      pageSizeSelect.value = '20'
+      pageSizeSelect.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(15)
+    expect(container.querySelector('nav.telecaller-history-pagination').textContent).toContain('Showing 1–15 of 15')
+
+    // Changing to All also displays all 15 rows on page 1
+    await act(async () => {
+      pageSizeSelect.value = 'all'
       pageSizeSelect.dispatchEvent(new Event('change', { bubbles: true }))
     })
     expect(container.querySelectorAll('table.telecaller-history-table tbody tr')).toHaveLength(15)

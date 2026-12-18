@@ -8137,58 +8137,13 @@ img.employee-profile-avatar {
   }
 
   .attendance-history-table-wrap {
-    overflow: visible;
-  }
-
-  .attendance-history-table,
-  .attendance-history-table tbody,
-  .attendance-history-table tr,
-  .attendance-history-table td {
-    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .attendance-history-table {
-    border-collapse: separate;
-  }
-
-  .attendance-history-table thead {
-    display: none;
-  }
-
-  .attendance-history-table tbody {
-    display: grid;
-    gap: 10px;
-  }
-
-  .attendance-history-table tr {
-    padding: 10px;
-    border: 1px solid #e5ebf3;
-    border-radius: 10px;
-    background: #fff;
-  }
-
-  .attendance-history-table td {
-    display: flex;
-    min-height: 29px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 2px;
-    border-bottom: 1px solid #f0f3f7;
-    text-align: right;
-  }
-
-  .attendance-history-table td:last-child {
-    border-bottom: 0;
-  }
-
-  .attendance-history-table td::before {
-    content: attr(data-label);
-    flex: 0 0 auto;
-    color: #718097;
-    font-size: .68rem;
-    font-weight: 700;
-    text-align: left;
+    min-width: 760px;
   }
 
   .attendance-camera-frame {

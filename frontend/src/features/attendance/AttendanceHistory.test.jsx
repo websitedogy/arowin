@@ -26,6 +26,7 @@ describe('AttendanceHistory', () => {
         days: [
           { date: '2026-12-01', status: 'present' },
           { date: '2026-12-25', status: 'H', holidayName: 'Christmas' },
+          { date: '2026-12-27', status: 'H', isSunday: true },
           { date: '2026-12-26', status: 'leave' },
         ],
       },
@@ -60,5 +61,8 @@ describe('AttendanceHistory', () => {
     expect(container.querySelector('.attendance-calendar-day.is-H')?.getAttribute('aria-label'))
       .toContain('Christmas · Paid holiday')
     expect(container.querySelector('.attendance-calendar-day-short')?.textContent).toBe('P')
+    const holidayStatuses = [...container.querySelectorAll('.attendance-history-status.is-H')]
+    expect(holidayStatuses.map((status) => status.textContent)).toEqual(['H', 'Sunday'])
+    expect(holidayStatuses[0].getAttribute('aria-label')).toBe('Paid holiday · Christmas')
   })
 })

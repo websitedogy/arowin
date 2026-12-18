@@ -204,8 +204,8 @@ export default function AttendancePanel({
           )}
 
           <div className="attendance-salary-scales">
-            <div><span>Monthly salary</span><strong>{attendance.monthlySalary === null ? 'Not set' : currency(attendance.monthlySalary)}</strong></div>
-            <div><span>Earned this month</span><strong>{attendance.earned === null ? 'Not set' : currency(attendance.earned)}</strong></div>
+            <div><span>Salary</span><strong>{attendance.monthlySalary === null ? 'Not set' : currency(attendance.monthlySalary)}</strong></div>
+            <div><span>Earned</span><strong>{attendance.earned === null ? 'Not set' : currency(attendance.earned)}</strong></div>
             <div><span>Deductions</span><strong>{currency((attendance.leaveDeductions ?? 0) + (attendance.lateDeductions ?? 0))}</strong></div>
           </div>
           <div
@@ -220,7 +220,9 @@ export default function AttendancePanel({
           </div>
           {isPaidHolidayToday ? (
             <div className="attendance-today-status">
-              <span>Today: H · {attendance.todayHolidayName || 'Sunday · Paid holiday'}</span>
+              <span title={attendance.todayIsSunday ? 'Sunday · Paid holiday' : attendance.todayHolidayName || 'Paid holiday'}>
+                Today: {attendance.todayIsSunday ? 'Sunday' : 'H'}
+              </span>
             </div>
           ) : isOnApprovedLeaveToday ? (
             <div className="attendance-today-status">

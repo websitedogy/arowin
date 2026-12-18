@@ -149,8 +149,16 @@ export default function AttendanceHistory({ initialMonth, refreshToken }) {
                   <tr key={day.date}>
                     <td data-label="Date">{new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short' }).format(new Date(`${day.date}T00:00:00`))}</td>
                     <td data-label="Status">
-                      <span className={`attendance-history-status is-${day.status}`}>
-                        {day.status === 'H' ? `Paid holiday · ${day.holidayName || 'Sunday'}` : statusLabels[day.status]}
+                      <span
+                        className={`attendance-history-status is-${day.status}`}
+                        title={day.status === 'H' ? day.isSunday ? 'Sunday · Paid holiday' : day.holidayName || 'Paid holiday' : undefined}
+                        aria-label={day.status === 'H'
+                          ? day.isSunday
+                            ? 'Sunday · Paid holiday'
+                            : `Paid holiday${day.holidayName ? ` · ${day.holidayName}` : ''}`
+                          : undefined}
+                      >
+                        {day.status === 'H' ? day.isSunday ? 'Sunday' : 'H' : statusLabels[day.status]}
                       </span>
                     </td>
                     <td data-label="Check-in">{formatTime(day.checkInAt)}</td>

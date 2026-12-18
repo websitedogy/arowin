@@ -15,11 +15,13 @@ function jsonResponse(payload) {
 describe('AttendancePanel', () => {
   let container
   let root
+  let attendanceOverrides
 
   beforeEach(() => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true
     container = document.createElement('div')
     document.body.appendChild(container)
+    attendanceOverrides = {}
     vi.stubGlobal('fetch', vi.fn((url) => {
       if (url.includes('/attendance/me')) {
         return Promise.resolve(jsonResponse({
@@ -42,6 +44,7 @@ describe('AttendancePanel', () => {
             checkInUntil: '10:30:00',
             checkoutFrom: '17:30:00',
             serverTime: '2026-12-17T09:00:00+05:30',
+            ...attendanceOverrides,
           },
         }))
       }
@@ -80,5 +83,36 @@ describe('AttendancePanel', () => {
     expect(container.textContent).not.toContain('Cut-offs')
     expect(container.textContent).not.toContain('earned after a completed check-in and check-out')
     expect(container.textContent).not.toContain('approved leave is unpaid')
+  })
+
+  it('uses short professional labels for the salary summary', async () => {
+    root = createRoot(container)
+    await act(async () => {
+      root.render(<AttendancePanel />)
+    })
+
+    expect([...container.querySelectorAll('.attendance-salary-scales span')].map((label) => label.textContent))
+      .toEqual(['Salary', 'Earned', 'Deductions'])
+  })
+
+  it('shows Sunday as the paid-holiday status on Sundays', async () => {
+    attendanceOverrides = { todayIsHoliday: true, todayIsSunday: true }
+    root = createRoot(container)
+    await act(async () => {
+      root.render(<AttendancePanel />)
+    })
+
+    expect(container.querySelector('.attendance-today-status span')?.textContent).toBe('Today: Sunday')
+  })
+
+  it('shows H for non-Sunday paid holidays', async () => {
+    attendanceOverrides = { todayIsHoliday: true, todayHolidayName: 'Christmas' }
+    root = createRoot(container)
+    await act(async () => {
+      root.render(<AttendancePanel />)
+    })
+
+    expect(container.querySelector('.attendance-today-status span')?.textContent).toBe('Today: H')
+    expect(container.querySelector('.attendance-today-status span')?.getAttribute('title')).toBe('Christmas')
   })
 })

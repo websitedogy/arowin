@@ -8144,6 +8144,26 @@ img.employee-profile-avatar {
 
   .attendance-history-table {
     min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .attendance-history-table th:first-child,
+  .attendance-history-table td:first-child {
+    position: sticky;
+    left: 0;
+  }
+
+  .attendance-history-table th:first-child {
+    z-index: 2;
+    background: #f7f9fc;
+    box-shadow: 1px 0 0 #e3eaf3;
+  }
+
+  .attendance-history-table td:first-child {
+    z-index: 1;
+    background: #fff;
+    box-shadow: 1px 0 0 #edf1f6;
   }
 
   .attendance-camera-frame {
